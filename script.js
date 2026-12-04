@@ -10,7 +10,7 @@ const CATEGORIES = [
   { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
   { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." },
-  { id: "druck3d", label: "3D-Druck & Personalisiert", exampleId: 63, blurb: "Namensanhänger, Schilder und Deko aus dem 3D-Drucker – personalisiert, auch mit Plott-Folie. Für Schule, Hochzeit, Familie oder dein Geschäft." }
+  { id: "druck3d", label: "3D-Druck & Personalisiert", exampleId: 63, blurb: "Du kannst Wunschstücke individuell und personalisiert aus dem 3D-Drucker fertigen lassen. Schick uns deine Idee, deinen Namen oder dein Motiv – wir stimmen den Entwurf gemeinsam mit dir ab und drucken erst nach deiner Freigabe." }
 ];
 const CART_KEY = "plottelier-auswahl";
 const INQUIRY_FIELDS = "Name/Text: \nFarbe/Schrift: \nAnlass & Wunschtermin: \nPLZ für den Versand: ";
