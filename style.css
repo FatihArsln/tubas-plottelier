@@ -3618,21 +3618,25 @@ body.designer-open {
   line-height: 1.4;
 }
 
-.designer-image-block,
+.designer-logo-note,
 .designer-side-wrap {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  position: relative;
 }
 
-.designer-file {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+.designer-logo-note strong {
+  font-weight: 700;
+}
+
+.designer-logo-note a {
+  color: var(--altrosa-ink);
+  font-weight: 700;
+}
+
+.designer-logo-note a:hover,
+.designer-logo-note a:focus-visible {
+  text-decoration: underline;
 }
 
 .designer-range-label {

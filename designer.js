@@ -280,6 +280,7 @@ function inquiryBody() {
   return [
     "Hallo, ich möchte etwas gestalten lassen.",
     "Produkt: " + (product ? product.name : "—") + (price ? " (" + price + ")" : ""),
+    "Logo oder Motiv: auf Wunsch entwerfen oder einsenden.",
     "Text: " + (value ? value.replace(/\n/g, " / ") : "(noch kein Text)"),
     "Schrift: " + font.label,
     "Farbe: " + color.label,
@@ -368,7 +369,6 @@ const SHIRT_AREAS = {
   vorne: { x: 150, y: 168, w: 100, h: 125 },
   hinten: { x: 150, y: 136, w: 100, h: 125 }
 };
-const SHIRT_MAX_BYTES = 10 * 1024 * 1024;
 const SHIRT_ART = {
   vorne: {
     body: "M 168 78 L 96 100 L 28 142 L 51 179 L 108 192 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 292 192 L 349 179 L 372 142 L 304 100 L 232 78 C 232 116 218 140 200 140 C 182 140 168 116 168 78 Z",
@@ -574,11 +574,6 @@ function textWidth(line, font, size) {
 function itemMetrics(item, area) {
   const cx = area.x + item.nx * area.w;
   const cy = area.y + item.ny * area.h;
-  if (item.kind === "image") {
-    const w = item.nw * area.w;
-    const h = w / (item.aspect || 1);
-    return { cx: cx, cy: cy, w: w, h: h, fontSize: 0, lines: [] };
-  }
   const font = fontById(item.fontId);
   const lines = String(item.text || " ").split("\n");
   const target = Math.max(12, item.nw * area.w);
@@ -632,9 +627,6 @@ function clientToSvg(svg, x, y) {
 
 function resetPlacement() {
   ["vorne", "hinten"].forEach(function (side) {
-    placement.sides[side].items.forEach(function (item) {
-      if (item.url) URL.revokeObjectURL(item.url);
-    });
     placement.sides[side].items = [];
   });
   placement.selectedId = null;
@@ -655,7 +647,6 @@ function setStageMode(mode) {
   shirt.classList.toggle("is-hidden", mode !== "shirt");
   document.getElementById("designerSides").hidden = mode !== "shirt";
   document.getElementById("designerShirtColors").hidden = mode !== "shirt";
-  document.getElementById("designerImageBlock").hidden = mode !== "shirt";
   document.getElementById("designerPlaceTools").hidden = mode !== "shirt";
   document.getElementById("designerSizeChoice").hidden = mode === "shirt";
 }
@@ -779,13 +770,9 @@ function ensureGroup(item) {
   const layer = document.getElementById("shirtItems");
   let group = layer.querySelector('[data-id="' + item.id + '"]');
   if (group) return group;
-  group = svgNode("g", { class: "place-item", "data-id": item.id, "data-kind": item.kind });
+  group = svgNode("g", { class: "place-item", "data-id": item.id, "data-kind": "text" });
   group.append(svgNode("rect", { class: "place-hit", fill: "transparent" }));
-  if (item.kind === "text") {
-    group.append(svgNode("text", { class: "place-text", "text-anchor": "middle", "dominant-baseline": "middle" }));
-  } else {
-    group.append(svgNode("image", { class: "place-image" }));
-  }
+  group.append(svgNode("text", { class: "place-text", "text-anchor": "middle", "dominant-baseline": "middle" }));
   group.append(svgNode("rect", { class: "place-frame" }));
   group.append(svgNode("circle", { class: "place-scale", r: "12" }));
   group.addEventListener("pointerdown", onPlacePointerDown);
@@ -827,14 +814,6 @@ function paintItem(group, item) {
       span.textContent = line || " ";
       text.append(span);
     });
-  } else {
-    const image = group.querySelector(".place-image");
-    image.setAttribute("href", item.url);
-    image.setAttribute("x", String(-box.w / 2));
-    image.setAttribute("y", String(-box.h / 2));
-    image.setAttribute("width", String(box.w));
-    image.setAttribute("height", String(box.h));
-    image.setAttribute("preserveAspectRatio", "xMidYMid meet");
   }
   const frame = group.querySelector(".place-frame");
   frame.setAttribute("x", String(-box.w / 2));
@@ -918,7 +897,6 @@ function removePlacement(id, keepSelection) {
     const list = placement.sides[side].items;
     const index = list.findIndex(function (item) { return item.id === id; });
     if (index === -1) return;
-    if (list[index].url) URL.revokeObjectURL(list[index].url);
     list.splice(index, 1);
   });
   if (!keepSelection && placement.selectedId === id) placement.selectedId = null;
@@ -1072,12 +1050,6 @@ function stopShirt() {
   shirt.classList.add("is-hidden");
 }
 
-function shirtHasImage() {
-  return ["vorne", "hinten"].some(function (side) {
-    return placement.sides[side].items.some(function (item) { return item.kind === "image"; });
-  });
-}
-
 function shirtInquiryBody() {
   const product = designState.product;
   const price = product && typeof formatPrice === "function" ? formatPrice(product) : "";
@@ -1088,23 +1060,19 @@ function shirtInquiryBody() {
     "Hallo, ich möchte etwas gestalten lassen.",
     "Produkt: " + (product ? product.name : "—") + (price ? " (" + price + ")" : ""),
     profile.colorLegend + ": " + shirt.label,
-    "Seiten: " + (sides.length ? sides.map(sideLabel).join(" und ") : "—")
+    "Seiten: " + (sides.length ? sides.map(sideLabel).join(" und ") : "—"),
+    "Logo oder Motiv: auf Wunsch entwerfen oder einsenden."
   ];
   sides.forEach(function (side) {
     lines.push("");
     lines.push(sideLabel(side) + ":");
     placement.sides[side].items.forEach(function (item) {
-      if (item.kind === "text") {
-        lines.push("Text: " + item.text.replace(/\n/g, " / "));
-        lines.push("Schrift: " + fontById(item.fontId).label);
-        lines.push("Folienfarbe: " + colorById(item.colorId).label);
-        lines.push("Position: " + roughPosition(item, side));
-      } else {
-        lines.push("Bild-Position: " + roughPosition(item, side));
-      }
+      lines.push("Text: " + item.text.replace(/\n/g, " / "));
+      lines.push("Schrift: " + fontById(item.fontId).label);
+      lines.push("Folienfarbe: " + colorById(item.colorId).label);
+      lines.push("Position: " + roughPosition(item, side));
     });
   });
-  if (shirtHasImage()) lines.push("Bild schicke ich als Anhang");
   return lines.join("\n");
 }
 
@@ -1123,21 +1091,19 @@ function shirtDesignRecord() {
     });
   });
   const shirt = garmentColor();
-  const image = shirtHasImage();
   return {
-    text: texts.join(" / ") || (image ? "Motiv" : ""),
+    text: texts.join(" / "),
     font: font,
     color: color,
     shirt: shirt,
-    place: places.join(", "),
-    imageNote: image ? "Bild schicke ich als Anhang" : ""
+    place: places.join(", ")
   };
 }
 
 function addShirtToCart() {
   const record = shirtDesignRecord();
-  if (!record.text && !record.imageNote) {
-    setStatus("Schreib zuerst deinen Text oder füge ein Bild hinzu.");
+  if (!record.text) {
+    setStatus("Schreib zuerst deinen Text.");
     document.getElementById("designerText").focus();
     return;
   }
@@ -1153,63 +1119,9 @@ function addShirtToCart() {
     shirt: record.shirt.id,
     shirtLabel: record.shirt.label,
     garmentLegend: activeProfile().colorLegend,
-    place: record.place,
-    imageNote: record.imageNote
+    place: record.place
   });
   setStatus("Liegt in deinem Warenkorb. Die Gestaltung steht als Notiz dabei.");
-}
-
-function onShirtFile(event) {
-  const file = event.target.files && event.target.files[0];
-  event.target.value = "";
-  if (!file || !placement.active) return;
-  const allowed = /image\/(png|jpeg|svg\+xml)/.test(file.type) || /\.(png|jpe?g|svg)$/i.test(file.name);
-  if (!allowed) {
-    setStatus("Bitte ein PNG, JPG oder SVG wählen.");
-    return;
-  }
-  if (file.size > SHIRT_MAX_BYTES) {
-    setStatus("Das Bild ist größer als 10 MB.");
-    return;
-  }
-  if (currentItems().length >= 6) {
-    setStatus("Auf dieser Seite ist kein Platz für mehr Elemente.");
-    return;
-  }
-  const side = placement.side;
-  const url = URL.createObjectURL(file);
-  const image = new Image();
-  image.onload = function () {
-    if (!placement.active) {
-      URL.revokeObjectURL(url);
-      return;
-    }
-    const item = {
-      id: "p" + placement.seq,
-      kind: "image",
-      url: url,
-      image: image,
-      aspect: image.naturalWidth > 0 && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 1,
-      nx: 0.5,
-      ny: 0.68,
-      nw: 0.46,
-      rotate: 0
-    };
-    placement.seq += 1;
-    placement.sides[side].items.push(item);
-    clampItem(item, shirtArea(side));
-    if (placement.side === side) {
-      placement.selectedId = item.id;
-      renderItems();
-    }
-    refreshInquiry();
-    setStatus("");
-  };
-  image.onerror = function () {
-    URL.revokeObjectURL(url);
-    setStatus("Das Bild konnte nicht gelesen werden.");
-  };
-  image.src = url;
 }
 
 function juteTile(hex) {
@@ -1294,9 +1206,7 @@ function renderShirtCanvas(side) {
     ctx.save();
     ctx.translate(box.cx, box.cy);
     ctx.rotate((item.rotate || 0) * Math.PI / 180);
-    if (item.kind === "image" && item.image) {
-      ctx.drawImage(item.image, -box.w / 2, -box.h / 2, box.w, box.h);
-    } else if (item.kind === "text") {
+    if (item.kind === "text") {
       const font = fontById(item.fontId);
       const foil = colorById(item.colorId);
       ctx.font = font.weight + " " + box.fontSize + 'px "' + font.family + '"';
@@ -1338,7 +1248,7 @@ function downloadCanvas(canvas, filename) {
 function saveShirtPreviews() {
   const sides = ["vorne", "hinten"].filter(function (side) { return placement.sides[side].items.length; });
   if (!sides.length) {
-    setStatus("Schreib zuerst deinen Text oder füge ein Bild hinzu.");
+    setStatus("Schreib zuerst deinen Text.");
     return;
   }
   const loads = [];
@@ -1453,33 +1363,31 @@ function buildSideToggle() {
   return wrap;
 }
 
+function buildLogoNote() {
+  const block = element("div", "designer-logo-note");
+  block.id = "designerLogoNote";
+  const text = element("p", "designer-note");
+  text.append(element("strong", null, "Logo oder Motiv gewünscht?"));
+  text.append(document.createTextNode(" Wir entwerfen dir auf Wunsch ein Logo, oder du schickst uns dein eigenes per "));
+  const whatsapp = document.createElement("a");
+  whatsapp.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Hallo, ich hätte gern ein Logo oder Motiv.");
+  whatsapp.target = "_blank";
+  whatsapp.rel = "noopener";
+  whatsapp.textContent = "WhatsApp";
+  const mail = document.createElement("a");
+  mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Logo oder Motiv") + "&body=" + encodeURIComponent("Hallo, ich hätte gern ein Logo oder Motiv.\n");
+  mail.textContent = "E-Mail";
+  text.append(whatsapp, document.createTextNode(" oder "), mail, document.createTextNode("."));
+  block.append(text);
+  return block;
+}
+
 function buildShirtExtras() {
   const colors = document.createElement("fieldset");
   colors.className = "designer-choice";
   colors.id = "designerShirtColors";
   colors.hidden = true;
-  const block = element("div", "designer-image-block");
-  block.id = "designerImageBlock";
-  block.hidden = true;
-  const fileLabel = element("span", "designer-text-label", "Eigenes Motiv");
-  const file = document.createElement("input");
-  file.type = "file";
-  file.id = "designerFile";
-  file.className = "designer-file";
-  file.accept = "image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg";
-  file.tabIndex = -1;
-  file.addEventListener("change", onShirtFile);
-  const pick = element("button", "designer-secondary", "Bild hinzufügen");
-  pick.type = "button";
-  pick.id = "designerUpload";
-  pick.addEventListener("click", function () { file.click(); });
-  block.append(
-    fileLabel,
-    pick,
-    file,
-    element("p", "designer-note", "Dein Bild bleibt auf deinem Gerät. Schick es uns zusammen mit der Vorschau per WhatsApp oder E-Mail."),
-    element("p", "designer-note", "Bitte nur Bilder verwenden, an denen du die Rechte hast.")
-  );
+  const block = buildLogoNote();
   const tools = element("div", "designer-place-tools");
   tools.id = "designerPlaceTools";
   tools.hidden = true;
@@ -1911,7 +1819,7 @@ function savePreview() {
       link.download = "plottelier-vorschau.png";
       link.click();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-      setStatus("Bild gespeichert. Du kannst es der Anfrage anhängen.");
+      setStatus("Vorschau gespeichert.");
     }, "image/png");
   }).catch(function () {
     setStatus("Die Vorschau konnte nicht gespeichert werden.");
