@@ -1,8 +1,18 @@
 const DESIGN_FONTS = [
-  { id: "schreibschrift", label: "Schreibschrift", family: "Allura", css: "'Allura', 'Allura Fallback', cursive", weight: "400", spacing: "0" },
-  { id: "klar", label: "Klar", family: "Open Sans", css: "'Open Sans', 'Open Sans Fallback', sans-serif", weight: "600", spacing: "0" },
-  { id: "fett", label: "Fett", family: "Montserrat", css: "'Montserrat', 'Montserrat Fallback', sans-serif", weight: "700", spacing: "0" },
-  { id: "verspielt", label: "Verspielt", family: "Montserrat", css: "'Montserrat', 'Montserrat Fallback', sans-serif", weight: "500", spacing: "2.4" }
+  { id: "great-vibes", label: "Great Vibes", family: "Great Vibes", weight: 400, sample: "gfont-great-vibes", group: "Schreibschrift" },
+  { id: "allura", label: "Allura", family: "Allura Gestalter", weight: 400, sample: "gfont-allura", group: "Schreibschrift" },
+  { id: "dancing-script", label: "Dancing Script", family: "Dancing Script", weight: 400, sample: "gfont-dancing-script", group: "Schreibschrift" },
+  { id: "pacifico", label: "Pacifico", family: "Pacifico", weight: 400, sample: "gfont-pacifico", group: "Schreibschrift" },
+  { id: "sacramento", label: "Sacramento", family: "Sacramento", weight: 400, sample: "gfont-sacramento", group: "Schreibschrift" },
+  { id: "parisienne", label: "Parisienne", family: "Parisienne", weight: 400, sample: "gfont-parisienne", group: "Schreibschrift" },
+  { id: "montserrat", label: "Montserrat", family: "Montserrat Gestalter", weight: 600, sample: "gfont-montserrat", group: "Klar" },
+  { id: "playfair-display", label: "Playfair Display", family: "Playfair Display", weight: 400, sample: "gfont-playfair-display", group: "Klar" },
+  { id: "lora", label: "Lora", family: "Lora", weight: 400, sample: "gfont-lora", group: "Klar" },
+  { id: "bebas-neue", label: "Bebas Neue", family: "Bebas Neue", weight: 400, sample: "gfont-bebas-neue", group: "Fett" },
+  { id: "anton", label: "Anton", family: "Anton", weight: 400, sample: "gfont-anton", group: "Fett" },
+  { id: "oswald", label: "Oswald", family: "Oswald", weight: 600, sample: "gfont-oswald", group: "Fett" },
+  { id: "amatic-sc", label: "Amatic SC", family: "Amatic SC", weight: 700, sample: "gfont-amatic-sc", group: "Verspielt" },
+  { id: "baloo-2", label: "Baloo 2", family: "Baloo 2", weight: 500, sample: "gfont-baloo-2", group: "Verspielt" }
 ];
 
 const DESIGN_COLORS = [
@@ -26,15 +36,30 @@ const DESIGN_HINT = "Vorschau – das fertige Produkt kann leicht abweichen. Wir
 const designState = {
   product: null,
   opener: null,
-  fitted: 28
+  photos: [],
+  photoIndex: 0,
+  fitted: 28,
+  box: null,
+  mode: "fallback",
+  rotate: 0
 };
+
+let layoutToken = 0;
+let fontCssPromise = null;
 
 function designConfig(product) {
   const raw = product && product.designer;
   if (!raw || typeof raw !== "object") return null;
   if (!["tasse", "shirt", "schild", "aufkleber"].includes(raw.type)) return null;
   const maxChars = Math.min(80, Math.max(4, Number(raw.maxChars) || 18));
-  return { type: raw.type, maxChars: maxChars, lines: raw.lines === 1 ? 1 : 2 };
+  return {
+    type: raw.type,
+    maxChars: maxChars,
+    lines: raw.lines === 1 ? 1 : 2,
+    ink: raw.ink === "weiss" ? "weiss" : "schwarz",
+    area: raw.area || null,
+    areas: Array.isArray(raw.areas) ? raw.areas : null
+  };
 }
 
 function svgNode(name, attrs) {
@@ -48,8 +73,28 @@ function svgNode(name, attrs) {
 function printBox(type) {
   if (type === "shirt") return { x: 118, y: 112, w: 124, h: 70 };
   if (type === "schild") return { x: 78, y: 102, w: 204, h: 84 };
-  if (type === "aufkleber") return { x: 90, y: 108, w: 180, h: 72 };
+  if (type === "aufkleber") return { x: 86, y: 104, w: 188, h: 78 };
   return { x: 104, y: 96, w: 116, h: 74 };
+}
+
+function areaBox(area, width, height) {
+  const source = area || {};
+  const x = Number(source.x);
+  const y = Number(source.y);
+  const w = Number(source.w);
+  const h = Number(source.h);
+  return {
+    x: (Number.isFinite(x) ? x : 20) / 100 * width,
+    y: (Number.isFinite(y) ? y : 30) / 100 * height,
+    w: (Number.isFinite(w) ? w : 60) / 100 * width,
+    h: (Number.isFinite(h) ? h : 28) / 100 * height,
+    rotate: Number.isFinite(Number(source.rotate)) ? Number(source.rotate) : 0
+  };
+}
+
+function productPhotos(product) {
+  const listed = typeof getProductImages === "function" ? getProductImages(product) : [];
+  return listed.filter(function (src) { return typeof src === "string" && src.startsWith("img/"); });
 }
 
 function drawMock(parent, type) {
@@ -78,15 +123,6 @@ function drawMock(parent, type) {
     parent.append(svgNode("rect", { x: "86", y: "58", width: "156", height: "168", rx: "22", fill: "#f7f3ee", stroke: "#e0d5cb", "stroke-width": "2" }));
     parent.append(svgNode("ellipse", { cx: "164", cy: "64", rx: "74", ry: "14", fill: "#fff", stroke: "#e0d5cb" }));
   }
-  const box = printBox(type);
-  parent.append(svgNode("rect", {
-    x: String(box.x),
-    y: String(box.y),
-    width: String(box.w),
-    height: String(box.h),
-    rx: "6",
-    class: "designer-print-area"
-  }));
 }
 
 function selectedChoice(name, list) {
@@ -101,11 +137,79 @@ function currentLines(config, raw) {
   return limited.slice(0, config.maxChars);
 }
 
+function ensureFontCss() {
+  if (fontCssPromise) return fontCssPromise;
+  fontCssPromise = new Promise(function (resolve) {
+    const link = document.createElement("link");
+    link.id = "designerFontCss";
+    link.rel = "stylesheet";
+    link.href = "fonts/gestalter/fonts.css";
+    link.addEventListener("load", function () { resolve(); }, { once: true });
+    link.addEventListener("error", function () { resolve(); }, { once: true });
+    document.head.append(link);
+  });
+  return fontCssPromise;
+}
+
+function fitSvgText(textEl, box, lines, font, color, placeholder, scale) {
+  let fontSize = Math.min((box.h / lines.length) * 0.78, box.w * 0.5) * (scale || 1);
+  fontSize = Math.max(8, Math.round(fontSize));
+  const apply = function (size) {
+    textEl.setAttribute("font-family", '"' + font.family + '"');
+    textEl.setAttribute("font-weight", String(font.weight));
+    textEl.setAttribute("font-size", String(size));
+    textEl.setAttribute("fill", placeholder ? "#8d847c" : color.hex);
+    textEl.setAttribute("opacity", placeholder ? "0.45" : "0.94");
+    textEl.setAttribute("y", String(box.y + box.h / 2 - ((lines.length - 1) * size * 1.08) / 2));
+    textEl.replaceChildren();
+    lines.forEach(function (line, index) {
+      const span = svgNode("tspan", {
+        x: String(box.x + box.w / 2),
+        dy: index === 0 ? "0" : String(Math.round(size * 1.08))
+      });
+      span.textContent = line || " ";
+      textEl.append(span);
+    });
+  };
+  apply(fontSize);
+  let guard = 0;
+  while (fontSize > 8 && guard < 80) {
+    const tooWide = Array.from(textEl.childNodes).some(function (span) {
+      try { return span.getComputedTextLength() > box.w * 0.92; } catch (error) { return false; }
+    });
+    const tooTall = lines.length * fontSize * 1.08 > box.h * 0.9;
+    if (!tooWide && !tooTall) break;
+    fontSize -= 1;
+    apply(fontSize);
+    guard += 1;
+  }
+  return fontSize;
+}
+
+function placeGuide(guide, box, lightInk) {
+  guide.setAttribute("x", String(box.x));
+  guide.setAttribute("y", String(box.y));
+  guide.setAttribute("width", String(box.w));
+  guide.setAttribute("height", String(box.h));
+  guide.setAttribute("stroke", lightInk ? "#ffffff" : "#3d3d3d");
+}
+
 function layoutPreview() {
+  const token = ++layoutToken;
+  const font = selectedChoice("designerFont", DESIGN_FONTS);
+  const ready = document.fonts && document.fonts.load
+    ? document.fonts.load(font.weight + ' 72px "' + font.family + '"').catch(function () { return null; })
+    : Promise.resolve();
+  ready.then(function () {
+    if (token !== layoutToken) return;
+    layoutNow();
+  });
+}
+
+function layoutNow() {
   const config = designConfig(designState.product);
-  const textNode = document.getElementById("designerSvgText");
   const field = document.getElementById("designerText");
-  if (!config || !textNode || !field) return;
+  if (!config || !field) return;
   const font = selectedChoice("designerFont", DESIGN_FONTS);
   const color = selectedChoice("designerColor", DESIGN_COLORS);
   const size = selectedChoice("designerSize", DESIGN_SIZES);
@@ -115,44 +219,34 @@ function layoutPreview() {
   if (counter) counter.textContent = value.length + " / " + config.maxChars;
   const lines = value.trim() ? value.split("\n") : ["Dein Text"];
   const placeholder = !value.trim();
-  const box = printBox(config.type);
-  let fontSize = Math.min((box.h / lines.length) * 0.72, box.w * 0.42) * size.scale;
-  fontSize = Math.max(12, Math.round(fontSize));
-  const apply = function (nextSize) {
-    textNode.setAttribute("font-family", font.css);
-    textNode.setAttribute("font-weight", font.weight);
-    textNode.setAttribute("font-size", String(nextSize));
-    textNode.setAttribute("letter-spacing", font.spacing);
-    textNode.setAttribute("fill", placeholder ? "#9a9086" : color.hex);
-    textNode.setAttribute("stroke", !placeholder && color.light ? "#3d3d3d" : "none");
-    textNode.setAttribute("stroke-width", !placeholder && color.light ? "1.2" : "0");
-    textNode.setAttribute("y", String(box.y + box.h / 2 - ((lines.length - 1) * nextSize * 1.12) / 2));
-    textNode.replaceChildren();
-    lines.forEach(function (line, index) {
-      const span = svgNode("tspan", {
-        x: String(box.x + box.w / 2),
-        dy: index === 0 ? "0" : String(Math.round(nextSize * 1.12))
-      });
-      span.textContent = line || " ";
-      textNode.append(span);
-    });
-  };
-  apply(fontSize);
-  let guard = 0;
-  while (fontSize > 11 && guard < 48) {
-    const tooWide = Array.from(textNode.childNodes).some(function (span) {
-      try { return span.getComputedTextLength() > box.w * 0.92; } catch (error) { return false; }
-    });
-    const tooTall = lines.length * fontSize * 1.12 > box.h * 0.92;
-    if (!tooWide && !tooTall) break;
-    fontSize -= 1;
-    apply(fontSize);
-    guard += 1;
+  document.querySelectorAll(".designer-font-sample").forEach(function (sample) {
+    sample.textContent = value.trim() || "Dein Text";
+  });
+  const photo = designState.photos[designState.photoIndex];
+  const image = document.getElementById("designerPhoto");
+  if (photo && image && image.naturalWidth) {
+    const overlay = document.getElementById("designerOverlay");
+    overlay.setAttribute("viewBox", "0 0 " + image.naturalWidth + " " + image.naturalHeight);
+    const source = config.areas && config.areas[designState.photoIndex] ? config.areas[designState.photoIndex] : config.area;
+    const box = areaBox(source, image.naturalWidth, image.naturalHeight);
+    const group = document.getElementById("designerPrintGroup");
+    const cx = box.x + box.w / 2;
+    const cy = box.y + box.h / 2;
+    group.setAttribute("transform", "rotate(" + box.rotate + " " + cx + " " + cy + ")");
+    placeGuide(document.getElementById("designerGuide"), box, config.ink === "weiss");
+    designState.fitted = fitSvgText(document.getElementById("designerPhotoText"), box, lines, font, color, placeholder, size.scale);
+    designState.box = box;
+    designState.mode = "photo";
+  } else {
+    const base = printBox(config.type);
+    placeGuide(document.getElementById("designerFallbackGuide"), base, false);
+    designState.fitted = fitSvgText(document.getElementById("designerFallbackText"), base, lines, font, color, placeholder, size.scale);
+    designState.box = { x: base.x, y: base.y, w: base.w, h: base.h, rotate: 0 };
+    designState.mode = "fallback";
   }
-  designState.fitted = fontSize;
-  const title = document.getElementById("designerPreviewTitle");
-  if (title) {
-    title.textContent = placeholder
+  const live = document.getElementById("designerPreviewLive");
+  if (live) {
+    live.textContent = placeholder
       ? "Vorschau ohne Text"
       : "Vorschau: " + value.replace(/\n/g, " / ") + ", " + font.label + ", " + color.label;
   }
@@ -182,9 +276,7 @@ function refreshInquiry() {
   const text = inquiryBody();
   const whatsapp = document.getElementById("designerWhatsapp");
   const mail = document.getElementById("designerMail");
-  if (whatsapp) {
-    whatsapp.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
-  }
+  if (whatsapp) whatsapp.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
   if (mail) {
     const name = designState.product ? designState.product.name : "Gestaltung";
     mail.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Gestaltung: " + name) + "&body=" + encodeURIComponent(text);
@@ -207,7 +299,7 @@ function choiceGroup(legend, name, items, className, paint) {
     input.type = "radio";
     input.name = name;
     input.value = item.id;
-    input.checked = index === (name === "designerFont" ? 0 : name === "designerColor" ? 1 : 1);
+    input.checked = index === 1;
     label.append(input);
     const mark = element("span", "designer-option-label", item.label);
     label.append(mark);
@@ -218,6 +310,57 @@ function choiceGroup(legend, name, items, className, paint) {
   return field;
 }
 
+function fontList() {
+  const field = document.createElement("fieldset");
+  field.className = "designer-choice";
+  field.append(element("legend", null, "Schrift"));
+  const list = element("div", "designer-font-list");
+  list.id = "designerFontList";
+  let group = "";
+  DESIGN_FONTS.forEach(function (font, index) {
+    if (font.group !== group) {
+      group = font.group;
+      list.append(element("p", "designer-font-group", group));
+    }
+    const label = element("label", "designer-font-option");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "designerFont";
+    input.value = font.id;
+    input.checked = index === 0;
+    const card = element("span", "designer-font-card");
+    const sample = element("span", "designer-font-sample " + font.sample, "Dein Text");
+    const name = element("span", "designer-font-name", font.label);
+    card.append(sample, name);
+    label.append(input, card);
+    list.append(label);
+  });
+  field.append(list);
+  return field;
+}
+
+function buildPhotoSvg() {
+  const svg = svgNode("svg", { id: "designerOverlay", class: "designer-overlay" });
+  const group = svgNode("g", { id: "designerPrintGroup" });
+  const guide = svgNode("rect", {
+    id: "designerGuide",
+    class: "designer-guide",
+    fill: "none",
+    "stroke-width": "3",
+    "stroke-dasharray": "10 8",
+    rx: "4"
+  });
+  const text = svgNode("text", {
+    id: "designerPhotoText",
+    class: "designer-live-text",
+    "text-anchor": "middle",
+    "dominant-baseline": "middle"
+  });
+  group.append(guide, text);
+  svg.append(group);
+  return svg;
+}
+
 function buildDialog() {
   const dialog = element("div", "designer-dialog");
   dialog.id = "designerDialog";
@@ -226,7 +369,6 @@ function buildDialog() {
   dialog.setAttribute("aria-labelledby", "designerTitle");
   dialog.setAttribute("aria-hidden", "true");
   const backdrop = element("div", "designer-backdrop");
-  backdrop.id = "designerBackdrop";
   const panel = element("div", "designer-panel");
   const close = element("button", "close-lightbox-btn designer-close", "×");
   close.type = "button";
@@ -236,16 +378,42 @@ function buildDialog() {
   title.id = "designerTitle";
   const layout = element("div", "designer-layout");
   const stage = element("div", "designer-stage");
-  const svg = svgNode("svg", { viewBox: "0 0 " + DESIGN_VIEW.w + " " + DESIGN_VIEW.h, role: "img", "aria-labelledby": "designerPreviewTitle" });
-  svg.id = "designerSvg";
-  svg.classList.add("designer-svg");
-  svg.append(svgNode("title", { id: "designerPreviewTitle" }));
+  const photoWrap = element("div", "designer-photo");
+  photoWrap.id = "designerPhotoWrap";
+  photoWrap.hidden = true;
+  const photo = document.createElement("img");
+  photo.id = "designerPhoto";
+  photo.alt = "";
+  photo.addEventListener("load", layoutPreview);
+  photoWrap.append(photo, buildPhotoSvg());
+  const choices = element("div", "designer-photo-choices");
+  choices.id = "designerPhotoChoices";
+  const fallback = svgNode("svg", {
+    id: "designerFallback",
+    class: "designer-svg",
+    viewBox: "0 0 " + DESIGN_VIEW.w + " " + DESIGN_VIEW.h,
+    role: "img"
+  });
   const shape = svgNode("g", { id: "designerShape" });
-  const text = svgNode("text", { id: "designerSvgText", "text-anchor": "middle", "dominant-baseline": "middle" });
-  svg.append(shape, text);
-  stage.append(svg);
-  const hint = element("p", "designer-hint", DESIGN_HINT);
-  hint.id = "designerHint";
+  const guide = svgNode("rect", {
+    id: "designerFallbackGuide",
+    class: "designer-guide",
+    fill: "none",
+    "stroke-width": "1.5",
+    "stroke-dasharray": "4 3",
+    rx: "6"
+  });
+  const fallbackText = svgNode("text", {
+    id: "designerFallbackText",
+    class: "designer-live-text",
+    "text-anchor": "middle",
+    "dominant-baseline": "middle"
+  });
+  fallback.append(shape, guide, fallbackText);
+  const live = element("p", "designer-live");
+  live.id = "designerPreviewLive";
+  live.setAttribute("aria-live", "polite");
+  stage.append(photoWrap, choices, fallback, live);
   const controls = element("div", "designer-controls");
   const textLabel = element("label", "designer-text-label", "Dein Text");
   textLabel.setAttribute("for", "designerText");
@@ -262,22 +430,20 @@ function buildDialog() {
     textLabel,
     area,
     count,
-    choiceGroup("Schrift", "designerFont", DESIGN_FONTS, "designer-fonts", function (mark, item) {
-      mark.classList.add("font-sample-" + item.id);
-    }),
+    fontList(),
     choiceGroup("Folienfarbe", "designerColor", DESIGN_COLORS, "designer-colors", function (mark, item) {
       mark.classList.remove("designer-option-label");
       mark.classList.add("color-swatch", "swatch-" + item.id);
       mark.textContent = "";
       mark.setAttribute("aria-hidden", "true");
       mark.parentElement.classList.add("designer-swatch-option");
-      const name = element("span", "swatch-name", item.label);
-      mark.parentElement.append(name);
+      mark.parentElement.append(element("span", "swatch-name", item.label));
     }),
     choiceGroup("Größe", "designerSize", DESIGN_SIZES, "designer-sizes")
   );
   const actions = element("div", "designer-actions");
-  actions.append(hint);
+  const hint = element("p", "designer-hint", DESIGN_HINT);
+  hint.id = "designerHint";
   const whatsapp = document.createElement("a");
   whatsapp.id = "designerWhatsapp";
   whatsapp.className = "whatsapp-direct-btn designer-whatsapp";
@@ -297,18 +463,14 @@ function buildDialog() {
   const status = element("p", "designer-status");
   status.id = "designerStatus";
   status.setAttribute("aria-live", "polite");
-  actions.append(whatsapp, mail, save, cart, status);
+  actions.append(hint, whatsapp, mail, save, cart, status);
   layout.append(stage, controls);
   panel.append(close, title, layout, actions);
   dialog.append(backdrop, panel);
   document.body.append(dialog);
-
   backdrop.addEventListener("click", closeDesigner);
   close.addEventListener("click", closeDesigner);
-  area.addEventListener("input", function () {
-    setStatus("");
-    layoutPreview();
-  });
+  area.addEventListener("input", function () { setStatus(""); layoutPreview(); });
   dialog.addEventListener("change", function (event) {
     if (event.target && event.target.name) {
       setStatus("");
@@ -352,34 +514,75 @@ function createDesignerButton(product, className) {
   return button;
 }
 
+function renderPhotoChoices() {
+  const box = document.getElementById("designerPhotoChoices");
+  box.replaceChildren();
+  if (designState.photos.length < 2) return;
+  designState.photos.forEach(function (src, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "designer-photo-choice" + (index === designState.photoIndex ? " is-selected" : "");
+    button.setAttribute("aria-label", "Foto " + (index + 1));
+    if (index === designState.photoIndex) button.setAttribute("aria-current", "true");
+    const thumb = document.createElement("img");
+    thumb.src = src;
+    thumb.alt = "";
+    button.append(thumb);
+    button.addEventListener("click", function () {
+      designState.photoIndex = index;
+      showCurrentPhoto();
+      renderPhotoChoices();
+    });
+    box.append(button);
+  });
+}
+
+function showCurrentPhoto() {
+  const wrap = document.getElementById("designerPhotoWrap");
+  const fallback = document.getElementById("designerFallback");
+  const photo = designState.photos[designState.photoIndex];
+  if (!photo) {
+    wrap.hidden = true;
+    wrap.classList.add("is-hidden");
+    fallback.classList.remove("is-hidden");
+    const config = designConfig(designState.product);
+    if (config) drawMock(document.getElementById("designerShape"), config.type);
+    layoutPreview();
+    return;
+  }
+  wrap.hidden = false;
+  wrap.classList.remove("is-hidden");
+  fallback.classList.add("is-hidden");
+  const image = document.getElementById("designerPhoto");
+  image.alt = designState.product ? designState.product.name : "";
+  if (image.getAttribute("src") !== photo) image.src = photo;
+  else if (image.complete) layoutPreview();
+}
+
 function openDesigner(product, opener) {
   const config = designConfig(product);
   const dialog = document.getElementById("designerDialog");
   if (!config || !dialog) return;
   designState.product = product;
   designState.opener = opener || null;
+  designState.photos = productPhotos(product);
+  designState.photoIndex = 0;
   document.getElementById("designerTitle").textContent = "Selbst gestalten: " + product.name;
   const field = document.getElementById("designerText");
   field.value = "";
   field.rows = config.lines;
   field.maxLength = config.maxChars;
   dialog.querySelectorAll('input[name="designerFont"]').forEach(function (input, index) { input.checked = index === 0; });
-  dialog.querySelectorAll('input[name="designerColor"]').forEach(function (input) { input.checked = input.value === "schwarz"; });
+  dialog.querySelectorAll('input[name="designerColor"]').forEach(function (input) { input.checked = input.value === config.ink; });
   dialog.querySelectorAll('input[name="designerSize"]').forEach(function (input) { input.checked = input.value === "mittel"; });
-  drawMock(document.getElementById("designerShape"), config.type);
   setStatus("");
   dialog.classList.add("is-open");
   dialog.setAttribute("aria-hidden", "false");
   document.body.classList.add("designer-open");
-  const ready = document.fonts && document.fonts.load
-    ? Promise.all([
-      document.fonts.load("400 48px Allura"),
-      document.fonts.load("600 32px 'Open Sans'"),
-      document.fonts.load("700 32px Montserrat"),
-      document.fonts.load("500 32px Montserrat")
-    ]).catch(function () { return null; })
-    : Promise.resolve();
-  ready.then(function () { layoutPreview(); });
+  renderPhotoChoices();
+  ensureFontCss().then(function () {
+    showCurrentPhoto();
+  });
   field.focus();
 }
 
@@ -397,10 +600,12 @@ function designPayload() {
   const config = designConfig(designState.product);
   const field = document.getElementById("designerText");
   const text = config && field ? currentLines(config, field.value).trim() : "";
-  const font = selectedChoice("designerFont", DESIGN_FONTS);
-  const color = selectedChoice("designerColor", DESIGN_COLORS);
-  const size = selectedChoice("designerSize", DESIGN_SIZES);
-  return { text: text, font: font, color: color, size: size };
+  return {
+    text: text,
+    font: selectedChoice("designerFont", DESIGN_FONTS),
+    color: selectedChoice("designerColor", DESIGN_COLORS),
+    size: selectedChoice("designerSize", DESIGN_SIZES)
+  };
 }
 
 function addDesignToCart() {
@@ -431,43 +636,32 @@ function savePreview() {
     document.getElementById("designerText")?.focus();
     return;
   }
-  const scale = 2;
-  const canvas = document.createElement("canvas");
-  canvas.width = DESIGN_VIEW.w * scale;
-  canvas.height = DESIGN_VIEW.h * scale;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    setStatus("Die Vorschau konnte nicht gespeichert werden.");
-    return;
-  }
-  const family = payload.font.family;
   const load = document.fonts && document.fonts.load
-    ? document.fonts.load(payload.font.weight + " " + (designState.fitted * scale) + "px " + family)
+    ? document.fonts.load(payload.font.weight + " " + designState.fitted + 'px "' + payload.font.family + '"')
     : Promise.resolve();
   load.then(function () {
-    ctx.fillStyle = "#fdf8f6";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.scale(scale, scale);
-    paintCanvasMock(ctx, config.type);
-    ctx.restore();
-    const box = printBox(config.type);
-    const lines = payload.text.split("\n");
-    ctx.fillStyle = payload.color.hex;
-    ctx.strokeStyle = "#3d3d3d";
-    ctx.lineWidth = payload.color.light ? 3 : 0;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = payload.font.weight + " " + (designState.fitted * scale) + "px " + family;
-    if ("letterSpacing" in ctx) ctx.letterSpacing = payload.font.spacing === "0" ? "0px" : "3px";
-    const lineHeight = designState.fitted * scale * 1.12;
-    const start = (box.y + box.h / 2) * scale - ((lines.length - 1) * lineHeight) / 2;
-    lines.forEach(function (line, index) {
-      const x = (box.x + box.w / 2) * scale;
-      const y = start + index * lineHeight;
-      if (payload.color.light) ctx.strokeText(line, x, y);
-      ctx.fillText(line, x, y);
-    });
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      setStatus("Die Vorschau konnte nicht gespeichert werden.");
+      return;
+    }
+    if (designState.mode === "photo") {
+      const image = document.getElementById("designerPhoto");
+      const scale = Math.min(1, 1200 / image.naturalWidth);
+      canvas.width = Math.round(image.naturalWidth * scale);
+      canvas.height = Math.round(image.naturalHeight * scale);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      drawCanvasText(ctx, payload, designState.box, scale);
+    } else {
+      canvas.width = DESIGN_VIEW.w * 2;
+      canvas.height = DESIGN_VIEW.h * 2;
+      ctx.scale(2, 2);
+      ctx.fillStyle = "#fdf8f6";
+      ctx.fillRect(0, 0, DESIGN_VIEW.w, DESIGN_VIEW.h);
+      paintCanvasMock(ctx, config.type);
+      drawCanvasText(ctx, payload, designState.box, 1);
+    }
     canvas.toBlob(function (blob) {
       if (!blob) {
         setStatus("Die Vorschau konnte nicht gespeichert werden.");
@@ -484,6 +678,25 @@ function savePreview() {
   }).catch(function () {
     setStatus("Die Vorschau konnte nicht gespeichert werden.");
   });
+}
+
+function drawCanvasText(ctx, payload, box, scale) {
+  if (!box) return;
+  const lines = payload.text.split("\n");
+  ctx.save();
+  ctx.translate((box.x + box.w / 2) * scale, (box.y + box.h / 2) * scale);
+  ctx.rotate((box.rotate || 0) * Math.PI / 180);
+  ctx.font = payload.font.weight + " " + (designState.fitted * scale) + 'px "' + payload.font.family + '"';
+  ctx.fillStyle = payload.color.hex;
+  ctx.globalAlpha = 0.94;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const lineHeight = designState.fitted * scale * 1.08;
+  const start = -((lines.length - 1) * lineHeight) / 2;
+  lines.forEach(function (line, index) {
+    ctx.fillText(line, 0, start + index * lineHeight);
+  });
+  ctx.restore();
 }
 
 function paintCanvasMock(ctx, type) {
