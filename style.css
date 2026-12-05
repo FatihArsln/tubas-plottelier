@@ -1369,6 +1369,13 @@ body.popup-open {
   margin-top: 0.1rem;
 }
 
+.cart-item-note {
+  margin: 0.2rem 0 0;
+  color: var(--anthrazit);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
 .cart-item-actions {
   display: flex;
   align-items: center;
@@ -3374,4 +3381,315 @@ select:focus-visible {
 
 .shop-home .selection-link {
   padding: 0.35rem 0.5rem;
+}
+
+/* ---------- Text-Gestalter ---------- */
+.designer-launch {
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--altrosa-ink);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--altrosa-ink);
+  font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.designer-launch:hover,
+.designer-launch:focus-visible {
+  background: var(--altrosa-soft);
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
+}
+
+.designer-launch-card {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.designer-launch-popup {
+  width: 100%;
+}
+
+body.designer-open {
+  overflow: hidden;
+}
+
+.designer-dialog {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+}
+
+.designer-dialog.is-open {
+  display: block;
+}
+
+.designer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 30, 30, 0.7);
+}
+
+.designer-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  overflow: auto;
+  background: var(--creme);
+  padding: 3.2rem 1rem 1.25rem;
+}
+
+.designer-title {
+  font-family: 'Montserrat', 'Montserrat Fallback', sans-serif;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  margin: 0 0 0.85rem;
+}
+
+.designer-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.designer-stage {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 0.5rem;
+}
+
+.designer-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 42vh;
+}
+
+.designer-print-area {
+  fill: none;
+  stroke: rgba(61, 61, 61, 0.35);
+  stroke-dasharray: 4 3;
+}
+
+.designer-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.designer-text-label,
+.designer-choice legend {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
+}
+
+.designer-text {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(61, 61, 61, 0.2);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--anthrazit);
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.designer-text:focus-visible,
+.designer-secondary:focus-visible,
+.designer-whatsapp:focus-visible,
+.designer-cart:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
+}
+
+.designer-count {
+  margin: 0.2rem 0 0;
+  color: var(--anthrazit-soft);
+  font-size: 0.82rem;
+}
+
+.designer-choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.designer-fonts,
+.designer-colors,
+.designer-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.designer-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.designer-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.designer-option-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(61, 61, 61, 0.18);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--anthrazit);
+}
+
+.designer-option:has(input:checked) .designer-option-label {
+  border-color: var(--altrosa-ink);
+  background: var(--altrosa-soft);
+}
+
+.designer-option:has(input:checked) .color-swatch {
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--altrosa-ink);
+}
+
+.designer-option:has(input:focus-visible) .designer-option-label,
+.designer-option:has(input:focus-visible) .color-swatch {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
+}
+
+.font-sample-schreibschrift { font-family: 'Allura', 'Allura Fallback', cursive; font-size: 1.35rem; }
+.font-sample-klar { font-family: 'Open Sans', 'Open Sans Fallback', sans-serif; font-weight: 600; }
+.font-sample-fett { font-family: 'Montserrat', 'Montserrat Fallback', sans-serif; font-weight: 700; }
+.font-sample-verspielt { font-family: 'Montserrat', 'Montserrat Fallback', sans-serif; font-weight: 500; letter-spacing: 0.08em; }
+
+.designer-swatch-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.color-swatch {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(61, 61, 61, 0.28);
+  border-radius: 50%;
+}
+
+.swatch-weiss { background: #fff; }
+.swatch-schwarz { background: #1c1c1c; }
+.swatch-gold { background: #b08d3e; }
+.swatch-silber { background: #b7bec4; }
+.swatch-rosa { background: #e07a9a; }
+.swatch-altrosa { background: #c47b8a; }
+
+.swatch-name {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.designer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.designer-hint {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  background: var(--creme-deep);
+  color: var(--anthrazit);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.designer-whatsapp,
+.designer-secondary,
+.designer-cart {
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
+}
+
+.designer-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgba(61, 61, 61, 0.2);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--anthrazit);
+  font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.designer-status {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--anthrazit);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 720px) {
+  .product-card:not(.size-guide-card) .designer-launch-card {
+    grid-column: 1 / -1;
+    margin-top: 0.15rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (min-width: 800px) {
+  .designer-dialog.is-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .designer-panel {
+    width: min(960px, 100%);
+    height: auto;
+    max-height: min(92dvh, 860px);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 3.2rem 1.4rem 1.3rem;
+  }
+
+  .designer-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .designer-svg {
+    max-height: none;
+  }
 }

@@ -21,7 +21,7 @@ const products = [
   {id:62,name:"Filztasche mit Hijab-Motiv",description:"Graue Filztasche mit Hijab-Silhouette und Wunschnamen",price:24.9,images:["img/filztasche-hijab.jpg","img/filztasche-hijab-seite.jpg"],alts:["Graue Filztasche mit weißer Hijab-Silhouette und dem Namen Halime","Filztasche mit Hijab-Motiv von der Seite"],category:"taschen"},
 
   {id:18,name:"Babybody mit Blumen",description:"Babybody mit Namen und Blumenmotiv",price:19.9,priceFrom:true,image:"img/IMG-20251108-WA0008.jpg",category:"textilien"},
-  {id:19,name:"T-Shirt mit Motiv",description:"T-Shirt mit individuellem Plot-Motiv",price:22.9,priceFrom:true,image:"img/IMG-20251108-WA0012.jpg",category:"textilien"},
+  {id:19,name:"T-Shirt mit Motiv",description:"T-Shirt mit individuellem Plot-Motiv",price:22.9,priceFrom:true,image:"img/IMG-20251108-WA0012.jpg",category:"textilien",designer:{type:"shirt",maxChars:16,lines:2}},
   {id:20,name:"Caps mit Motiv",description:"Caps mit Controller-Motiv und Initialen",price:18.9,priceFrom:true,image:"img/IMG-20251108-WA0013.jpg",category:"textilien"},
   {id:21,name:"Schürze gold",description:"Kochschürze mit goldener Schrift und Küchenmotiv",price:29.9,priceFrom:true,image:"img/IMG-20251108-WA0016.jpg",category:"textilien"},
   {id:22,name:"Schürze weiß",description:"Kochschürze mit Namen und Küchenmotiv in Weiß",price:29.9,priceFrom:true,image:"img/IMG-20251108-WA0017.jpg",category:"textilien"},
@@ -34,7 +34,7 @@ const products = [
   {id:28,name:"Reiseorganizer",description:"Reiseorganizer mit Familiennamen und Weltkarte. Innen mit Fächern für Pässe, Ausweise, Karten, Bargeld und Stift.",price:34.9,images:["img/IMG-20251108-WA0026.jpg","img/reiseorganizer-familie.jpg","img/reiseorganizer-innen.jpg"],alts:["Reiseorganizer mit Familiennamen und Weltkarte","Grauer Reiseorganizer mit Namen Familie, Weltkarte und Flugzeug","Reiseorganizer geöffnet mit Fächern für Pässe, Karten, Bargeld und Stift"],category:"geschenke"},
   {id:29,name:"Geschenkset Flasche, Tasse und Tasche",description:"Persönliches Set aus Trinkflasche, Tasse und Kulturtasche",price:44.9,priceFrom:true,image:"img/IMG-20251108-WA0028.jpg",category:"geschenke"},
   {id:30,name:"Trinkflasche mit Namen",description:"Trinkflasche mit persönlichem Schriftzug",price:16.9,priceFrom:true,image:"img/IMG-20251108-WA0030.jpg",category:"geschenke"},
-  {id:31,name:"Tasse mit Namen",description:"Tasse mit persönlichem Schriftzug",price:12.9,priceFrom:true,image:"img/IMG-20251108-WA0031.jpg",note:"Vinyl-Plot ist nicht spülmaschinenfest, bitte von Hand spülen.",category:"geschenke"},
+  {id:31,name:"Tasse mit Namen",description:"Tasse mit persönlichem Schriftzug",price:12.9,priceFrom:true,image:"img/IMG-20251108-WA0031.jpg",note:"Vinyl-Plot ist nicht spülmaschinenfest, bitte von Hand spülen.",category:"geschenke",designer:{type:"tasse",maxChars:18,lines:2}},
   {id:32,name:"Mäppchen mit Herz",description:"Schmales Mäppchen mit Namen und Herz",price:14.9,priceFrom:true,image:"img/IMG-20251108-WA0032.jpg",category:"geschenke"},
   {id:33,name:"Kulturtasche",description:"Kulturtasche mit Initiale und Namen",price:19.9,priceFrom:true,image:"img/IMG-20251108-WA0033.jpg",category:"geschenke"},
   {id:34,name:"Mäppchen mit goldenem Herz",description:"Mäppchen mit Namen und Herzmotiv",price:14.9,priceFrom:true,image:"img/IMG-20251108-WA0034.jpg",category:"geschenke"},
@@ -63,7 +63,7 @@ const products = [
   {id:54,name:"Hochzeits-Dekoration Plot",description:"Aufkleber und Schriften für Hochzeitsdeko",price:18.99,image:"💒",category:"events",hidden:true},
   {id:55,name:"Fotobox-Schild",description:"Schilder und Props für Fotobox oder Event",price:14.99,image:"📸",category:"events",hidden:true},
 
-  {id:56,name:"Aufkleber fürs Auto",description:"Nach Maß, zum Beispiel Name oder Spruch für die Heckscheibe. Einfarbig, mit Transferfolie und Anleitung.",price:9.9,priceFrom:true,image:"sticker",category:"aufkleber"},
+  {id:56,name:"Aufkleber fürs Auto",description:"Nach Maß, zum Beispiel Name oder Spruch für die Heckscheibe. Einfarbig, mit Transferfolie und Anleitung.",price:9.9,priceFrom:true,image:"sticker",category:"aufkleber",designer:{type:"aufkleber",maxChars:24,lines:2}},
   {id:57,name:"Aufkleber fürs Zuhause",description:"Wandaufkleber nach Maß für Wand, Tür, Briefkasten oder Fenster. Einfarbig, mit Transferfolie und Anleitung.",price:14.9,priceFrom:true,image:"sticker",category:"aufkleber"},
   {id:58,name:"Verlobungstuch",description:"Willkommenstuch für Verlobung oder Hochzeit, mit euren Namen und eurem Datum",price:24.99,image:"img/verlobungstuch.jpg",alts:["Weißes Willkommenstuch zur Verlobung mit Namen und Datum, daneben Kerzen und ein Blumenstrauß"],category:"events"},
 ];

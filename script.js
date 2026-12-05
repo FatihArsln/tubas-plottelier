@@ -788,6 +788,9 @@ function renderProducts(list) {
       });
       actions.append(wa, add);
       info.append(actions);
+      if (product.designer && typeof createDesignerButton === "function") {
+        info.append(createDesignerButton(product, "designer-launch designer-launch-card"));
+      }
     }
     const container = element("div", "product-image-container");
     container.append(frame);
@@ -830,11 +833,30 @@ function productInquiryText(name, priceText) {
   return "Hallo, ich interessiere mich für: " + item + "\n" + INQUIRY_FIELDS;
 }
 
+function designNoteText(design) {
+  if (!design || !design.text) return "";
+  const text = String(design.text).replace(/\n/g, " / ");
+  return "Text: " + text
+    + (design.fontLabel ? ", Schrift: " + design.fontLabel : "")
+    + (design.colorLabel ? ", Farbe: " + design.colorLabel : "")
+    + (design.sizeLabel ? ", Größe: " + design.sizeLabel : "");
+}
+
+function cartLineKey(item) {
+  const design = item && item.design;
+  const mark = design && design.text
+    ? [design.text, design.font, design.color, design.size].join("|")
+    : "";
+  return String(item.id) + (mark ? "#" + mark : "");
+}
+
 function selectionInquiryText() {
   const lines = cart.map(item => {
     const price = formatPrice(item);
     const label = item.name + (price ? " (" + price + ")" : "");
-    return (item.quantity > 1 ? label + " × " + item.quantity : label);
+    const qty = item.quantity > 1 ? label + " × " + item.quantity : label;
+    const note = designNoteText(item.design);
+    return note ? qty + " — " + note : qty;
   });
   if (lines.length <= 1) {
     return "Hallo, ich interessiere mich für: " + (lines[0] || "") + "\n" + INQUIRY_FIELDS;
@@ -918,6 +940,9 @@ function openLightbox(detail, opener) {
         }, 1200);
       });
       actions.append(add);
+      if (detail.product.designer && typeof createDesignerButton === "function") {
+        actions.append(createDesignerButton(detail.product, "designer-launch designer-launch-popup"));
+      }
     }
     if (detail.inquiry) {
       actions.append(
@@ -949,10 +974,12 @@ function stepLightbox(delta) {
   showLightboxImage();
 }
 
-function addToCart(product) {
-  const existing = cart.find(item => item.id === product.id);
+function addToCart(product, design) {
+  const entry = Object.assign({}, product, { quantity: 1 });
+  if (design && design.text) entry.design = design;
+  const existing = cart.find(item => cartLineKey(item) === cartLineKey(entry));
   if (existing) existing.quantity += 1;
-  else cart.push(Object.assign({}, product, { quantity: 1 }));
+  else cart.push(entry);
   saveCart();
   updateCartDisplay();
 }
@@ -965,7 +992,11 @@ function loadCart() {
     saved.forEach(entry => {
       const product = products.find(item => item.id === entry.id && !item.hidden && !item.isSizeGuide);
       const quantity = Math.max(1, Number(entry.quantity) || 1);
-      if (product) cart.push(Object.assign({}, product, { quantity: quantity }));
+      if (!product) return;
+      const stored = Object.assign({}, product, { quantity: quantity });
+      const design = readStoredDesign(entry.design);
+      if (design) stored.design = design;
+      cart.push(stored);
     });
   } catch (error) {
     cart = [];
@@ -974,7 +1005,11 @@ function loadCart() {
 
 function saveCart() {
   try {
-    const compact = cart.map(item => ({ id: item.id, quantity: item.quantity || 1 }));
+    const compact = cart.map(item => {
+      const row = { id: item.id, quantity: item.quantity || 1 };
+      if (item.design && item.design.text) row.design = item.design;
+      return row;
+    });
     localStorage.setItem(CART_KEY, JSON.stringify(compact));
   } catch (error) {
     /* Auswahl bleibt für diesen Besuch erhalten. */
@@ -1052,10 +1087,10 @@ function cartQuantity(item) {
   return Math.max(1, Number(item && item.quantity) || 1);
 }
 
-function setCartQuantity(id, nextQuantity, focusSelector) {
-  const item = cart.find(entry => entry.id === id);
+function setCartQuantity(key, nextQuantity, focusSelector) {
+  const item = cart.find(entry => cartLineKey(entry) === key);
   if (!item) return;
-  if (nextQuantity < 1) cart = cart.filter(entry => entry.id !== id);
+  if (nextQuantity < 1) cart = cart.filter(entry => cartLineKey(entry) !== key);
   else item.quantity = Math.min(99, nextQuantity);
   saveCart();
   updateCartDisplay();
@@ -1065,8 +1100,25 @@ function setCartQuantity(id, nextQuantity, focusSelector) {
     fallback?.focus();
     return;
   }
-  const row = document.querySelector('.cart-item[data-id="' + String(id) + '"]');
+  const row = Array.from(document.querySelectorAll(".cart-item")).find(function (node) {
+    return node.dataset.line === key;
+  });
   row?.querySelector(focusSelector || ".cart-qty-minus")?.focus();
+}
+
+function readStoredDesign(value) {
+  if (!value || typeof value !== "object") return null;
+  const text = typeof value.text === "string" ? value.text.slice(0, 80) : "";
+  if (!text.trim()) return null;
+  return {
+    text: text,
+    font: String(value.font || "").slice(0, 40),
+    fontLabel: String(value.fontLabel || "").slice(0, 40),
+    color: String(value.color || "").slice(0, 40),
+    colorLabel: String(value.colorLabel || "").slice(0, 40),
+    size: String(value.size || "").slice(0, 20),
+    sizeLabel: String(value.sizeLabel || "").slice(0, 20)
+  };
 }
 
 function cartQtyButton(label, className, ariaLabel, onClick) {
@@ -1107,20 +1159,24 @@ function cartTrashIcon() {
 
 function renderCartItem(item) {
   const quantity = cartQuantity(item);
+  const lineKey = cartLineKey(item);
   const row = element("div", "cart-item");
   row.dataset.id = String(item.id);
+  row.dataset.line = lineKey;
   const info = element("div", "cart-item-info");
   info.append(
     element("div", "cart-item-name", item.name),
     element("div", "cart-item-price", formatPrice(item) + " × " + quantity)
   );
+  const note = designNoteText(item.design);
+  if (note) info.append(element("p", "cart-item-note", note));
   const actions = element("div", "cart-item-actions");
   const stepper = element("div", "cart-item-stepper");
   const minusLabel = quantity === 1 ? "Entfernen" : "Anzahl verringern";
   stepper.append(
-    cartQtyButton("−", "cart-qty-minus", minusLabel, () => setCartQuantity(item.id, quantity - 1, ".cart-qty-minus")),
+    cartQtyButton("−", "cart-qty-minus", minusLabel, () => setCartQuantity(lineKey, quantity - 1, ".cart-qty-minus")),
     element("span", "cart-item-quantity", String(quantity)),
-    cartQtyButton("+", "cart-qty-plus", "Anzahl erhöhen", () => setCartQuantity(item.id, quantity + 1, ".cart-qty-plus"))
+    cartQtyButton("+", "cart-qty-plus", "Anzahl erhöhen", () => setCartQuantity(lineKey, quantity + 1, ".cart-qty-plus"))
   );
   stepper.querySelector(".cart-item-quantity")?.setAttribute("aria-live", "polite");
   stepper.querySelector(".cart-item-quantity")?.setAttribute("aria-label", "Anzahl " + quantity);
@@ -1130,7 +1186,7 @@ function renderCartItem(item) {
   remove.setAttribute("aria-label", "Entfernen");
   remove.setAttribute("title", "Entfernen");
   remove.append(cartTrashIcon());
-  remove.addEventListener("click", () => setCartQuantity(item.id, 0));
+  remove.addEventListener("click", () => setCartQuantity(lineKey, 0));
   actions.append(stepper, remove);
   row.append(info, actions);
   return row;
