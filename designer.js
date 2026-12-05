@@ -365,30 +365,28 @@ const SHIRT_COLORS = [
 
 const SHIRT_VIEW = { w: 400, h: 480 };
 const SHIRT_AREAS = {
-  vorne: { x: 128, y: 176, w: 144, h: 180 },
-  hinten: { x: 128, y: 148, w: 144, h: 180 }
+  vorne: { x: 150, y: 168, w: 100, h: 125 },
+  hinten: { x: 150, y: 136, w: 100, h: 125 }
 };
 const SHIRT_MAX_BYTES = 10 * 1024 * 1024;
 const SHIRT_ART = {
   vorne: {
-    body: "M 146 84 C 136 86 124 90 112 94 C 78 108 40 128 22 150 C 10 168 18 190 42 198 C 64 206 88 192 102 178 C 108 170 112 176 114 184 C 118 240 122 310 130 360 C 138 382 164 392 200 394 C 236 392 262 382 270 360 C 278 310 282 240 286 184 C 288 176 292 170 298 178 C 312 192 336 206 358 198 C 382 190 390 168 378 150 C 360 128 322 108 288 94 C 276 90 264 86 254 84 C 254 108 232 122 200 122 C 168 122 146 108 146 84 Z",
-    neck: "M 146 84 C 146 108 168 122 200 122 C 232 122 254 108 254 84",
-    foldA: "M 154 196 C 146 250 150 320 158 362",
-    foldB: "M 246 196 C 254 250 250 320 242 362",
-    foldC: "M 200 132 C 188 210 190 300 198 368",
-    cuffL: "M 42 198 C 64 206 88 192 102 178",
-    cuffR: "M 358 198 C 336 206 312 192 298 178",
-    hem: "M 130 360 C 160 382 240 382 270 360"
+    body: "M 168 78 L 96 100 L 28 142 L 51 179 L 108 192 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 292 192 L 349 179 L 372 142 L 304 100 L 232 78 C 232 116 218 140 200 140 C 182 140 168 116 168 78 Z",
+    neck: "M 168 78 C 168 116 182 140 200 140 C 218 140 232 116 232 78 L 224 78 C 224 108 214 128 200 128 C 186 128 176 108 176 78 Z",
+    foldA: "M 128 214 C 136 228 134 244 128 256",
+    foldB: "M 272 214 C 264 228 266 244 272 256",
+    cuffL: "M 28 142 L 51 179",
+    cuffR: "M 372 142 L 349 179",
+    hem: "M 120 370 L 280 370"
   },
   hinten: {
-    body: "M 150 72 C 138 76 124 82 112 86 C 78 102 40 124 22 146 C 10 164 18 186 42 196 C 64 204 88 190 102 176 C 108 168 112 174 114 182 C 118 238 122 308 130 358 C 138 380 164 390 200 392 C 236 390 262 380 270 358 C 278 308 282 238 286 182 C 288 174 292 168 298 176 C 312 190 336 204 358 196 C 382 186 390 164 378 146 C 360 124 322 102 288 86 C 276 82 262 76 250 72 C 250 90 228 102 200 102 C 172 102 150 90 150 72 Z",
-    neck: "M 150 72 C 150 90 172 102 200 102 C 228 102 250 90 250 72",
-    foldA: "M 150 160 C 142 240 148 320 156 360",
-    foldB: "M 250 160 C 258 240 252 320 244 360",
-    foldC: "M 200 86 L 200 372",
-    cuffL: "M 42 196 C 64 204 88 190 102 176",
-    cuffR: "M 358 196 C 336 204 312 190 298 176",
-    hem: "M 130 358 C 160 380 240 380 270 358"
+    body: "M 174 74 L 96 100 L 28 142 L 51 179 L 108 192 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 292 192 L 349 179 L 372 142 L 304 100 L 226 74 C 226 96 214 110 200 110 C 186 110 174 96 174 74 Z",
+    neck: "M 174 74 C 174 96 186 110 200 110 C 214 110 226 96 226 74 L 218 74 C 218 90 210 100 200 100 C 190 100 182 90 182 74 Z",
+    foldA: "M 128 214 C 136 228 134 244 128 256",
+    foldB: "M 272 214 C 264 228 266 244 272 256",
+    cuffL: "M 28 142 L 51 179",
+    cuffR: "M 372 142 L 349 179",
+    hem: "M 120 370 L 280 370"
   }
 };
 
@@ -437,8 +435,9 @@ const MOCKUPS = {
     places: { vorne: "Brust", hinten: "Rücken" },
     aria: { vorne: "T-Shirt Vorderseite", hinten: "T-Shirt Rückseite" },
     note: "Gestrichelter Bereich: etwa 28 × 35 cm.",
-    shadow: { cx: 200, cy: 412, rx: 108, ry: 12, opacity: 0.08 },
-    stroke: 2
+    shadow: { cx: 200, cy: 374, rx: 86, ry: 5.5, opacity: 0.07 },
+    stroke: 1.5,
+    depth: false
   },
   tasche: {
     colors: BAG_COLORS,
@@ -458,13 +457,13 @@ const MOCKUPS = {
 const MOCKUP_DECO = [
   { id: "bagHandleL", key: "handleL", mode: "under" },
   { id: "bagHandleR", key: "handleR", mode: "under" },
-  { id: "shirtFoldA", key: "foldA", width: 3, ink: "line" },
-  { id: "shirtFoldB", key: "foldB", width: 3, ink: "line" },
-  { id: "shirtFoldC", key: "foldC", width: 2.4, ink: "line" },
-  { id: "shirtNeck", key: "neck", width: 9, ink: "shade" },
-  { id: "shirtCuffL", key: "cuffL", width: 8, ink: "shade" },
-  { id: "shirtCuffR", key: "cuffR", width: 8, ink: "shade" },
-  { id: "shirtHem", key: "hem", width: 4, ink: "shade" },
+  { id: "shirtFoldA", key: "foldA", width: 1.6, ink: "whisper" },
+  { id: "shirtFoldB", key: "foldB", width: 1.6, ink: "whisper" },
+  { id: "shirtFoldC", key: "foldC", width: 1.6, ink: "whisper" },
+  { id: "shirtNeck", key: "neck", mode: "solid" },
+  { id: "shirtCuffL", key: "cuffL", width: 3.2, ink: "shade" },
+  { id: "shirtCuffR", key: "cuffR", width: 3.2, ink: "shade" },
+  { id: "shirtHem", key: "hem", width: 2.2, ink: "shade" },
   { id: "bagWeave", key: "weave", mode: "pattern" },
   { id: "bagRim", key: "rim", mode: "solid" },
   { id: "bagStitch", key: "stitch", width: 1.05, ink: "stitch" },
@@ -671,6 +670,10 @@ function stitchStroke(hex) {
   return isDarkHex(hex) ? "rgba(255,255,255,0.7)" : "rgba(62,40,16,0.7)";
 }
 
+function whisperStroke(hex) {
+  return isDarkHex(hex) ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)";
+}
+
 function setShirtPath(id, d, stroke, width) {
   const node = document.getElementById(id);
   if (!node) return;
@@ -710,12 +713,13 @@ function paintDeco(slot, art, color, shade, line) {
     return;
   }
   node.setAttribute("fill", "none");
-  node.setAttribute("stroke", slot.ink === "stitch" ? stitchStroke(color.hex) : (slot.ink === "shade" ? shade : line));
+  node.setAttribute("stroke", decoStroke(slot.ink, color, shade, line));
   node.setAttribute("stroke-width", String(slot.width));
 }
 
 function decoStroke(kind, color, shade, line) {
   if (kind === "stitch") return stitchStroke(color.hex);
+  if (kind === "whisper") return whisperStroke(color.hex);
   if (kind === "weave") return weaveStroke(color.hex);
   return kind === "shade" ? shade : line;
 }
@@ -1376,7 +1380,7 @@ function buildShirtSvg() {
   svg.append(svgNode("path", { id: "bagHandleL", class: "shirt-deco" }));
   svg.append(svgNode("path", { id: "bagHandleR", class: "shirt-deco" }));
   svg.append(svgNode("path", { id: "shirtDepth", class: "shirt-deco", fill: "#000", opacity: "0.08", transform: "translate(0 6)" }));
-  svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco" }));
+  svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco", "stroke-linejoin": "round", "stroke-linecap": "round" }));
   ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "shirtCuffL", "shirtCuffR", "shirtHem", "bagWeave", "bagRim", "bagStitch", "bagSeam"].forEach(function (id) {
     svg.append(svgNode("path", { id: id, class: "shirt-deco", "stroke-linecap": "round", "stroke-linejoin": "round" }));
   });
