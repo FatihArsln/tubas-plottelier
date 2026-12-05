@@ -1,5 +1,6 @@
 const products = [
   {id:0,name:"Größenübersicht",description:"Klein 26 × 22 × 14 cm, Mittel 30 × 30 × 19 cm, Groß 42 × 33 × 19 cm",price:0,image:"img/groessenuebersicht.jpg",category:"taschen",isSizeGuide:true,alts:["Größenübersicht Jutetaschen: Klein 26 × 22 × 14 cm, Mittel 30 × 30 × 19 cm, Groß 42 × 33 × 19 cm"]},
+  {id:71,name:"Eigene Jutetasche gestalten",description:"Dein Name, dein Spruch oder dein eigenes Motiv – du gestaltest, wir plotten.",price:21.9,image:"tasche",category:"taschen",designerLead:true,designer:{type:"tasche",maxChars:24,lines:2,ink:"schwarz",mockup:"tasche"}},
 
   {id:1,name:"Jutetasche klein",description:"Personalisierte Jutetasche mit Initiale und Namen",price:21.9,image:"img/IMG-20251108-WA0006.jpg",category:"taschen"},
   {id:2,name:"Jutetasche mit Herz",description:"Kleine Jutetasche mit Initiale, Namen und Herzanhänger",price:21.9,image:"img/IMG-20251108-WA0009.jpg",category:"taschen"},
@@ -21,7 +22,11 @@ const products = [
   {id:62,name:"Filztasche mit Hijab-Motiv",description:"Graue Filztasche mit Hijab-Silhouette und Wunschnamen",price:24.9,images:["img/filztasche-hijab.jpg","img/filztasche-hijab-seite.jpg"],alts:["Graue Filztasche mit weißer Hijab-Silhouette und dem Namen Halime","Filztasche mit Hijab-Motiv von der Seite"],category:"taschen"},
 
   {id:18,name:"Babybody mit Blumen",description:"Babybody mit Namen und Blumenmotiv",price:19.9,priceFrom:true,image:"img/IMG-20251108-WA0008.jpg",category:"textilien"},
-  {id:19,name:"T-Shirt mit Motiv",description:"T-Shirt mit individuellem Plot-Motiv",price:22.9,priceFrom:true,image:"img/IMG-20251108-WA0012.jpg",category:"textilien"},
+  {id:19,name:"T-Shirt mit Motiv",description:"T-Shirt mit individuellem Plot-Motiv",price:22.9,priceFrom:true,image:"img/IMG-20251108-WA0012.jpg",category:"shirts-gestalten",designer:{type:"shirt",maxChars:16,lines:2,ink:"schwarz",mockup:"shirt"}},
+  {id:72,name:"Hoodie",description:"Kapuze, Kängurutasche und Bündchen. Dein Text vorne über der Tasche oder hinten auf dem Rücken.",priceNote:"Preis auf Anfrage",image:"hoodie",category:"shirts-gestalten",designer:{type:"shirt",maxChars:18,lines:2,ink:"schwarz",mockup:"hoodie"}},
+  {id:73,name:"Langarmshirt",description:"Wie ein T-Shirt, mit langen Ärmeln und Bündchen. Dein Text auf der Brust oder auf dem Rücken.",priceNote:"Preis auf Anfrage",image:"langarm",category:"shirts-gestalten",designer:{type:"shirt",maxChars:16,lines:2,ink:"schwarz",mockup:"langarm"}},
+  {id:74,name:"Poloshirt",description:"Kragen und Knopfleiste. Ein kleines Motiv auf der Brust links, ein großes auf dem Rücken.",priceNote:"Preis auf Anfrage",image:"polo",category:"shirts-gestalten",designer:{type:"shirt",maxChars:16,lines:2,ink:"schwarz",mockup:"polo"}},
+  {id:75,name:"Arbeitsjacke",description:"Arbeits- oder Softshelljacke mit Reißverschluss. Ein kleines Motiv auf der Brust links, ein großes auf dem Rücken.",priceNote:"Preis auf Anfrage",image:"jacke",category:"shirts-gestalten",designer:{type:"shirt",maxChars:16,lines:2,ink:"schwarz",mockup:"jacke"}},
   {id:20,name:"Caps mit Motiv",description:"Caps mit Controller-Motiv und Initialen",price:18.9,priceFrom:true,image:"img/IMG-20251108-WA0013.jpg",category:"textilien"},
   {id:21,name:"Schürze gold",description:"Kochschürze mit goldener Schrift und Küchenmotiv",price:29.9,priceFrom:true,image:"img/IMG-20251108-WA0016.jpg",category:"textilien"},
   {id:22,name:"Schürze weiß",description:"Kochschürze mit Namen und Küchenmotiv in Weiß",price:29.9,priceFrom:true,image:"img/IMG-20251108-WA0017.jpg",category:"textilien"},
@@ -34,7 +39,7 @@ const products = [
   {id:28,name:"Reiseorganizer",description:"Reiseorganizer mit Familiennamen und Weltkarte. Innen mit Fächern für Pässe, Ausweise, Karten, Bargeld und Stift.",price:34.9,images:["img/IMG-20251108-WA0026.jpg","img/reiseorganizer-familie.jpg","img/reiseorganizer-innen.jpg"],alts:["Reiseorganizer mit Familiennamen und Weltkarte","Grauer Reiseorganizer mit Namen Familie, Weltkarte und Flugzeug","Reiseorganizer geöffnet mit Fächern für Pässe, Karten, Bargeld und Stift"],category:"geschenke"},
   {id:29,name:"Geschenkset Flasche, Tasse und Tasche",description:"Persönliches Set aus Trinkflasche, Tasse und Kulturtasche",price:44.9,priceFrom:true,image:"img/IMG-20251108-WA0028.jpg",category:"geschenke"},
   {id:30,name:"Trinkflasche mit Namen",description:"Trinkflasche mit persönlichem Schriftzug",price:16.9,priceFrom:true,image:"img/IMG-20251108-WA0030.jpg",category:"geschenke"},
-  {id:31,name:"Tasse mit Namen",description:"Tasse mit persönlichem Schriftzug",price:12.9,priceFrom:true,image:"img/IMG-20251108-WA0031.jpg",note:"Vinyl-Plot ist nicht spülmaschinenfest, bitte von Hand spülen.",category:"geschenke"},
+  {id:31,name:"Tasse mit Namen",description:"Tasse mit persönlichem Schriftzug",price:12.9,priceFrom:true,image:"img/IMG-20251108-WA0031.jpg",note:"Vinyl-Plot ist nicht spülmaschinenfest, bitte von Hand spülen.",category:"geschenke",designer:{type:"tasse",maxChars:18,lines:2,ink:"schwarz",area:{x:34,y:41.5,w:30,h:14.5,rotate:-2}}},
   {id:32,name:"Mäppchen mit Herz",description:"Schmales Mäppchen mit Namen und Herz",price:14.9,priceFrom:true,image:"img/IMG-20251108-WA0032.jpg",category:"geschenke"},
   {id:33,name:"Kulturtasche",description:"Kulturtasche mit Initiale und Namen",price:19.9,priceFrom:true,image:"img/IMG-20251108-WA0033.jpg",category:"geschenke"},
   {id:34,name:"Mäppchen mit goldenem Herz",description:"Mäppchen mit Namen und Herzmotiv",price:14.9,priceFrom:true,image:"img/IMG-20251108-WA0034.jpg",category:"geschenke"},
@@ -63,7 +68,7 @@ const products = [
   {id:54,name:"Hochzeits-Dekoration Plot",description:"Aufkleber und Schriften für Hochzeitsdeko",price:18.99,image:"💒",category:"events",hidden:true},
   {id:55,name:"Fotobox-Schild",description:"Schilder und Props für Fotobox oder Event",price:14.99,image:"📸",category:"events",hidden:true},
 
-  {id:56,name:"Aufkleber fürs Auto",description:"Nach Maß, zum Beispiel Name oder Spruch für die Heckscheibe. Einfarbig, mit Transferfolie und Anleitung.",price:9.9,priceFrom:true,image:"sticker",category:"aufkleber"},
+  {id:56,name:"Aufkleber fürs Auto",description:"Nach Maß, zum Beispiel Name oder Spruch für die Heckscheibe. Einfarbig, mit Transferfolie und Anleitung.",price:9.9,priceFrom:true,image:"sticker",category:"aufkleber",designer:{type:"aufkleber",maxChars:24,lines:2,ink:"schwarz"}},
   {id:57,name:"Aufkleber fürs Zuhause",description:"Wandaufkleber nach Maß für Wand, Tür, Briefkasten oder Fenster. Einfarbig, mit Transferfolie und Anleitung.",price:14.9,priceFrom:true,image:"sticker",category:"aufkleber"},
   {id:58,name:"Verlobungstuch",description:"Willkommenstuch für Verlobung oder Hochzeit, mit euren Namen und eurem Datum",price:24.99,image:"img/verlobungstuch.jpg",alts:["Weißes Willkommenstuch zur Verlobung mit Namen und Datum, daneben Kerzen und ein Blumenstrauß"],category:"events"},
 ];
