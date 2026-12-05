@@ -346,24 +346,7 @@ function stickerMark(className) {
 function bagMark(className) {
   const wrap = element("div", className);
   wrap.setAttribute("aria-hidden", "true");
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 160 190");
-  svg.setAttribute("class", "bag-glyph");
-  const ns = "http://www.w3.org/2000/svg";
-  function path(d, attrs) {
-    const node = document.createElementNS(ns, "path");
-    node.setAttribute("d", d);
-    Object.keys(attrs).forEach(key => node.setAttribute(key, attrs[key]));
-    return node;
-  }
-  svg.append(
-    path("M 48 78 C 46 42 58 28 72 28 C 86 28 90 44 88 78", { fill: "none", stroke: "#a68448", "stroke-width": "7", "stroke-linecap": "round" }),
-    path("M 72 78 C 70 44 82 28 96 28 C 110 28 114 42 112 78", { fill: "none", stroke: "#a68448", "stroke-width": "7", "stroke-linecap": "round" }),
-    path("M 38 74 C 34 74 30 80 28 90 L 22 156 C 20 172 36 180 80 182 C 124 180 140 172 138 156 L 132 90 C 130 80 126 74 122 74 C 100 84 60 84 38 74 Z", { fill: "#c6a56a", stroke: "#a68448", "stroke-width": "2" }),
-    path("M 36 100 H 124 M 34 118 H 126 M 32 136 H 128 M 48 82 V 168 M 80 78 V 174 M 112 82 V 168", { fill: "none", stroke: "#8a6230", "stroke-opacity": "0.35", "stroke-width": "1.2" }),
-    path("M 38 74 C 60 86 100 86 122 74", { fill: "none", stroke: "#a68448", "stroke-width": "4", "stroke-linecap": "round" })
-  );
-  wrap.append(svg);
+  if (typeof createTotePreview === "function") wrap.append(createTotePreview());
   return wrap;
 }
 

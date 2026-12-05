@@ -1017,8 +1017,9 @@ button.submit:hover {
 }
 
 .bag-glyph {
-  width: min(180px, 62%);
-  height: auto;
+  width: auto;
+  height: 92%;
+  max-width: 86%;
 }
 
 .designer-launch.designer-launch-lead {
