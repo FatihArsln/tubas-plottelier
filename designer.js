@@ -424,6 +424,36 @@ const BAG_ART = {
     seam: "M 200 254 L 200 408"
   }
 };
+const BASIC_COLORS = [
+  { id: "weiss", label: "Weiß", hex: "#f4f4f2" },
+  { id: "schwarz", label: "Schwarz", hex: "#1a1a1a" }
+];
+const WORK_COLORS = BASIC_COLORS.concat([
+  { id: "grau", label: "Grau", hex: "#8a8a8a" },
+  { id: "navy", label: "Navy", hex: "#1d2b4a" }
+]);
+const CM = 100 / 28;
+const LANGARM_FRONT = "M 168 78 L 96 100 L 72 156 L 64 312 L 90 324 L 104 308 L 112 190 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 288 190 L 296 308 L 310 324 L 336 312 L 328 156 L 304 100 L 232 78 C 232 116 218 140 200 140 C 182 140 168 116 168 78 Z";
+const LANGARM_BACK = "M 174 74 L 96 100 L 72 156 L 64 312 L 90 324 L 104 308 L 112 190 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 288 190 L 296 308 L 310 324 L 336 312 L 328 156 L 304 100 L 226 74 C 226 96 214 110 200 110 C 186 110 174 96 174 74 Z";
+const LANGARM_CUFF_L = "M 66 296 L 64 312 L 90 324 L 92 308 Z";
+const LANGARM_CUFF_R = "M 334 296 L 336 312 L 310 324 L 308 308 Z";
+const HOODIE_BODY = "M 120 132 C 128 72 156 34 200 32 C 244 34 272 72 280 132 L 304 154 L 328 196 L 318 332 L 294 344 L 276 328 L 268 206 L 268 404 Q 268 412 260 412 L 140 412 Q 132 412 132 404 L 132 206 L 124 328 L 106 344 L 82 332 L 72 196 L 96 154 Z";
+const HOODIE_CUFF_L = "M 78 314 L 82 332 L 106 344 L 102 326 Z";
+const HOODIE_CUFF_R = "M 322 314 L 318 332 L 294 344 L 298 326 Z";
+const HOODIE_RIB = "M 132 384 L 268 384 L 268 404 Q 268 412 260 412 L 140 412 Q 132 412 132 404 Z";
+const HOODIE_POCKET = "M 150 312 Q 150 298 164 298 L 236 298 Q 250 298 250 312 L 250 368 Q 250 382 234 382 L 166 382 Q 150 382 150 368 Z M 164 318 Q 200 340 236 318";
+const POLO_FRONT = "M 168 78 L 96 100 L 28 142 L 51 179 L 108 192 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 292 192 L 349 179 L 372 142 L 304 100 L 232 78 Q 214 108 200 112 Q 186 108 168 78 Z";
+const POLO_COLLAR = "M 172 80 Q 188 104 198 110 L 186 134 L 200 116 L 214 134 L 202 110 Q 212 104 228 80 L 220 80 Q 208 98 200 104 Q 192 98 180 80 Z M 186 112 L 164 132 L 184 126 Z M 214 112 L 236 132 L 216 126 Z";
+const POLO_PLACKET = "M 200 116 L 200 176";
+const POLO_BUTTONS = "M 197.6 132 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 M 197.6 150 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 M 197.6 168 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0";
+const JACKET_FRONT = "M 168 86 L 100 108 L 74 164 L 66 318 L 92 332 L 106 316 L 116 198 L 116 392 Q 116 400 124 400 L 276 400 Q 284 400 284 392 L 284 198 L 294 316 L 308 332 L 334 318 L 326 164 L 300 108 L 232 86 L 238 66 Q 238 52 220 52 L 180 52 Q 162 52 162 66 L 168 86 Z";
+const JACKET_BACK = "M 174 82 L 100 108 L 74 164 L 66 318 L 92 332 L 106 316 L 116 198 L 116 392 Q 116 400 124 400 L 276 400 Q 284 400 284 392 L 284 198 L 294 316 L 308 332 L 334 318 L 326 164 L 300 108 L 226 82 L 236 64 Q 236 50 218 50 L 182 50 Q 164 50 164 64 L 174 82 Z";
+const JACKET_CUFF_L = "M 68 302 L 66 318 L 92 332 L 94 316 Z";
+const JACKET_CUFF_R = "M 332 302 L 334 318 L 308 332 L 306 316 Z";
+const JACKET_HEM = "M 116 376 L 284 376 L 284 392 Q 284 400 276 400 L 124 400 Q 116 400 116 392 Z";
+const JACKET_COLLAR_LINE = "M 176 92 L 176 70 Q 176 64 186 64 L 214 64 Q 224 64 224 70 L 224 92";
+const JACKET_ZIP = "M 197 122 L 197 386 M 203 122 L 203 386 M 193 148 H 207 V 160 H 193 Z";
+
 const MOCKUPS = {
   shirt: {
     colors: SHIRT_COLORS,
@@ -452,6 +482,163 @@ const MOCKUPS = {
     shadow: { cx: 200, cy: 440, rx: 74, ry: 4.5, opacity: 0.055 },
     stroke: 1.4,
     depth: false
+  },
+  hoodie: {
+    colors: BASIC_COLORS,
+    defaultColor: "weiss",
+    defaultFoil: "schwarz",
+    colorLegend: "Hoodie-Farbe",
+    areas: {
+      vorne: { x: 155, y: 214, w: Math.round(25 * CM), h: Math.round(20 * CM) },
+      hinten: { x: 146, y: 168, w: Math.round(30 * CM), h: 125 }
+    },
+    art: {
+      vorne: {
+        body: HOODIE_BODY,
+        neck: "M 170 158 C 174 136 186 126 200 126 C 214 126 226 136 230 158 L 222 160 C 218 144 210 136 200 136 C 190 136 182 144 178 160 Z",
+        rib: HOODIE_RIB,
+        cuffBandL: HOODIE_CUFF_L,
+        cuffBandR: HOODIE_CUFF_R,
+        pocket: HOODIE_POCKET,
+        cord: "M 188 160 C 184 180 176 192 168 202 M 212 160 C 216 180 224 192 232 202",
+        hem: "M 160 386 V 408 M 186 386 V 408 M 214 386 V 408 M 240 386 V 408",
+        foldA: "M 148 220 C 156 234 154 250 148 262",
+        foldB: "M 252 220 C 244 234 246 250 252 262"
+      },
+      hinten: {
+        body: HOODIE_BODY,
+        neck: "",
+        rib: HOODIE_RIB,
+        cuffBandL: HOODIE_CUFF_L,
+        cuffBandR: HOODIE_CUFF_R,
+        hem: "M 160 386 V 408 M 186 386 V 408 M 214 386 V 408 M 240 386 V 408",
+        seam: "M 200 40 L 200 150",
+        foldA: "M 148 220 C 156 234 154 250 148 262",
+        foldB: "M 252 220 C 244 234 246 250 252 262"
+      }
+    },
+    places: { vorne: "Brust", hinten: "Rücken" },
+    aria: { vorne: "Hoodie Vorderseite", hinten: "Hoodie Rückseite" },
+    notes: {
+      vorne: "Gestrichelter Bereich: etwa 25 × 20 cm, über der Tasche.",
+      hinten: "Gestrichelter Bereich: etwa 30 × 35 cm."
+    },
+    shadow: { cx: 200, cy: 416, rx: 78, ry: 5, opacity: 0.07 },
+    stroke: 1.5,
+    depth: false
+  },
+  langarm: {
+    colors: BASIC_COLORS,
+    defaultColor: "weiss",
+    defaultFoil: "schwarz",
+    colorLegend: "Shirt-Farbe",
+    areas: SHIRT_AREAS,
+    art: {
+      vorne: {
+        body: LANGARM_FRONT,
+        neck: SHIRT_ART.vorne.neck,
+        rib: "",
+        cuffBandL: LANGARM_CUFF_L,
+        cuffBandR: LANGARM_CUFF_R,
+        hem: SHIRT_ART.vorne.hem,
+        foldA: SHIRT_ART.vorne.foldA,
+        foldB: SHIRT_ART.vorne.foldB
+      },
+      hinten: {
+        body: LANGARM_BACK,
+        neck: SHIRT_ART.hinten.neck,
+        cuffBandL: LANGARM_CUFF_L,
+        cuffBandR: LANGARM_CUFF_R,
+        hem: SHIRT_ART.hinten.hem,
+        foldA: SHIRT_ART.hinten.foldA,
+        foldB: SHIRT_ART.hinten.foldB
+      }
+    },
+    places: { vorne: "Brust", hinten: "Rücken" },
+    aria: { vorne: "Langarmshirt Vorderseite", hinten: "Langarmshirt Rückseite" },
+    note: "Gestrichelter Bereich: etwa 28 × 35 cm.",
+    shadow: { cx: 200, cy: 374, rx: 86, ry: 5.5, opacity: 0.07 },
+    stroke: 1.5,
+    depth: false
+  },
+  polo: {
+    colors: WORK_COLORS,
+    defaultColor: "weiss",
+    defaultFoil: "schwarz",
+    colorLegend: "Polo-Farbe",
+    areas: {
+      vorne: { x: 216, y: 156, w: Math.round(8 * CM), h: Math.round(8 * CM) },
+      hinten: SHIRT_AREAS.hinten
+    },
+    art: {
+      vorne: {
+        body: POLO_FRONT,
+        neck: POLO_COLLAR,
+        placket: POLO_PLACKET,
+        buttons: POLO_BUTTONS,
+        cuffL: SHIRT_ART.vorne.cuffL,
+        cuffR: SHIRT_ART.vorne.cuffR,
+        hem: SHIRT_ART.vorne.hem,
+        foldA: SHIRT_ART.vorne.foldA,
+        foldB: SHIRT_ART.vorne.foldB
+      },
+      hinten: {
+        body: SHIRT_ART.hinten.body,
+        neck: "M 170 74 C 170 96 184 112 200 112 C 216 112 230 96 230 74 L 220 74 C 220 90 212 100 200 100 C 188 100 180 90 180 74 Z",
+        cuffL: SHIRT_ART.hinten.cuffL,
+        cuffR: SHIRT_ART.hinten.cuffR,
+        hem: SHIRT_ART.hinten.hem,
+        foldA: SHIRT_ART.hinten.foldA,
+        foldB: SHIRT_ART.hinten.foldB
+      }
+    },
+    places: { vorne: "Brust links", hinten: "Rücken" },
+    aria: { vorne: "Poloshirt Vorderseite", hinten: "Poloshirt Rückseite" },
+    notes: {
+      vorne: "Gestrichelter Bereich: etwa 8 × 8 cm, Brust links.",
+      hinten: "Gestrichelter Bereich: etwa 28 × 35 cm."
+    },
+    shadow: { cx: 200, cy: 374, rx: 86, ry: 5.5, opacity: 0.07 },
+    stroke: 1.5,
+    depth: false
+  },
+  jacke: {
+    colors: WORK_COLORS,
+    defaultColor: "weiss",
+    defaultFoil: "schwarz",
+    colorLegend: "Jackenfarbe",
+    areas: {
+      vorne: { x: 214, y: 176, w: Math.round(8 * CM), h: Math.round(8 * CM) },
+      hinten: { x: 150, y: 148, w: 100, h: Math.round(34 * CM) }
+    },
+    art: {
+      vorne: {
+        body: JACKET_FRONT,
+        neck: "",
+        placket: JACKET_COLLAR_LINE,
+        rib: JACKET_HEM,
+        cuffBandL: JACKET_CUFF_L,
+        cuffBandR: JACKET_CUFF_R,
+        zipper: JACKET_ZIP
+      },
+      hinten: {
+        body: JACKET_BACK,
+        neck: "",
+        placket: JACKET_COLLAR_LINE,
+        rib: JACKET_HEM,
+        cuffBandL: JACKET_CUFF_L,
+        cuffBandR: JACKET_CUFF_R
+      }
+    },
+    places: { vorne: "Brust links", hinten: "Rücken" },
+    aria: { vorne: "Arbeitsjacke Vorderseite", hinten: "Arbeitsjacke Rückseite" },
+    notes: {
+      vorne: "Gestrichelter Bereich: etwa 8 × 8 cm, Brust links.",
+      hinten: "Gestrichelter Bereich: etwa 28 × 34 cm."
+    },
+    shadow: { cx: 200, cy: 404, rx: 86, ry: 5, opacity: 0.07 },
+    stroke: 1.5,
+    depth: false
   }
 };
 const MOCKUP_DECO = [
@@ -461,9 +648,17 @@ const MOCKUP_DECO = [
   { id: "shirtFoldB", key: "foldB", width: 1.6, ink: "whisper" },
   { id: "shirtFoldC", key: "foldC", width: 1.6, ink: "whisper" },
   { id: "shirtNeck", key: "neck", mode: "solid" },
+  { id: "garmentRib", key: "rib", mode: "solid" },
+  { id: "garmentCuffBandL", key: "cuffBandL", mode: "solid" },
+  { id: "garmentCuffBandR", key: "cuffBandR", mode: "solid" },
   { id: "shirtCuffL", key: "cuffL", width: 3.2, ink: "shade" },
   { id: "shirtCuffR", key: "cuffR", width: 3.2, ink: "shade" },
   { id: "shirtHem", key: "hem", width: 2.2, ink: "shade" },
+  { id: "garmentPocket", key: "pocket", width: 1.6, ink: "shade" },
+  { id: "garmentPlacket", key: "placket", width: 1.8, ink: "shade" },
+  { id: "garmentZipper", key: "zipper", width: 1.5, ink: "shade" },
+  { id: "garmentButtons", key: "buttons", width: 1.35, ink: "shade" },
+  { id: "garmentCord", key: "cord", width: 1.25, ink: "shade" },
   { id: "bagWeave", key: "weave", mode: "pattern" },
   { id: "bagRim", key: "rim", mode: "solid" },
   { id: "bagStitch", key: "stitch", width: 1.05, ink: "stitch" },
@@ -993,6 +1188,8 @@ function setShirtSide(side, keepField) {
     button.setAttribute("aria-pressed", on ? "true" : "false");
   });
   paintShirt();
+  const note = document.getElementById("designerAreaNote");
+  if (note) note.textContent = areaNoteText(activeProfile(), side);
   renderItems();
   const counter = document.getElementById("designerCount");
   const config = designConfig(designState.product);
@@ -1035,7 +1232,7 @@ function startShirt() {
   placement.foilManual = false;
   placement.shirtId = profile.defaultColor;
   const note = document.getElementById("designerAreaNote");
-  if (note) note.textContent = profile.note;
+  if (note) note.textContent = areaNoteText(profile, "vorne");
   setStageMode("shirt");
   document.getElementById("shirtItems").replaceChildren();
   ensureFontCss().then(function () { setShirtSide("vorne", true); });
@@ -1291,7 +1488,7 @@ function buildShirtSvg() {
   svg.append(svgNode("path", { id: "bagHandleR", class: "shirt-deco" }));
   svg.append(svgNode("path", { id: "shirtDepth", class: "shirt-deco", fill: "#000", opacity: "0.08", transform: "translate(0 6)" }));
   svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco", "stroke-linejoin": "round", "stroke-linecap": "round" }));
-  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "shirtCuffL", "shirtCuffR", "shirtHem", "bagWeave", "bagRim", "bagStitch", "bagSeam"].forEach(function (id) {
+  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "garmentRib", "garmentCuffBandL", "garmentCuffBandR", "shirtCuffL", "shirtCuffR", "shirtHem", "garmentPocket", "garmentPlacket", "garmentZipper", "garmentButtons", "garmentCord", "bagWeave", "bagRim", "bagStitch", "bagSeam"].forEach(function (id) {
     svg.append(svgNode("path", { id: id, class: "shirt-deco", "stroke-linecap": "round", "stroke-linejoin": "round" }));
   });
   svg.append(svgNode("rect", {
@@ -1335,6 +1532,65 @@ function createTotePreview() {
   svg.append(svgNode("path", { d: art.weave, fill: "url(#toteWeaveCard)" }));
   svg.append(svgNode("path", { d: art.rim, fill: shade }));
   svg.append(svgNode("path", { d: art.stitch, fill: "none", stroke: stitchStroke(hex), "stroke-width": "1.05", "stroke-linecap": "round" }));
+  return svg;
+}
+
+function areaNoteText(profile, side) {
+  const notes = profile && profile.notes;
+  if (notes && notes[side]) return notes[side];
+  return (profile && profile.note) || "";
+}
+
+function createGarmentPreview(mockupId) {
+  const profile = MOCKUPS[mockupId];
+  if (!profile) return svgNode("svg", {});
+  const art = profile.art.vorne;
+  const color = profile.colors.find(function (item) { return item.id === profile.defaultColor; }) || profile.colors[0];
+  const hex = color.hex;
+  const dark = isDarkHex(hex);
+  const shade = dark ? mixHex(hex, "#ffffff", 0.18) : mixHex(hex, "#000000", 0.16);
+  const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
+  const svg = svgNode("svg", { class: "garment-glyph", viewBox: "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h, role: "img" });
+  svg.setAttribute("aria-label", profile.aria.vorne);
+  const shadow = profile.shadow;
+  svg.append(svgNode("ellipse", {
+    cx: String(shadow.cx),
+    cy: String(shadow.cy),
+    rx: String(shadow.rx),
+    ry: String(shadow.ry),
+    fill: "#000",
+    opacity: String(shadow.opacity == null ? 0.07 : shadow.opacity)
+  }));
+  function add(d, attrs) {
+    if (!d) return;
+    const node = svgNode("path", attrs || {});
+    node.setAttribute("d", d);
+    svg.append(node);
+  }
+  MOCKUP_DECO.forEach(function (slot) {
+    if (slot.mode === "under" && art[slot.key]) add(art[slot.key], { fill: shade });
+  });
+  add(art.body, {
+    fill: hex,
+    stroke: shade,
+    "stroke-width": String(profile.stroke || 1.5),
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round"
+  });
+  MOCKUP_DECO.forEach(function (slot) {
+    if (!art[slot.key] || slot.mode === "under" || slot.mode === "pattern") return;
+    if (slot.mode === "solid") {
+      add(art[slot.key], { fill: shade });
+      return;
+    }
+    add(art[slot.key], {
+      fill: "none",
+      stroke: decoStroke(slot.ink, color, shade, line),
+      "stroke-width": String(slot.width),
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    });
+  });
   return svg;
 }
 

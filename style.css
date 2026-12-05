@@ -184,6 +184,11 @@ header .logo-subtitle {
   gap: 0.35rem;
 }
 
+.category-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .category-link {
   display: flex;
   align-items: center;
@@ -1020,6 +1025,20 @@ button.submit:hover {
   width: auto;
   height: 92%;
   max-width: 86%;
+}
+
+.product-garment-mark {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.garment-glyph {
+  width: auto;
+  height: 92%;
+  max-width: 88%;
 }
 
 .designer-launch.designer-launch-lead {
@@ -2967,7 +2986,7 @@ select:focus-visible {
 
 .area-tiles {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 1.15rem 0 0.25rem;
 }
@@ -3271,10 +3290,6 @@ select:focus-visible {
   .area-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.55rem;
-  }
-
-  .area-tiles .area-tile:last-child {
-    grid-column: 1 / -1;
   }
 
   .area-tile-photo {

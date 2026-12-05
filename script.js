@@ -6,7 +6,8 @@ const ORDER_HINT = "Die Bestellung erfolgt individuell per WhatsApp oder E\u2011
 
 const CATEGORIES = [
   { id: "taschen", label: "Taschen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
-  { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Shirts, Bodys, Caps, Schürzen und Hüte mit Namen oder Motiv." },
+  { id: "shirts-gestalten", label: "Shirts selbst gestalten", exampleId: 19, blurb: "Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
+  { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv." },
   { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
   { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
@@ -225,7 +226,7 @@ function getProductImages(product) {
 function formatPrice(value) {
   const product = value && typeof value === "object" ? value : { price: value };
   if (product.isSizeGuide || product.price === 0) return "";
-  if (typeof product.price !== "number") return "auf Anfrage";
+  if (typeof product.price !== "number") return product.priceNote || "Preis auf Anfrage";
   const amount = product.price.toFixed(2).replace(".", ",") + " €";
   const text = (product.priceFrom ? "ab " : "") + amount;
   return product.priceNote ? text + " " + product.priceNote : text;
@@ -347,6 +348,13 @@ function bagMark(className) {
   const wrap = element("div", className);
   wrap.setAttribute("aria-hidden", "true");
   if (typeof createTotePreview === "function") wrap.append(createTotePreview());
+  return wrap;
+}
+
+function garmentMark(className, mockupId) {
+  const wrap = element("div", className);
+  wrap.setAttribute("aria-hidden", "true");
+  if (typeof createGarmentPreview === "function") wrap.append(createGarmentPreview(mockupId));
   return wrap;
 }
 
@@ -761,6 +769,8 @@ function renderProducts(list) {
       frame.append(stickerMark("product-sticker-mark"));
     } else if (first === "tasche") {
       frame.append(bagMark("product-bag-mark"));
+    } else if (first === "hoodie" || first === "langarm" || first === "polo" || first === "jacke") {
+      frame.append(garmentMark("product-garment-mark", first));
     } else if (first) {
       frame.append(element("span", "product-emoji", String(first)));
     }
