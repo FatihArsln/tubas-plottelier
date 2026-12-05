@@ -254,10 +254,16 @@ function element(tag, className, text) {
   return node;
 }
 
+function productRank(product) {
+  if (product.designerLead) return 0;
+  if (product.isSizeGuide) return 1;
+  return 2;
+}
+
 function productsIn(categoryId) {
   return products
     .filter(product => product.category === categoryId && !product.hidden)
-    .sort((a, b) => (a.isSizeGuide ? -1 : 0) - (b.isSizeGuide ? -1 : 0) || a.id - b.id);
+    .sort((a, b) => productRank(a) - productRank(b) || a.id - b.id);
 }
 
 function categoryFromPrice(categoryId) {
@@ -334,6 +340,30 @@ function stickerMark(className) {
   const wrap = element("div", className);
   wrap.setAttribute("aria-hidden", "true");
   wrap.append(element("span", "sticker-glyph"));
+  return wrap;
+}
+
+function bagMark(className) {
+  const wrap = element("div", className);
+  wrap.setAttribute("aria-hidden", "true");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 160 190");
+  svg.setAttribute("class", "bag-glyph");
+  const ns = "http://www.w3.org/2000/svg";
+  function path(d, attrs) {
+    const node = document.createElementNS(ns, "path");
+    node.setAttribute("d", d);
+    Object.keys(attrs).forEach(key => node.setAttribute(key, attrs[key]));
+    return node;
+  }
+  svg.append(
+    path("M 48 78 C 46 42 58 28 72 28 C 86 28 90 44 88 78", { fill: "none", stroke: "#a68448", "stroke-width": "7", "stroke-linecap": "round" }),
+    path("M 72 78 C 70 44 82 28 96 28 C 110 28 114 42 112 78", { fill: "none", stroke: "#a68448", "stroke-width": "7", "stroke-linecap": "round" }),
+    path("M 38 74 C 34 74 30 80 28 90 L 22 156 C 20 172 36 180 80 182 C 124 180 140 172 138 156 L 132 90 C 130 80 126 74 122 74 C 100 84 60 84 38 74 Z", { fill: "#c6a56a", stroke: "#a68448", "stroke-width": "2" }),
+    path("M 36 100 H 124 M 34 118 H 126 M 32 136 H 128 M 48 82 V 168 M 80 78 V 174 M 112 82 V 168", { fill: "none", stroke: "#8a6230", "stroke-opacity": "0.35", "stroke-width": "1.2" }),
+    path("M 38 74 C 60 86 100 86 122 74", { fill: "none", stroke: "#a68448", "stroke-width": "4", "stroke-linecap": "round" })
+  );
+  wrap.append(svg);
   return wrap;
 }
 
@@ -716,9 +746,16 @@ function renderProducts(list) {
   const grid = document.getElementById("productsGrid");
   if (!grid) return;
   grid.replaceChildren();
+  const hasLead = list.some(product => product.designerLead);
+  let examplesPlaced = false;
   list.forEach(product => {
+    if (hasLead && !product.designerLead && !product.isSizeGuide && !examplesPlaced) {
+      examplesPlaced = true;
+      grid.append(element("h3", "product-examples-title", "Beispiele & fertige Designs"));
+    }
     const card = document.createElement("article");
     card.className = product.isSizeGuide ? "product-card size-guide-card" : "product-card";
+    if (product.designerLead) card.classList.add("product-card-lead");
     const images = getProductImages(product);
     const frame = element("div", "product-image");
     const photos = [];
@@ -739,6 +776,8 @@ function renderProducts(list) {
       if (photos.length > 1) frame.append(element("span", "image-count-badge", String(photos.length)));
     } else if (first === "sticker") {
       frame.append(stickerMark("product-sticker-mark"));
+    } else if (first === "tasche") {
+      frame.append(bagMark("product-bag-mark"));
     } else if (first) {
       frame.append(element("span", "product-emoji", String(first)));
     }
@@ -787,13 +826,17 @@ function renderProducts(list) {
         }, 1200);
       });
       actions.append(wa, add);
+      if (product.designerLead && product.designer && typeof createDesignerButton === "function") {
+        info.append(createDesignerButton(product, "designer-launch designer-launch-card designer-launch-lead"));
+      }
       info.append(actions);
-      if (product.designer && typeof createDesignerButton === "function") {
+      if (!product.designerLead && product.designer && typeof createDesignerButton === "function") {
         info.append(createDesignerButton(product, "designer-launch designer-launch-card"));
       }
     }
     const container = element("div", "product-image-container");
     container.append(frame);
+    if (product.designerLead) container.append(element("span", "designer-badge", "Selbst gestalten"));
     if (photos.length) {
       container.tabIndex = 0;
       container.setAttribute("role", "button");
@@ -839,7 +882,7 @@ function designNoteText(design) {
   if (design.text) parts.push("Text: " + String(design.text).replace(/\n/g, " / "));
   if (design.fontLabel) parts.push("Schrift: " + design.fontLabel);
   if (design.colorLabel) parts.push("Farbe: " + design.colorLabel);
-  if (design.shirtLabel) parts.push("Shirt: " + design.shirtLabel);
+  if (design.shirtLabel) parts.push((design.garmentLegend || "Shirt") + ": " + design.shirtLabel);
   if (design.place) parts.push("Position: " + design.place);
   if (design.imageNote) parts.push(design.imageNote);
   return parts.join(", ");
@@ -1124,6 +1167,7 @@ function readStoredDesign(value) {
     sizeLabel: String(value.sizeLabel || "").slice(0, 20),
     shirt: String(value.shirt || "").slice(0, 20),
     shirtLabel: String(value.shirtLabel || "").slice(0, 40),
+    garmentLegend: String(value.garmentLegend || "").slice(0, 40),
     place: String(value.place || "").slice(0, 120),
     imageNote: imageNote
   };

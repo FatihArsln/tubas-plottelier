@@ -50,8 +50,9 @@ let fontCssPromise = null;
 function designConfig(product) {
   const raw = product && product.designer;
   if (!raw || typeof raw !== "object") return null;
-  if (!["tasse", "shirt", "schild", "aufkleber"].includes(raw.type)) return null;
+  if (!["tasse", "shirt", "schild", "aufkleber", "tasche"].includes(raw.type)) return null;
   const maxChars = Math.min(80, Math.max(4, Number(raw.maxChars) || 18));
+  const mockup = raw.mockup && MOCKUPS[raw.mockup] ? raw.mockup : (raw.type === "shirt" ? "shirt" : "");
   return {
     type: raw.type,
     maxChars: maxChars,
@@ -59,7 +60,7 @@ function designConfig(product) {
     ink: raw.ink === "weiss" ? "weiss" : "schwarz",
     area: raw.area || null,
     areas: Array.isArray(raw.areas) ? raw.areas : null,
-    mockup: raw.type === "shirt" ? "shirt" : ""
+    mockup: mockup
   };
 }
 
@@ -226,7 +227,7 @@ function layoutNow() {
   if (placement.active) {
     syncShirtFromField(value);
     const liveShirt = document.getElementById("designerPreviewLive");
-    const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+    const shirt = garmentColor();
     if (liveShirt) {
       liveShirt.textContent = value.trim()
         ? "Vorschau " + sideLabel(placement.side) + ": " + value.replace(/\n/g, " / ") + ", " + shirt.label
@@ -391,8 +392,76 @@ const SHIRT_ART = {
   }
 };
 
+const BAG_COLORS = [
+  { id: "natur", label: "Natur", hex: "#c6a56a" },
+  { id: "schwarz", label: "Schwarz", hex: "#1c1c1c" },
+  { id: "weiss", label: "Weiß", hex: "#f6f3ee" }
+];
+const BAG_AREAS = {
+  vorne: { x: 132, y: 198, w: 136, h: 170 },
+  hinten: { x: 132, y: 198, w: 136, h: 170 }
+};
+const BAG_ART = {
+  vorne: {
+    body: "M 126 170 C 120 170 114 178 112 190 L 104 396 C 102 422 126 434 200 436 C 274 434 298 422 296 396 L 288 190 C 286 178 280 170 274 170 C 246 184 154 184 126 170 Z",
+    handleL: "M 142 170 C 140 104 154 72 174 72 C 192 72 198 106 194 170",
+    handleR: "M 206 170 C 202 106 208 72 226 72 C 246 72 260 104 258 170",
+    weave: "M 122 230 H 278 M 118 262 H 282 M 114 294 H 286 M 112 326 H 288 M 110 358 H 290 M 108 388 H 292 M 156 188 V 412 M 200 180 V 424 M 244 188 V 412",
+    rim: "M 126 170 C 154 184 246 184 274 170"
+  },
+  hinten: {
+    body: "M 124 156 L 104 398 C 102 424 126 436 200 438 C 274 436 298 424 296 398 L 276 156 C 240 164 160 164 124 156 Z",
+    handleL: "M 142 158 C 140 92 154 60 174 60 C 192 60 198 94 194 158",
+    handleR: "M 206 158 C 202 94 208 60 226 60 C 246 60 260 92 258 158",
+    weave: "M 122 220 H 278 M 118 254 H 282 M 114 288 H 286 M 112 322 H 288 M 110 356 H 290 M 108 390 H 292 M 156 176 V 414 M 244 176 V 414",
+    seam: "M 200 160 L 200 426",
+    rim: "M 124 156 C 160 166 240 166 276 156"
+  }
+};
+const MOCKUPS = {
+  shirt: {
+    colors: SHIRT_COLORS,
+    defaultColor: "weiss",
+    defaultFoil: "schwarz",
+    colorLegend: "Shirt-Farbe",
+    areas: SHIRT_AREAS,
+    art: SHIRT_ART,
+    places: { vorne: "Brust", hinten: "Rücken" },
+    aria: { vorne: "T-Shirt Vorderseite", hinten: "T-Shirt Rückseite" },
+    note: "Gestrichelter Bereich: etwa 28 × 35 cm.",
+    shadow: { cx: 200, cy: 412, rx: 108, ry: 12 }
+  },
+  tasche: {
+    colors: BAG_COLORS,
+    defaultColor: "natur",
+    defaultFoil: "schwarz",
+    colorLegend: "Taschenfarbe",
+    areas: BAG_AREAS,
+    art: BAG_ART,
+    places: { vorne: "Vorderseite", hinten: "Rückseite" },
+    aria: { vorne: "Jutetasche Vorderseite", hinten: "Jutetasche Rückseite" },
+    note: "Gestrichelter Bereich auf der Tasche.",
+    shadow: { cx: 200, cy: 448, rx: 96, ry: 10 }
+  }
+};
+const MOCKUP_DECO = [
+  { id: "shirtFoldA", key: "foldA", width: 3, ink: "line" },
+  { id: "shirtFoldB", key: "foldB", width: 3, ink: "line" },
+  { id: "shirtFoldC", key: "foldC", width: 2.4, ink: "line" },
+  { id: "shirtNeck", key: "neck", width: 9, ink: "shade" },
+  { id: "shirtCuffL", key: "cuffL", width: 8, ink: "shade" },
+  { id: "shirtCuffR", key: "cuffR", width: 8, ink: "shade" },
+  { id: "shirtHem", key: "hem", width: 4, ink: "shade" },
+  { id: "bagHandleL", key: "handleL", width: 13, ink: "shade" },
+  { id: "bagHandleR", key: "handleR", width: 13, ink: "shade" },
+  { id: "bagWeave", key: "weave", width: 1.4, ink: "weave" },
+  { id: "bagRim", key: "rim", width: 8, ink: "shade" },
+  { id: "bagSeam", key: "seam", width: 2.2, ink: "shade" }
+];
+
 const placement = {
   active: false,
+  profile: null,
   side: "vorne",
   selectedId: null,
   foilManual: false,
@@ -405,7 +474,7 @@ let placeDrag = null;
 let measureCtx = null;
 
 function isShirtMockup(config) {
-  return !!(config && config.mockup === "shirt");
+  return !!(config && MOCKUPS[config.mockup]);
 }
 
 function fontById(id) {
@@ -441,8 +510,17 @@ function setRadio(name, value) {
   });
 }
 
+function activeProfile() {
+  return placement.profile || MOCKUPS.shirt;
+}
+
+function garmentColor() {
+  return selectedChoice("designerShirt", activeProfile().colors);
+}
+
 function shirtArea(side) {
-  return SHIRT_AREAS[side] || SHIRT_AREAS.vorne;
+  const areas = activeProfile().areas;
+  return areas[side] || areas.vorne;
 }
 
 function currentItems() {
@@ -464,7 +542,8 @@ function sideLabel(side) {
 }
 
 function roughPosition(item, side) {
-  const place = side === "hinten" ? "Rücken" : "Brust";
+  const places = activeProfile().places;
+  const place = places[side] || places.vorne;
   const horizontal = item.nx < 0.4 ? "links" : item.nx > 0.6 ? "rechts" : "mittig";
   const vertical = item.ny < 0.38 ? "oben" : item.ny > 0.62 ? "unten" : "";
   if (horizontal === "mittig" && !vertical) return place + " mittig";
@@ -551,6 +630,7 @@ function resetPlacement() {
   placement.side = "vorne";
   placement.foilManual = false;
   placement.shirtId = "weiss";
+  placement.profile = null;
   placeDrag = null;
 }
 
@@ -571,15 +651,28 @@ function setStageMode(mode) {
 
 function setShirtPath(id, d, stroke, width) {
   const node = document.getElementById(id);
-  node.setAttribute("d", d || "");
+  if (!node) return;
+  if (!d) {
+    node.setAttribute("d", "");
+    node.setAttribute("visibility", "hidden");
+    return;
+  }
+  node.removeAttribute("visibility");
+  node.setAttribute("d", d);
   node.setAttribute("stroke", stroke);
   node.setAttribute("stroke-width", String(width));
   node.setAttribute("fill", "none");
 }
 
+function decoStroke(kind, color, shade, line) {
+  if (kind === "weave") return isDarkHex(color.hex) ? "rgba(255,255,255,0.34)" : "rgba(92,62,24,0.34)";
+  return kind === "shade" ? shade : line;
+}
+
 function paintShirt() {
-  const art = SHIRT_ART[placement.side];
-  const color = selectedChoice("designerShirt", SHIRT_COLORS);
+  const profile = activeProfile();
+  const art = profile.art[placement.side] || profile.art.vorne;
+  const color = garmentColor();
   const dark = isDarkHex(color.hex);
   const shade = dark ? mixHex(color.hex, "#ffffff", 0.18) : mixHex(color.hex, "#000000", 0.16);
   const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
@@ -590,13 +683,16 @@ function paintShirt() {
   body.setAttribute("stroke", shade);
   body.setAttribute("stroke-width", "2");
   depth.setAttribute("d", art.body);
-  setShirtPath("shirtFoldA", art.foldA, line, 3);
-  setShirtPath("shirtFoldB", art.foldB, line, 3);
-  setShirtPath("shirtFoldC", art.foldC, line, 2.4);
-  setShirtPath("shirtNeck", art.neck, shade, 9);
-  setShirtPath("shirtCuffL", art.cuffL, shade, 8);
-  setShirtPath("shirtCuffR", art.cuffR, shade, 8);
-  setShirtPath("shirtHem", art.hem, shade, 4);
+  MOCKUP_DECO.forEach(function (slot) {
+    setShirtPath(slot.id, art[slot.key] || "", decoStroke(slot.ink, color, shade, line), slot.width);
+  });
+  const shadow = document.getElementById("shirtShadow");
+  if (shadow) {
+    shadow.setAttribute("cx", String(profile.shadow.cx));
+    shadow.setAttribute("cy", String(profile.shadow.cy));
+    shadow.setAttribute("rx", String(profile.shadow.rx));
+    shadow.setAttribute("ry", String(profile.shadow.ry));
+  }
   const area = shirtArea(placement.side);
   const guide = document.getElementById("shirtGuide");
   guide.setAttribute("x", String(area.x));
@@ -610,7 +706,8 @@ function paintShirt() {
   clip.setAttribute("y", String(area.y));
   clip.setAttribute("width", String(area.w));
   clip.setAttribute("height", String(area.h));
-  document.getElementById("designerShirt").setAttribute("aria-label", placement.side === "hinten" ? "T-Shirt Rückseite" : "T-Shirt Vorderseite");
+  const labels = profile.aria;
+  document.getElementById("designerShirt").setAttribute("aria-label", placement.side === "hinten" ? labels.hinten : labels.vorne);
 }
 
 function ensureGroup(item) {
@@ -711,7 +808,7 @@ function syncPlaceTools() {
 }
 
 function syncShirtFromField(value) {
-  const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+  const shirt = garmentColor();
   if (shirt.id !== placement.shirtId) {
     placement.shirtId = shirt.id;
     if (!placement.foilManual) setRadio("designerColor", isDarkHex(shirt.hex) ? "weiss" : "schwarz");
@@ -863,13 +960,39 @@ function setShirtSide(side, keepField) {
   refreshInquiry();
 }
 
+function fillGarmentColors(profile) {
+  const field = document.getElementById("designerShirtColors");
+  field.replaceChildren();
+  field.append(element("legend", null, profile.colorLegend));
+  const row = element("div", "designer-colors");
+  profile.colors.forEach(function (item) {
+    const label = element("label", "designer-option designer-swatch-option");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "designerShirt";
+    input.value = item.id;
+    input.checked = item.id === profile.defaultColor;
+    const mark = element("span", "color-swatch swatch-garment-" + item.id);
+    mark.setAttribute("aria-hidden", "true");
+    label.append(input, mark, element("span", "swatch-name", item.label));
+    row.append(label);
+  });
+  field.append(row);
+}
+
 function startShirt() {
+  const config = designConfig(designState.product);
+  const profile = MOCKUPS[config && config.mockup] || MOCKUPS.shirt;
   resetPlacement();
   placement.active = true;
-  setRadio("designerShirt", "weiss");
-  setRadio("designerColor", "schwarz");
+  placement.profile = profile;
+  fillGarmentColors(profile);
+  setRadio("designerShirt", profile.defaultColor);
+  setRadio("designerColor", profile.defaultFoil);
   placement.foilManual = false;
-  placement.shirtId = "weiss";
+  placement.shirtId = profile.defaultColor;
+  const note = document.getElementById("designerAreaNote");
+  if (note) note.textContent = profile.note;
   setStageMode("shirt");
   document.getElementById("shirtItems").replaceChildren();
   ensureFontCss().then(function () { setShirtSide("vorne", true); });
@@ -893,12 +1016,13 @@ function shirtHasImage() {
 function shirtInquiryBody() {
   const product = designState.product;
   const price = product && typeof formatPrice === "function" ? formatPrice(product) : "";
-  const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+  const profile = activeProfile();
+  const shirt = garmentColor();
   const sides = ["vorne", "hinten"].filter(function (side) { return placement.sides[side].items.length; });
   const lines = [
     "Hallo, ich möchte etwas gestalten lassen.",
     "Produkt: " + (product ? product.name : "—") + (price ? " (" + price + ")" : ""),
-    "Shirt-Farbe: " + shirt.label,
+    profile.colorLegend + ": " + shirt.label,
     "Seiten: " + (sides.length ? sides.map(sideLabel).join(" und ") : "—")
   ];
   sides.forEach(function (side) {
@@ -933,7 +1057,7 @@ function shirtDesignRecord() {
       color = color || colorById(item.colorId);
     });
   });
-  const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+  const shirt = garmentColor();
   const image = shirtHasImage();
   return {
     text: texts.join(" / ") || (image ? "Motiv" : ""),
@@ -963,6 +1087,7 @@ function addShirtToCart() {
     sizeLabel: "Eigene Größe",
     shirt: record.shirt.id,
     shirtLabel: record.shirt.label,
+    garmentLegend: activeProfile().colorLegend,
     place: record.place,
     imageNote: record.imageNote
   });
@@ -1046,12 +1171,14 @@ function renderShirtCanvas(side) {
   ctx.lineCap = "round";
   ctx.fillStyle = "#f4efe9";
   ctx.fillRect(0, 0, SHIRT_VIEW.w, SHIRT_VIEW.h);
+  const profile = activeProfile();
+  const shadow = profile.shadow;
   ctx.fillStyle = "rgba(0,0,0,0.08)";
   ctx.beginPath();
-  ctx.ellipse(200, 412, 108, 12, 0, 0, Math.PI * 2);
+  ctx.ellipse(shadow.cx, shadow.cy, shadow.rx, shadow.ry, 0, 0, Math.PI * 2);
   ctx.fill();
-  const art = SHIRT_ART[side];
-  const color = selectedChoice("designerShirt", SHIRT_COLORS);
+  const art = profile.art[side] || profile.art.vorne;
+  const color = garmentColor();
   const dark = isDarkHex(color.hex);
   const shade = dark ? mixHex(color.hex, "#ffffff", 0.18) : mixHex(color.hex, "#000000", 0.16);
   const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
@@ -1060,12 +1187,10 @@ function renderShirtCanvas(side) {
   drawCanvasPath(ctx, art.body, "rgba(0,0,0,0.08)", null, 0);
   ctx.restore();
   drawCanvasPath(ctx, art.body, color.hex, shade, 2);
-  [art.foldA, art.foldB].forEach(function (d) { drawCanvasPath(ctx, d, null, line, 3); });
-  drawCanvasPath(ctx, art.foldC, null, line, 2.4);
-  drawCanvasPath(ctx, art.neck, null, shade, 9);
-  drawCanvasPath(ctx, art.cuffL, null, shade, 8);
-  drawCanvasPath(ctx, art.cuffR, null, shade, 8);
-  drawCanvasPath(ctx, art.hem, null, shade, 4);
+  MOCKUP_DECO.forEach(function (slot) {
+    if (!art[slot.key]) return;
+    drawCanvasPath(ctx, art[slot.key], null, decoStroke(slot.ink, color, shade, line), slot.width);
+  });
   const area = shirtArea(side);
   ctx.save();
   ctx.beginPath();
@@ -1158,10 +1283,10 @@ function buildShirtSvg() {
     "aria-label": "T-Shirt Vorderseite"
   });
   svg.append(svgNode("rect", { class: "shirt-deco", width: "400", height: "480", fill: "#f4efe9" }));
-  svg.append(svgNode("ellipse", { class: "shirt-deco", cx: "200", cy: "412", rx: "108", ry: "12", fill: "#000", opacity: "0.08" }));
+  svg.append(svgNode("ellipse", { id: "shirtShadow", class: "shirt-deco", cx: "200", cy: "412", rx: "108", ry: "12", fill: "#000", opacity: "0.08" }));
   svg.append(svgNode("path", { id: "shirtDepth", class: "shirt-deco", fill: "#000", opacity: "0.08", transform: "translate(0 6)" }));
   svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco" }));
-  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "shirtCuffL", "shirtCuffR", "shirtHem"].forEach(function (id) {
+  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "shirtCuffL", "shirtCuffR", "shirtHem", "bagHandleL", "bagHandleR", "bagWeave", "bagRim", "bagSeam"].forEach(function (id) {
     svg.append(svgNode("path", { id: id, class: "shirt-deco", "stroke-linecap": "round", "stroke-linejoin": "round" }));
   });
   svg.append(svgNode("rect", {
@@ -1198,19 +1323,15 @@ function buildSideToggle() {
     button.addEventListener("click", function () { setShirtSide(side); });
     row.append(button);
   });
-  wrap.append(row, element("p", "designer-note", "Gestrichelter Bereich: etwa 28 × 35 cm."));
+  const note = element("p", "designer-note", "Gestrichelter Bereich: etwa 28 × 35 cm.");
+  note.id = "designerAreaNote";
+  wrap.append(row, note);
   return wrap;
 }
 
 function buildShirtExtras() {
-  const colors = choiceGroup("Shirt-Farbe", "designerShirt", SHIRT_COLORS, "designer-colors", function (mark, item) {
-    mark.classList.remove("designer-option-label");
-    mark.classList.add("color-swatch", "swatch-shirt-" + item.id);
-    mark.textContent = "";
-    mark.setAttribute("aria-hidden", "true");
-    mark.parentElement.classList.add("designer-swatch-option");
-    mark.parentElement.append(element("span", "swatch-name", item.label));
-  });
+  const colors = document.createElement("fieldset");
+  colors.className = "designer-choice";
   colors.id = "designerShirtColors";
   colors.hidden = true;
   const block = element("div", "designer-image-block");
