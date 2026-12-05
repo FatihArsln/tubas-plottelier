@@ -21,7 +21,7 @@ const products = [
   {id:62,name:"Filztasche mit Hijab-Motiv",description:"Graue Filztasche mit Hijab-Silhouette und Wunschnamen",price:24.9,images:["img/filztasche-hijab.jpg","img/filztasche-hijab-seite.jpg"],alts:["Graue Filztasche mit weißer Hijab-Silhouette und dem Namen Halime","Filztasche mit Hijab-Motiv von der Seite"],category:"taschen"},
 
   {id:18,name:"Babybody mit Blumen",description:"Babybody mit Namen und Blumenmotiv",price:19.9,priceFrom:true,image:"img/IMG-20251108-WA0008.jpg",category:"textilien"},
-  {id:19,name:"T-Shirt mit Motiv",description:"T-Shirt mit individuellem Plot-Motiv",price:22.9,priceFrom:true,image:"img/IMG-20251108-WA0012.jpg",category:"textilien",designer:{type:"shirt",maxChars:16,lines:2,ink:"weiss",area:{x:31,y:21,w:38,h:25,rotate:0}}},
+  {id:19,name:"T-Shirt mit Motiv",description:"T-Shirt mit individuellem Plot-Motiv",price:22.9,priceFrom:true,image:"img/IMG-20251108-WA0012.jpg",category:"textilien",designer:{type:"shirt",maxChars:16,lines:2,ink:"schwarz",mockup:"shirt"}},
   {id:20,name:"Caps mit Motiv",description:"Caps mit Controller-Motiv und Initialen",price:18.9,priceFrom:true,image:"img/IMG-20251108-WA0013.jpg",category:"textilien"},
   {id:21,name:"Schürze gold",description:"Kochschürze mit goldener Schrift und Küchenmotiv",price:29.9,priceFrom:true,image:"img/IMG-20251108-WA0016.jpg",category:"textilien"},
   {id:22,name:"Schürze weiß",description:"Kochschürze mit Namen und Küchenmotiv in Weiß",price:29.9,priceFrom:true,image:"img/IMG-20251108-WA0017.jpg",category:"textilien"},

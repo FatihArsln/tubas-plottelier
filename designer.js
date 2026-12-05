@@ -58,7 +58,8 @@ function designConfig(product) {
     lines: raw.lines === 1 ? 1 : 2,
     ink: raw.ink === "weiss" ? "weiss" : "schwarz",
     area: raw.area || null,
-    areas: Array.isArray(raw.areas) ? raw.areas : null
+    areas: Array.isArray(raw.areas) ? raw.areas : null,
+    mockup: raw.type === "shirt" ? "shirt" : ""
   };
 }
 
@@ -222,6 +223,18 @@ function layoutNow() {
   document.querySelectorAll(".designer-font-sample").forEach(function (sample) {
     sample.textContent = value.trim() || "Dein Text";
   });
+  if (placement.active) {
+    syncShirtFromField(value);
+    const liveShirt = document.getElementById("designerPreviewLive");
+    const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+    if (liveShirt) {
+      liveShirt.textContent = value.trim()
+        ? "Vorschau " + sideLabel(placement.side) + ": " + value.replace(/\n/g, " / ") + ", " + shirt.label
+        : "Vorschau ohne Text";
+    }
+    refreshInquiry();
+    return;
+  }
   const photo = designState.photos[designState.photoIndex];
   const image = document.getElementById("designerPhoto");
   if (photo && image && image.naturalWidth) {
@@ -254,6 +267,7 @@ function layoutNow() {
 }
 
 function inquiryBody() {
+  if (placement.active) return shirtInquiryBody();
   const product = designState.product;
   const config = designConfig(product);
   const field = document.getElementById("designerText");
@@ -339,6 +353,953 @@ function fontList() {
   return field;
 }
 
+const SHIRT_COLORS = [
+  { id: "weiss", label: "Weiß", hex: "#f4f4f2" },
+  { id: "schwarz", label: "Schwarz", hex: "#1a1a1a" },
+  { id: "grau", label: "Grau", hex: "#8a8a8a" },
+  { id: "navy", label: "Navy", hex: "#1d2b4a" },
+  { id: "rosa", label: "Rosa", hex: "#e7a3b5" },
+  { id: "altrosa", label: "Altrosa", hex: "#c47b8a" }
+];
+
+const SHIRT_VIEW = { w: 400, h: 480 };
+const SHIRT_AREAS = {
+  vorne: { x: 128, y: 176, w: 144, h: 180 },
+  hinten: { x: 128, y: 148, w: 144, h: 180 }
+};
+const SHIRT_MAX_BYTES = 10 * 1024 * 1024;
+const SHIRT_ART = {
+  vorne: {
+    body: "M 146 84 C 136 88 126 92 116 94 C 88 108 52 128 40 150 C 30 168 38 188 58 196 C 74 202 92 190 100 176 C 106 166 110 170 114 184 C 118 240 122 310 130 360 C 138 382 164 392 200 394 C 236 392 262 382 270 360 C 278 310 282 240 286 184 C 290 170 294 166 300 176 C 308 190 326 202 342 196 C 362 188 370 168 360 150 C 348 128 312 108 284 88 C 274 92 264 88 254 84 C 254 108 232 122 200 122 C 168 122 146 108 146 84 Z",
+    neck: "M 146 84 C 146 108 168 122 200 122 C 232 122 254 108 254 84",
+    foldA: "M 154 196 C 146 250 150 320 158 362",
+    foldB: "M 246 196 C 254 250 250 320 242 362",
+    foldC: "M 200 132 C 188 210 190 300 198 368",
+    cuffL: "M 58 196 C 76 204 92 192 100 176",
+    cuffR: "M 342 196 C 324 204 308 192 300 176",
+    hem: "M 130 360 C 160 382 240 382 270 360"
+  },
+  hinten: {
+    body: "M 150 72 C 138 78 126 84 116 88 C 88 104 52 126 40 148 C 30 166 38 186 58 194 C 74 200 92 188 100 174 C 106 164 110 168 114 182 C 118 238 122 308 130 358 C 138 380 164 390 200 392 C 236 390 262 380 270 358 C 278 308 282 238 286 182 C 290 168 294 164 300 174 C 308 188 326 200 342 194 C 362 186 370 166 360 148 C 348 126 312 104 284 88 C 274 84 262 78 250 72 C 250 90 228 102 200 102 C 172 102 150 90 150 72 Z",
+    neck: "M 150 72 C 150 90 172 102 200 102 C 228 102 250 90 250 72",
+    foldA: "M 150 160 C 142 240 148 320 156 360",
+    foldB: "M 250 160 C 258 240 252 320 244 360",
+    foldC: "M 200 86 L 200 372",
+    cuffL: "M 58 194 C 76 202 92 190 100 174",
+    cuffR: "M 342 194 C 324 202 308 190 300 174",
+    hem: "M 130 358 C 160 380 240 380 270 358"
+  }
+};
+
+const placement = {
+  active: false,
+  side: "vorne",
+  selectedId: null,
+  foilManual: false,
+  shirtId: "weiss",
+  seq: 1,
+  sides: { vorne: { items: [] }, hinten: { items: [] } }
+};
+
+let placeDrag = null;
+let measureCtx = null;
+
+function isShirtMockup(config) {
+  return !!(config && config.mockup === "shirt");
+}
+
+function fontById(id) {
+  return DESIGN_FONTS.find(function (font) { return font.id === id; }) || DESIGN_FONTS[0];
+}
+
+function colorById(id) {
+  return DESIGN_COLORS.find(function (color) { return color.id === id; }) || DESIGN_COLORS[0];
+}
+
+function hexRgb(hex) {
+  const n = parseInt(String(hex).slice(1), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function mixHex(hex, other, amount) {
+  const a = hexRgb(hex);
+  const b = hexRgb(other);
+  const channel = function (key) { return Math.round(a[key] + (b[key] - a[key]) * amount); };
+  return "#" + [channel("r"), channel("g"), channel("b")].map(function (value) {
+    return value.toString(16).padStart(2, "0");
+  }).join("");
+}
+
+function isDarkHex(hex) {
+  const color = hexRgb(hex);
+  return color.r * 0.299 + color.g * 0.587 + color.b * 0.114 < 145;
+}
+
+function setRadio(name, value) {
+  document.querySelectorAll('#designerDialog input[name="' + name + '"]').forEach(function (input) {
+    input.checked = input.value === value;
+  });
+}
+
+function shirtArea(side) {
+  return SHIRT_AREAS[side] || SHIRT_AREAS.vorne;
+}
+
+function currentItems() {
+  return placement.sides[placement.side].items;
+}
+
+function placementItem(id) {
+  if (!id) return null;
+  const lists = [currentItems(), placement.sides.vorne.items, placement.sides.hinten.items];
+  for (let index = 0; index < lists.length; index += 1) {
+    const found = lists[index].find(function (item) { return item.id === id; });
+    if (found) return found;
+  }
+  return null;
+}
+
+function sideLabel(side) {
+  return side === "hinten" ? "Hinten" : "Vorne";
+}
+
+function roughPosition(item, side) {
+  const place = side === "hinten" ? "Rücken" : "Brust";
+  const horizontal = item.nx < 0.4 ? "links" : item.nx > 0.6 ? "rechts" : "mittig";
+  const vertical = item.ny < 0.38 ? "oben" : item.ny > 0.62 ? "unten" : "";
+  if (horizontal === "mittig" && !vertical) return place + " mittig";
+  const bits = [];
+  if (horizontal !== "mittig") bits.push(horizontal);
+  else if (vertical) bits.push("mittig");
+  if (vertical) bits.push(vertical);
+  return place + " " + bits.join(" ");
+}
+
+function textWidth(line, font, size) {
+  if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+  measureCtx.font = font.weight + " " + size + 'px "' + font.family + '"';
+  return measureCtx.measureText(line || " ").width;
+}
+
+function itemMetrics(item, area) {
+  const cx = area.x + item.nx * area.w;
+  const cy = area.y + item.ny * area.h;
+  if (item.kind === "image") {
+    const w = item.nw * area.w;
+    const h = w / (item.aspect || 1);
+    return { cx: cx, cy: cy, w: w, h: h, fontSize: 0, lines: [] };
+  }
+  const font = fontById(item.fontId);
+  const lines = String(item.text || " ").split("\n");
+  const target = Math.max(12, item.nw * area.w);
+  const sample = 80;
+  const widest = Math.max.apply(null, lines.map(function (line) { return textWidth(line, font, sample); }));
+  const fontSize = Math.max(8, widest > 0 ? sample * (target / widest) : 28);
+  const w = Math.max.apply(null, lines.map(function (line) { return textWidth(line, font, fontSize); }));
+  const h = lines.length * fontSize * 1.15;
+  return { cx: cx, cy: cy, w: Math.max(w, 8), h: h, fontSize: fontSize, lines: lines };
+}
+
+function rotatedBounds(box, rotate) {
+  const rad = (rotate || 0) * Math.PI / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return {
+    w: Math.abs(box.w * cos) + Math.abs(box.h * sin),
+    h: Math.abs(box.w * sin) + Math.abs(box.h * cos)
+  };
+}
+
+function clampItem(item, area) {
+  item.nw = Math.min(1, Math.max(0.18, item.nw || 0.7));
+  item.rotate = Math.max(-180, Math.min(180, item.rotate || 0));
+  let guard = 0;
+  let box = itemMetrics(item, area);
+  let bounds = rotatedBounds(box, item.rotate);
+  while (guard < 14 && (bounds.w > area.w || bounds.h > area.h)) {
+    item.nw *= 0.9;
+    box = itemMetrics(item, area);
+    bounds = rotatedBounds(box, item.rotate);
+    guard += 1;
+  }
+  const minX = bounds.w / 2 / area.w;
+  const minY = bounds.h / 2 / area.h;
+  if (minX >= 0.5) item.nx = 0.5;
+  else item.nx = Math.min(1 - minX, Math.max(minX, item.nx));
+  if (minY >= 0.5) item.ny = 0.5;
+  else item.ny = Math.min(1 - minY, Math.max(minY, item.ny));
+}
+
+function clientToSvg(svg, x, y) {
+  const point = svg.createSVGPoint();
+  point.x = x;
+  point.y = y;
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return { x: 0, y: 0 };
+  const local = point.matrixTransform(matrix.inverse());
+  return { x: local.x, y: local.y };
+}
+
+function resetPlacement() {
+  ["vorne", "hinten"].forEach(function (side) {
+    placement.sides[side].items.forEach(function (item) {
+      if (item.url) URL.revokeObjectURL(item.url);
+    });
+    placement.sides[side].items = [];
+  });
+  placement.selectedId = null;
+  placement.side = "vorne";
+  placement.foilManual = false;
+  placement.shirtId = "weiss";
+  placeDrag = null;
+}
+
+function setStageMode(mode) {
+  const photo = document.getElementById("designerPhotoWrap");
+  const fallback = document.getElementById("designerFallback");
+  const shirt = document.getElementById("designerShirt");
+  photo.hidden = mode !== "photo";
+  photo.classList.toggle("is-hidden", mode !== "photo");
+  fallback.classList.toggle("is-hidden", mode !== "fallback");
+  shirt.classList.toggle("is-hidden", mode !== "shirt");
+  document.getElementById("designerSides").hidden = mode !== "shirt";
+  document.getElementById("designerShirtColors").hidden = mode !== "shirt";
+  document.getElementById("designerImageBlock").hidden = mode !== "shirt";
+  document.getElementById("designerPlaceTools").hidden = mode !== "shirt";
+  document.getElementById("designerSizeChoice").hidden = mode === "shirt";
+}
+
+function setShirtPath(id, d, stroke, width) {
+  const node = document.getElementById(id);
+  node.setAttribute("d", d || "");
+  node.setAttribute("stroke", stroke);
+  node.setAttribute("stroke-width", String(width));
+  node.setAttribute("fill", "none");
+}
+
+function paintShirt() {
+  const art = SHIRT_ART[placement.side];
+  const color = selectedChoice("designerShirt", SHIRT_COLORS);
+  const dark = isDarkHex(color.hex);
+  const shade = dark ? mixHex(color.hex, "#ffffff", 0.18) : mixHex(color.hex, "#000000", 0.16);
+  const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
+  const body = document.getElementById("shirtBody");
+  const depth = document.getElementById("shirtDepth");
+  body.setAttribute("d", art.body);
+  body.setAttribute("fill", color.hex);
+  body.setAttribute("stroke", shade);
+  body.setAttribute("stroke-width", "2");
+  depth.setAttribute("d", art.body);
+  setShirtPath("shirtFoldA", art.foldA, line, 3);
+  setShirtPath("shirtFoldB", art.foldB, line, 3);
+  setShirtPath("shirtFoldC", art.foldC, line, 2.4);
+  setShirtPath("shirtNeck", art.neck, shade, 9);
+  setShirtPath("shirtCuffL", art.cuffL, shade, 8);
+  setShirtPath("shirtCuffR", art.cuffR, shade, 8);
+  setShirtPath("shirtHem", art.hem, shade, 4);
+  const area = shirtArea(placement.side);
+  const guide = document.getElementById("shirtGuide");
+  guide.setAttribute("x", String(area.x));
+  guide.setAttribute("y", String(area.y));
+  guide.setAttribute("width", String(area.w));
+  guide.setAttribute("height", String(area.h));
+  guide.setAttribute("stroke", dark ? "#ffffff" : "#3d3d3d");
+  guide.setAttribute("opacity", dark ? "0.9" : "0.5");
+  const clip = document.getElementById("shirtClipRect");
+  clip.setAttribute("x", String(area.x));
+  clip.setAttribute("y", String(area.y));
+  clip.setAttribute("width", String(area.w));
+  clip.setAttribute("height", String(area.h));
+  document.getElementById("designerShirt").setAttribute("aria-label", placement.side === "hinten" ? "T-Shirt Rückseite" : "T-Shirt Vorderseite");
+}
+
+function ensureGroup(item) {
+  const layer = document.getElementById("shirtItems");
+  let group = layer.querySelector('[data-id="' + item.id + '"]');
+  if (group) return group;
+  group = svgNode("g", { class: "place-item", "data-id": item.id, "data-kind": item.kind });
+  group.append(svgNode("rect", { class: "place-hit", fill: "transparent" }));
+  if (item.kind === "text") {
+    group.append(svgNode("text", { class: "place-text", "text-anchor": "middle", "dominant-baseline": "middle" }));
+  } else {
+    group.append(svgNode("image", { class: "place-image" }));
+  }
+  group.append(svgNode("rect", { class: "place-frame" }));
+  group.append(svgNode("circle", { class: "place-scale", r: "12" }));
+  group.addEventListener("pointerdown", onPlacePointerDown);
+  group.addEventListener("pointermove", onPlacePointerMove);
+  group.addEventListener("pointerup", onPlacePointerUp);
+  group.addEventListener("pointercancel", onPlacePointerUp);
+  layer.append(group);
+  return group;
+}
+
+function paintItem(group, item) {
+  const area = shirtArea(placement.side);
+  const box = itemMetrics(item, area);
+  group.setAttribute("transform", "translate(" + box.cx + " " + box.cy + ") rotate(" + (item.rotate || 0) + ")");
+  group.setAttribute("class", "place-item" + (item.id === placement.selectedId ? " is-selected" : ""));
+  group.setAttribute("data-nx", String(Math.round(item.nx * 1000) / 1000));
+  group.setAttribute("data-ny", String(Math.round(item.ny * 1000) / 1000));
+  group.setAttribute("data-nw", String(Math.round(item.nw * 1000) / 1000));
+  const hit = group.querySelector(".place-hit");
+  hit.setAttribute("x", String(-box.w / 2));
+  hit.setAttribute("y", String(-box.h / 2));
+  hit.setAttribute("width", String(Math.max(box.w, 24)));
+  hit.setAttribute("height", String(Math.max(box.h, 24)));
+  if (item.kind === "text") {
+    const text = group.querySelector(".place-text");
+    const font = fontById(item.fontId);
+    const color = colorById(item.colorId);
+    text.setAttribute("font-family", '"' + font.family + '"');
+    text.setAttribute("font-weight", String(font.weight));
+    text.setAttribute("font-size", String(Math.round(box.fontSize * 10) / 10));
+    text.setAttribute("fill", color.hex);
+    text.setAttribute("opacity", "0.94");
+    text.replaceChildren();
+    box.lines.forEach(function (line, index) {
+      const span = svgNode("tspan", {
+        x: "0",
+        y: String((index - (box.lines.length - 1) / 2) * box.fontSize * 1.12)
+      });
+      span.textContent = line || " ";
+      text.append(span);
+    });
+  } else {
+    const image = group.querySelector(".place-image");
+    image.setAttribute("href", item.url);
+    image.setAttribute("x", String(-box.w / 2));
+    image.setAttribute("y", String(-box.h / 2));
+    image.setAttribute("width", String(box.w));
+    image.setAttribute("height", String(box.h));
+    image.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  }
+  const frame = group.querySelector(".place-frame");
+  frame.setAttribute("x", String(-box.w / 2));
+  frame.setAttribute("y", String(-box.h / 2));
+  frame.setAttribute("width", String(box.w));
+  frame.setAttribute("height", String(box.h));
+  frame.setAttribute("rx", "4");
+  const handle = group.querySelector(".place-scale");
+  handle.setAttribute("cx", String(box.w / 2));
+  handle.setAttribute("cy", String(box.h / 2));
+}
+
+function renderItems() {
+  const layer = document.getElementById("shirtItems");
+  const items = currentItems();
+  const ids = items.map(function (item) { return item.id; });
+  Array.from(layer.children).forEach(function (node) {
+    if (ids.indexOf(node.getAttribute("data-id")) === -1) node.remove();
+  });
+  items.forEach(function (item) { paintItem(ensureGroup(item), item); });
+  syncPlaceTools();
+}
+
+function syncPlaceTools() {
+  const item = placementItem(placement.selectedId);
+  const size = document.getElementById("designerElementSize");
+  const rotate = document.getElementById("designerElementRotate");
+  const remove = document.getElementById("designerRemove");
+  const enabled = !!(placement.active && item);
+  size.disabled = !enabled;
+  rotate.disabled = !enabled;
+  remove.disabled = !enabled;
+  if (!item) return;
+  size.value = String(Math.round(item.nw * 100));
+  rotate.value = String(Math.round(item.rotate || 0));
+}
+
+function syncShirtFromField(value) {
+  const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+  if (shirt.id !== placement.shirtId) {
+    placement.shirtId = shirt.id;
+    if (!placement.foilManual) setRadio("designerColor", isDarkHex(shirt.hex) ? "weiss" : "schwarz");
+  }
+  const font = selectedChoice("designerFont", DESIGN_FONTS);
+  const color = selectedChoice("designerColor", DESIGN_COLORS);
+  const items = currentItems();
+  let item = items.find(function (entry) { return entry.kind === "text"; });
+  if (!value.trim()) {
+    if (item) removePlacement(item.id, false);
+    paintShirt();
+    renderItems();
+    return;
+  }
+  if (!item) {
+    item = {
+      id: "p" + placement.seq,
+      kind: "text",
+      nx: 0.5,
+      ny: 0.42,
+      nw: 0.78,
+      rotate: 0,
+      text: value,
+      fontId: font.id,
+      colorId: color.id
+    };
+    placement.seq += 1;
+    items.push(item);
+    placement.selectedId = item.id;
+  } else {
+    item.text = value;
+    item.fontId = font.id;
+    item.colorId = color.id;
+  }
+  clampItem(item, shirtArea(placement.side));
+  paintShirt();
+  renderItems();
+}
+
+function removePlacement(id, keepSelection) {
+  ["vorne", "hinten"].forEach(function (side) {
+    const list = placement.sides[side].items;
+    const index = list.findIndex(function (item) { return item.id === id; });
+    if (index === -1) return;
+    if (list[index].url) URL.revokeObjectURL(list[index].url);
+    list.splice(index, 1);
+  });
+  if (!keepSelection && placement.selectedId === id) placement.selectedId = null;
+}
+
+function onPlacePointerDown(event) {
+  if (!placement.active) return;
+  const group = event.currentTarget;
+  event.preventDefault();
+  event.stopPropagation();
+  const id = group.getAttribute("data-id");
+  const item = placementItem(id);
+  if (!item) return;
+  placement.selectedId = id;
+  placeDrag = {
+    id: id,
+    pointerId: event.pointerId,
+    mode: event.target.closest(".place-scale") ? "scale" : "move",
+    x: event.clientX,
+    y: event.clientY,
+    nx: item.nx,
+    ny: item.ny,
+    nw: item.nw,
+    side: placement.side
+  };
+  try { group.setPointerCapture(event.pointerId); } catch (error) { /* synthetische Events */ }
+  paintItem(group, item);
+  syncPlaceTools();
+  const shirt = document.getElementById("designerShirt");
+  if (shirt && document.activeElement !== shirt) shirt.focus({ preventScroll: true });
+}
+
+function onPlacePointerMove(event) {
+  if (!placeDrag || event.pointerId !== placeDrag.pointerId) return;
+  event.preventDefault();
+  const item = placementItem(placeDrag.id);
+  const area = shirtArea(placeDrag.side);
+  const svg = document.getElementById("designerShirt");
+  if (!item || !svg) return;
+  const start = clientToSvg(svg, placeDrag.x, placeDrag.y);
+  const now = clientToSvg(svg, event.clientX, event.clientY);
+  if (placeDrag.mode === "move") {
+    item.nx = placeDrag.nx + (now.x - start.x) / area.w;
+    item.ny = placeDrag.ny + (now.y - start.y) / area.h;
+  } else {
+    const cx = area.x + placeDrag.nx * area.w;
+    const cy = area.y + placeDrag.ny * area.h;
+    const startDist = Math.max(12, Math.hypot(start.x - cx, start.y - cy));
+    const dist = Math.hypot(now.x - cx, now.y - cy);
+    item.nw = placeDrag.nw * (dist / startDist);
+  }
+  clampItem(item, area);
+  paintItem(ensureGroup(item), item);
+  syncPlaceTools();
+  refreshInquiry();
+}
+
+function onPlacePointerUp(event) {
+  if (!placeDrag || event.pointerId !== placeDrag.pointerId) return;
+  placeDrag = null;
+  refreshInquiry();
+}
+
+function onShirtBackground(event) {
+  if (event.target.closest(".place-item")) return;
+  placement.selectedId = null;
+  renderItems();
+}
+
+function nudgeSelected(dx, dy) {
+  const item = placementItem(placement.selectedId);
+  if (!item) return;
+  item.nx += dx;
+  item.ny += dy;
+  clampItem(item, shirtArea(placement.side));
+  paintItem(ensureGroup(item), item);
+  syncPlaceTools();
+  refreshInquiry();
+}
+
+function setShirtSide(side, keepField) {
+  placement.side = side;
+  const text = currentItems().find(function (item) { return item.kind === "text"; });
+  const field = document.getElementById("designerText");
+  if (!keepField) field.value = text ? text.text : "";
+  placement.selectedId = text ? text.id : null;
+  if (text) {
+    setRadio("designerFont", text.fontId);
+    setRadio("designerColor", text.colorId);
+  }
+  document.querySelectorAll(".designer-side").forEach(function (button) {
+    const on = button.getAttribute("data-side") === side;
+    button.classList.toggle("is-selected", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  paintShirt();
+  renderItems();
+  const counter = document.getElementById("designerCount");
+  const config = designConfig(designState.product);
+  if (counter && config) counter.textContent = field.value.length + " / " + config.maxChars;
+  document.querySelectorAll(".designer-font-sample").forEach(function (sample) {
+    sample.textContent = field.value.trim() || "Dein Text";
+  });
+  refreshInquiry();
+}
+
+function startShirt() {
+  resetPlacement();
+  placement.active = true;
+  setRadio("designerShirt", "weiss");
+  setRadio("designerColor", "schwarz");
+  placement.foilManual = false;
+  placement.shirtId = "weiss";
+  setStageMode("shirt");
+  document.getElementById("shirtItems").replaceChildren();
+  ensureFontCss().then(function () { setShirtSide("vorne", true); });
+}
+
+function stopShirt() {
+  if (placement.active || document.getElementById("designerShirt")) resetPlacement();
+  placement.active = false;
+  const shirt = document.getElementById("designerShirt");
+  if (!shirt) return;
+  setStageMode("fallback");
+  shirt.classList.add("is-hidden");
+}
+
+function shirtHasImage() {
+  return ["vorne", "hinten"].some(function (side) {
+    return placement.sides[side].items.some(function (item) { return item.kind === "image"; });
+  });
+}
+
+function shirtInquiryBody() {
+  const product = designState.product;
+  const price = product && typeof formatPrice === "function" ? formatPrice(product) : "";
+  const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+  const sides = ["vorne", "hinten"].filter(function (side) { return placement.sides[side].items.length; });
+  const lines = [
+    "Hallo, ich möchte etwas gestalten lassen.",
+    "Produkt: " + (product ? product.name : "—") + (price ? " (" + price + ")" : ""),
+    "Shirt-Farbe: " + shirt.label,
+    "Seiten: " + (sides.length ? sides.map(sideLabel).join(" und ") : "—")
+  ];
+  sides.forEach(function (side) {
+    lines.push("");
+    lines.push(sideLabel(side) + ":");
+    placement.sides[side].items.forEach(function (item) {
+      if (item.kind === "text") {
+        lines.push("Text: " + item.text.replace(/\n/g, " / "));
+        lines.push("Schrift: " + fontById(item.fontId).label);
+        lines.push("Folienfarbe: " + colorById(item.colorId).label);
+        lines.push("Position: " + roughPosition(item, side));
+      } else {
+        lines.push("Bild-Position: " + roughPosition(item, side));
+      }
+    });
+  });
+  if (shirtHasImage()) lines.push("Bild schicke ich als Anhang");
+  return lines.join("\n");
+}
+
+function shirtDesignRecord() {
+  const texts = [];
+  const places = [];
+  let font = null;
+  let color = null;
+  ["vorne", "hinten"].forEach(function (side) {
+    placement.sides[side].items.forEach(function (item) {
+      places.push(roughPosition(item, side));
+      if (item.kind !== "text") return;
+      texts.push(item.text.replace(/\n/g, " / "));
+      font = font || fontById(item.fontId);
+      color = color || colorById(item.colorId);
+    });
+  });
+  const shirt = selectedChoice("designerShirt", SHIRT_COLORS);
+  const image = shirtHasImage();
+  return {
+    text: texts.join(" / ") || (image ? "Motiv" : ""),
+    font: font,
+    color: color,
+    shirt: shirt,
+    place: places.join(", "),
+    imageNote: image ? "Bild schicke ich als Anhang" : ""
+  };
+}
+
+function addShirtToCart() {
+  const record = shirtDesignRecord();
+  if (!record.text && !record.imageNote) {
+    setStatus("Schreib zuerst deinen Text oder füge ein Bild hinzu.");
+    document.getElementById("designerText").focus();
+    return;
+  }
+  if (typeof addToCart !== "function" || !designState.product) return;
+  addToCart(designState.product, {
+    text: record.text,
+    font: record.font ? record.font.id : "",
+    fontLabel: record.font ? record.font.label : "",
+    color: record.color ? record.color.id : "",
+    colorLabel: record.color ? record.color.label : "",
+    size: "eigen",
+    sizeLabel: "Eigene Größe",
+    shirt: record.shirt.id,
+    shirtLabel: record.shirt.label,
+    place: record.place,
+    imageNote: record.imageNote
+  });
+  setStatus("Liegt in deinem Warenkorb. Die Gestaltung steht als Notiz dabei.");
+}
+
+function onShirtFile(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file || !placement.active) return;
+  const allowed = /image\/(png|jpeg|svg\+xml)/.test(file.type) || /\.(png|jpe?g|svg)$/i.test(file.name);
+  if (!allowed) {
+    setStatus("Bitte ein PNG, JPG oder SVG wählen.");
+    return;
+  }
+  if (file.size > SHIRT_MAX_BYTES) {
+    setStatus("Das Bild ist größer als 10 MB.");
+    return;
+  }
+  if (currentItems().length >= 6) {
+    setStatus("Auf dieser Seite ist kein Platz für mehr Elemente.");
+    return;
+  }
+  const side = placement.side;
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.onload = function () {
+    if (!placement.active) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+    const item = {
+      id: "p" + placement.seq,
+      kind: "image",
+      url: url,
+      image: image,
+      aspect: image.naturalWidth > 0 && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 1,
+      nx: 0.5,
+      ny: 0.68,
+      nw: 0.46,
+      rotate: 0
+    };
+    placement.seq += 1;
+    placement.sides[side].items.push(item);
+    clampItem(item, shirtArea(side));
+    if (placement.side === side) {
+      placement.selectedId = item.id;
+      renderItems();
+    }
+    refreshInquiry();
+    setStatus("");
+  };
+  image.onerror = function () {
+    URL.revokeObjectURL(url);
+    setStatus("Das Bild konnte nicht gelesen werden.");
+  };
+  image.src = url;
+}
+
+function drawCanvasPath(ctx, d, fill, stroke, width) {
+  const path = new Path2D(d);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill(path);
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke(path);
+  }
+}
+
+function renderShirtCanvas(side) {
+  const scale = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = SHIRT_VIEW.w * scale;
+  canvas.height = SHIRT_VIEW.h * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.fillStyle = "#f4efe9";
+  ctx.fillRect(0, 0, SHIRT_VIEW.w, SHIRT_VIEW.h);
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.beginPath();
+  ctx.ellipse(200, 412, 108, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const art = SHIRT_ART[side];
+  const color = selectedChoice("designerShirt", SHIRT_COLORS);
+  const dark = isDarkHex(color.hex);
+  const shade = dark ? mixHex(color.hex, "#ffffff", 0.18) : mixHex(color.hex, "#000000", 0.16);
+  const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
+  ctx.save();
+  ctx.translate(0, 6);
+  drawCanvasPath(ctx, art.body, "rgba(0,0,0,0.08)", null, 0);
+  ctx.restore();
+  drawCanvasPath(ctx, art.body, color.hex, shade, 2);
+  [art.foldA, art.foldB].forEach(function (d) { drawCanvasPath(ctx, d, null, line, 3); });
+  drawCanvasPath(ctx, art.foldC, null, line, 2.4);
+  drawCanvasPath(ctx, art.neck, null, shade, 9);
+  drawCanvasPath(ctx, art.cuffL, null, shade, 8);
+  drawCanvasPath(ctx, art.cuffR, null, shade, 8);
+  drawCanvasPath(ctx, art.hem, null, shade, 4);
+  const area = shirtArea(side);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(area.x, area.y, area.w, area.h);
+  ctx.clip();
+  placement.sides[side].items.forEach(function (item) {
+    const box = itemMetrics(item, area);
+    ctx.save();
+    ctx.translate(box.cx, box.cy);
+    ctx.rotate((item.rotate || 0) * Math.PI / 180);
+    if (item.kind === "image" && item.image) {
+      ctx.drawImage(item.image, -box.w / 2, -box.h / 2, box.w, box.h);
+    } else if (item.kind === "text") {
+      const font = fontById(item.fontId);
+      const foil = colorById(item.colorId);
+      ctx.font = font.weight + " " + box.fontSize + 'px "' + font.family + '"';
+      ctx.fillStyle = foil.hex;
+      ctx.globalAlpha = 0.94;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      box.lines.forEach(function (lineText, index) {
+        const y = (index - (box.lines.length - 1) / 2) * box.fontSize * 1.12;
+        ctx.fillText(lineText || " ", 0, y);
+      });
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+  return canvas;
+}
+
+function downloadCanvas(canvas, filename) {
+  return new Promise(function (resolve, reject) {
+    canvas.toBlob(function (blob) {
+      if (!blob) {
+        reject(new Error("png"));
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      resolve();
+    }, "image/png");
+  });
+}
+
+function saveShirtPreviews() {
+  const sides = ["vorne", "hinten"].filter(function (side) { return placement.sides[side].items.length; });
+  if (!sides.length) {
+    setStatus("Schreib zuerst deinen Text oder füge ein Bild hinzu.");
+    return;
+  }
+  const loads = [];
+  sides.forEach(function (side) {
+    placement.sides[side].items.forEach(function (item) {
+      if (item.kind !== "text") return;
+      const font = fontById(item.fontId);
+      if (document.fonts && document.fonts.load) loads.push(document.fonts.load(font.weight + ' 80px "' + font.family + '"'));
+    });
+  });
+  Promise.all(loads).then(function () {
+    let chain = Promise.resolve();
+    sides.forEach(function (side, index) {
+      chain = chain.then(function () {
+        return downloadCanvas(renderShirtCanvas(side), side === "hinten" ? "plottelier-entwurf-hinten.png" : "plottelier-entwurf-vorne.png");
+      }).then(function () {
+        if (index < sides.length - 1) return new Promise(function (resolve) { setTimeout(resolve, 350); });
+      });
+    });
+    return chain;
+  }).then(function () {
+    setStatus(sides.length > 1 ? "Vorschau gespeichert: Vorderseite und Rückseite." : "Vorschau gespeichert.");
+  }).catch(function () {
+    setStatus("Die Vorschau konnte nicht gespeichert werden.");
+  });
+}
+
+function buildShirtSvg() {
+  const svg = svgNode("svg", {
+    id: "designerShirt",
+    class: "designer-shirt is-hidden",
+    viewBox: "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h,
+    tabindex: "0",
+    role: "group",
+    "aria-label": "T-Shirt Vorderseite"
+  });
+  svg.append(svgNode("rect", { class: "shirt-deco", width: "400", height: "480", fill: "#f4efe9" }));
+  svg.append(svgNode("ellipse", { class: "shirt-deco", cx: "200", cy: "412", rx: "108", ry: "12", fill: "#000", opacity: "0.08" }));
+  svg.append(svgNode("path", { id: "shirtDepth", class: "shirt-deco", fill: "#000", opacity: "0.08", transform: "translate(0 6)" }));
+  svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco" }));
+  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "shirtCuffL", "shirtCuffR", "shirtHem"].forEach(function (id) {
+    svg.append(svgNode("path", { id: id, class: "shirt-deco", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  });
+  svg.append(svgNode("rect", {
+    id: "shirtGuide",
+    class: "designer-guide",
+    fill: "none",
+    "stroke-width": "2",
+    "stroke-dasharray": "8 6",
+    rx: "8"
+  }));
+  const defs = svgNode("defs", {});
+  const clip = svgNode("clipPath", { id: "shirtClip" });
+  clip.append(svgNode("rect", { id: "shirtClipRect" }));
+  defs.append(clip);
+  svg.append(defs);
+  svg.append(svgNode("g", { id: "shirtItems", "clip-path": "url(#shirtClip)" }));
+  svg.addEventListener("pointerdown", onShirtBackground);
+  svg.addEventListener("touchmove", function (event) {
+    if (placeDrag) event.preventDefault();
+  }, { passive: false });
+  return svg;
+}
+
+function buildSideToggle() {
+  const wrap = element("div", "designer-side-wrap");
+  wrap.id = "designerSides";
+  wrap.hidden = true;
+  const row = element("div", "designer-sides");
+  ["vorne", "hinten"].forEach(function (side) {
+    const button = element("button", "designer-side" + (side === "vorne" ? " is-selected" : ""), sideLabel(side));
+    button.type = "button";
+    button.setAttribute("data-side", side);
+    button.setAttribute("aria-pressed", side === "vorne" ? "true" : "false");
+    button.addEventListener("click", function () { setShirtSide(side); });
+    row.append(button);
+  });
+  wrap.append(row, element("p", "designer-note", "Gestrichelter Bereich: etwa 28 × 35 cm."));
+  return wrap;
+}
+
+function buildShirtExtras() {
+  const colors = choiceGroup("Shirt-Farbe", "designerShirt", SHIRT_COLORS, "designer-colors", function (mark, item) {
+    mark.classList.remove("designer-option-label");
+    mark.classList.add("color-swatch", "swatch-shirt-" + item.id);
+    mark.textContent = "";
+    mark.setAttribute("aria-hidden", "true");
+    mark.parentElement.classList.add("designer-swatch-option");
+    mark.parentElement.append(element("span", "swatch-name", item.label));
+  });
+  colors.id = "designerShirtColors";
+  colors.hidden = true;
+  const block = element("div", "designer-image-block");
+  block.id = "designerImageBlock";
+  block.hidden = true;
+  const fileLabel = element("span", "designer-text-label", "Eigenes Motiv");
+  const file = document.createElement("input");
+  file.type = "file";
+  file.id = "designerFile";
+  file.className = "designer-file";
+  file.accept = "image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg";
+  file.tabIndex = -1;
+  file.addEventListener("change", onShirtFile);
+  const pick = element("button", "designer-secondary", "Bild hinzufügen");
+  pick.type = "button";
+  pick.id = "designerUpload";
+  pick.addEventListener("click", function () { file.click(); });
+  block.append(
+    fileLabel,
+    pick,
+    file,
+    element("p", "designer-note", "Dein Bild bleibt auf deinem Gerät. Schick es uns zusammen mit der Vorschau per WhatsApp oder E-Mail."),
+    element("p", "designer-note", "Bitte nur Bilder verwenden, an denen du die Rechte hast.")
+  );
+  const tools = element("div", "designer-place-tools");
+  tools.id = "designerPlaceTools";
+  tools.hidden = true;
+  const size = document.createElement("input");
+  size.type = "range";
+  size.id = "designerElementSize";
+  size.className = "designer-range";
+  size.min = "18";
+  size.max = "100";
+  size.value = "78";
+  size.disabled = true;
+  const sizeLabel = element("label", "designer-range-label", "Größe");
+  sizeLabel.setAttribute("for", "designerElementSize");
+  sizeLabel.append(size);
+  const rotate = document.createElement("input");
+  rotate.type = "range";
+  rotate.id = "designerElementRotate";
+  rotate.className = "designer-range";
+  rotate.min = "-180";
+  rotate.max = "180";
+  rotate.value = "0";
+  rotate.disabled = true;
+  const rotateLabel = element("label", "designer-range-label", "Drehen");
+  rotateLabel.setAttribute("for", "designerElementRotate");
+  rotateLabel.append(rotate);
+  const remove = element("button", "designer-secondary", "Entfernen");
+  remove.type = "button";
+  remove.id = "designerRemove";
+  remove.disabled = true;
+  size.addEventListener("input", function () {
+    const item = placementItem(placement.selectedId);
+    if (!item) return;
+    item.nw = Number(size.value) / 100;
+    clampItem(item, shirtArea(placement.side));
+    paintItem(ensureGroup(item), item);
+    refreshInquiry();
+  });
+  rotate.addEventListener("input", function () {
+    const item = placementItem(placement.selectedId);
+    if (!item) return;
+    item.rotate = Number(rotate.value);
+    clampItem(item, shirtArea(placement.side));
+    paintItem(ensureGroup(item), item);
+    refreshInquiry();
+  });
+  remove.addEventListener("click", function () {
+    const item = placementItem(placement.selectedId);
+    if (!item) return;
+    const wasText = item.kind === "text";
+    removePlacement(item.id, false);
+    if (wasText) document.getElementById("designerText").value = "";
+    renderItems();
+    refreshInquiry();
+    setStatus("");
+  });
+  tools.append(sizeLabel, rotateLabel, remove);
+  return { colors: colors, block: block, tools: tools };
+}
+
+function isTypingTarget(node) {
+  if (!node || !node.tagName) return false;
+  const tag = node.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
 function buildPhotoSvg() {
   const svg = svgNode("svg", { id: "designerOverlay", class: "designer-overlay" });
   const group = svgNode("g", { id: "designerPrintGroup" });
@@ -413,7 +1374,7 @@ function buildDialog() {
   const live = element("p", "designer-live");
   live.id = "designerPreviewLive";
   live.setAttribute("aria-live", "polite");
-  stage.append(photoWrap, choices, fallback, live);
+  stage.append(photoWrap, buildShirtSvg(), choices, fallback, buildSideToggle(), live);
   const controls = element("div", "designer-controls");
   const textLabel = element("label", "designer-text-label", "Dein Text");
   textLabel.setAttribute("for", "designerText");
@@ -426,6 +1387,9 @@ function buildDialog() {
   area.setAttribute("aria-describedby", "designerCount designerHint");
   const count = element("p", "designer-count", "0 / 18");
   count.id = "designerCount";
+  const sizeChoice = choiceGroup("Größe", "designerSize", DESIGN_SIZES, "designer-sizes");
+  sizeChoice.id = "designerSizeChoice";
+  const shirtExtras = buildShirtExtras();
   controls.append(
     textLabel,
     area,
@@ -439,7 +1403,10 @@ function buildDialog() {
       mark.parentElement.classList.add("designer-swatch-option");
       mark.parentElement.append(element("span", "swatch-name", item.label));
     }),
-    choiceGroup("Größe", "designerSize", DESIGN_SIZES, "designer-sizes")
+    sizeChoice,
+    shirtExtras.colors,
+    shirtExtras.block,
+    shirtExtras.tools
   );
   const actions = element("div", "designer-actions");
   const hint = element("p", "designer-hint", DESIGN_HINT);
@@ -454,7 +1421,7 @@ function buildDialog() {
   mail.id = "designerMail";
   mail.className = "designer-secondary";
   mail.textContent = "Per E-Mail anfragen";
-  const save = element("button", "designer-secondary", "Vorschau als Bild speichern");
+  const save = element("button", "designer-secondary", "Vorschau speichern");
   save.type = "button";
   save.id = "designerSave";
   const cart = element("button", "add-to-cart-btn designer-cart", "In den Warenkorb");
@@ -473,6 +1440,7 @@ function buildDialog() {
   area.addEventListener("input", function () { setStatus(""); layoutPreview(); });
   dialog.addEventListener("change", function (event) {
     if (event.target && event.target.name) {
+      if (event.target.name === "designerColor") placement.foilManual = true;
       setStatus("");
       layoutPreview();
     }
@@ -489,6 +1457,15 @@ function onDesignerKey(event) {
     event.preventDefault();
     event.stopPropagation();
     closeDesigner();
+    return;
+  }
+  if (placement.active && placement.selectedId && event.key.indexOf("Arrow") === 0 && !isTypingTarget(event.target)) {
+    event.preventDefault();
+    const step = event.shiftKey ? 0.04 : 0.012;
+    if (event.key === "ArrowLeft") nudgeSelected(-step, 0);
+    if (event.key === "ArrowRight") nudgeSelected(step, 0);
+    if (event.key === "ArrowUp") nudgeSelected(0, -step);
+    if (event.key === "ArrowDown") nudgeSelected(0, step);
     return;
   }
   if (event.key !== "Tab") return;
@@ -565,7 +1542,7 @@ function openDesigner(product, opener) {
   if (!config || !dialog) return;
   designState.product = product;
   designState.opener = opener || null;
-  designState.photos = productPhotos(product);
+  designState.photos = isShirtMockup(config) ? [] : productPhotos(product);
   designState.photoIndex = 0;
   document.getElementById("designerTitle").textContent = "Selbst gestalten: " + product.name;
   const field = document.getElementById("designerText");
@@ -580,9 +1557,13 @@ function openDesigner(product, opener) {
   dialog.setAttribute("aria-hidden", "false");
   document.body.classList.add("designer-open");
   renderPhotoChoices();
-  ensureFontCss().then(function () {
-    showCurrentPhoto();
-  });
+  if (isShirtMockup(config)) startShirt();
+  else {
+    stopShirt();
+    ensureFontCss().then(function () {
+      showCurrentPhoto();
+    });
+  }
   field.focus();
 }
 
@@ -594,6 +1575,10 @@ function closeDesigner() {
   document.body.classList.remove("designer-open");
   if (designState.opener && designState.opener.isConnected) designState.opener.focus();
   designState.opener = null;
+  if (placement.active) {
+    resetPlacement();
+    placement.active = false;
+  }
 }
 
 function designPayload() {
@@ -609,6 +1594,10 @@ function designPayload() {
 }
 
 function addDesignToCart() {
+  if (placement.active) {
+    addShirtToCart();
+    return;
+  }
   const payload = designPayload();
   if (!payload.text) {
     setStatus("Schreib zuerst deinen Text.");
@@ -629,6 +1618,10 @@ function addDesignToCart() {
 }
 
 function savePreview() {
+  if (placement.active) {
+    saveShirtPreviews();
+    return;
+  }
   const payload = designPayload();
   const config = designConfig(designState.product);
   if (!payload.text || !config) {

@@ -3471,6 +3471,138 @@ body.designer-open {
   max-height: 42vh;
 }
 
+.designer-shirt {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 48vh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.designer-shirt.is-hidden,
+.designer-sides.is-hidden {
+  display: none;
+}
+
+.shirt-deco,
+.designer-guide {
+  pointer-events: none;
+}
+
+.designer-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.designer-side {
+  min-height: 44px;
+  border: 1px solid rgba(61, 61, 61, 0.18);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--anthrazit);
+  font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.designer-side.is-selected {
+  border-color: var(--altrosa-ink);
+  background: var(--altrosa-soft);
+}
+
+.designer-side:focus-visible,
+.designer-range:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
+}
+
+.designer-note {
+  margin: 0;
+  color: var(--anthrazit-soft);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.designer-image-block,
+.designer-side-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  position: relative;
+}
+
+.designer-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.designer-range-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.designer-range {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--altrosa-ink);
+}
+
+.designer-place-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.designer-secondary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.place-item {
+  cursor: grab;
+  touch-action: none;
+}
+
+.place-frame,
+.place-scale {
+  visibility: hidden;
+}
+
+.place-item.is-selected .place-frame {
+  visibility: visible;
+  fill: none;
+  stroke: var(--altrosa-ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+
+.place-item.is-selected .place-scale {
+  visibility: visible;
+  fill: #fff;
+  stroke: var(--altrosa-ink);
+  stroke-width: 2.5;
+  cursor: nwse-resize;
+}
+
+.swatch-shirt-weiss { background: #f4f4f2; }
+.swatch-shirt-schwarz { background: #1a1a1a; }
+.swatch-shirt-grau { background: #8a8a8a; }
+.swatch-shirt-navy { background: #1d2b4a; }
+.swatch-shirt-rosa { background: #e7a3b5; }
+.swatch-shirt-altrosa { background: #c47b8a; }
+
 .designer-print-area {
   fill: none;
   stroke: rgba(61, 61, 61, 0.35);
@@ -3827,7 +3959,8 @@ body.designer-open {
     align-items: start;
   }
 
-  .designer-svg {
+  .designer-svg,
+  .designer-shirt {
     max-height: none;
   }
 

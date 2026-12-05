@@ -834,18 +834,21 @@ function productInquiryText(name, priceText) {
 }
 
 function designNoteText(design) {
-  if (!design || !design.text) return "";
-  const text = String(design.text).replace(/\n/g, " / ");
-  return "Text: " + text
-    + (design.fontLabel ? ", Schrift: " + design.fontLabel : "")
-    + (design.colorLabel ? ", Farbe: " + design.colorLabel : "")
-    + (design.sizeLabel ? ", Größe: " + design.sizeLabel : "");
+  if (!design || (!design.text && !design.imageNote)) return "";
+  const parts = [];
+  if (design.text) parts.push("Text: " + String(design.text).replace(/\n/g, " / "));
+  if (design.fontLabel) parts.push("Schrift: " + design.fontLabel);
+  if (design.colorLabel) parts.push("Farbe: " + design.colorLabel);
+  if (design.shirtLabel) parts.push("Shirt: " + design.shirtLabel);
+  if (design.place) parts.push("Position: " + design.place);
+  if (design.imageNote) parts.push(design.imageNote);
+  return parts.join(", ");
 }
 
 function cartLineKey(item) {
   const design = item && item.design;
-  const mark = design && design.text
-    ? [design.text, design.font, design.color, design.size].join("|")
+  const mark = design && (design.text || design.imageNote)
+    ? [design.text, design.font, design.color, design.size, design.shirt, design.place].join("|")
     : "";
   return String(item.id) + (mark ? "#" + mark : "");
 }
@@ -976,7 +979,7 @@ function stepLightbox(delta) {
 
 function addToCart(product, design) {
   const entry = Object.assign({}, product, { quantity: 1 });
-  if (design && design.text) entry.design = design;
+  if (design && (design.text || design.imageNote)) entry.design = design;
   const existing = cart.find(item => cartLineKey(item) === cartLineKey(entry));
   if (existing) existing.quantity += 1;
   else cart.push(entry);
@@ -1007,7 +1010,7 @@ function saveCart() {
   try {
     const compact = cart.map(item => {
       const row = { id: item.id, quantity: item.quantity || 1 };
-      if (item.design && item.design.text) row.design = item.design;
+      if (item.design && (item.design.text || item.design.imageNote)) row.design = item.design;
       return row;
     });
     localStorage.setItem(CART_KEY, JSON.stringify(compact));
@@ -1109,7 +1112,8 @@ function setCartQuantity(key, nextQuantity, focusSelector) {
 function readStoredDesign(value) {
   if (!value || typeof value !== "object") return null;
   const text = typeof value.text === "string" ? value.text.slice(0, 80) : "";
-  if (!text.trim()) return null;
+  const imageNote = typeof value.imageNote === "string" ? value.imageNote.slice(0, 80) : "";
+  if (!text.trim() && !imageNote) return null;
   return {
     text: text,
     font: String(value.font || "").slice(0, 40),
@@ -1117,7 +1121,11 @@ function readStoredDesign(value) {
     color: String(value.color || "").slice(0, 40),
     colorLabel: String(value.colorLabel || "").slice(0, 40),
     size: String(value.size || "").slice(0, 20),
-    sizeLabel: String(value.sizeLabel || "").slice(0, 20)
+    sizeLabel: String(value.sizeLabel || "").slice(0, 20),
+    shirt: String(value.shirt || "").slice(0, 20),
+    shirtLabel: String(value.shirtLabel || "").slice(0, 40),
+    place: String(value.place || "").slice(0, 120),
+    imageNote: imageNote
   };
 }
 
