@@ -50,7 +50,7 @@ function init() {
   } else {
     history.replaceState({ view: "overview" }, "", location.pathname + location.search);
     showOverview({ historyMode: "none" });
-    if (start === "anfrage" || start === "bestellung" || start === "konditionen" || start === "faq" || start === "versand") {
+    if (start === "anfrage" || start === "bestellung" || start === "konditionen" || start === "faq" || start === "versand" || start === "ueber-mich") {
       document.getElementById(start)?.scrollIntoView();
     }
   }
@@ -600,14 +600,7 @@ function buildStickerPanel() {
   const shippingLink = document.createElement("a");
   shippingLink.href = shippingHref();
   shippingLink.textContent = "zzgl. Versand";
-  intro.append(
-    shippingLink,
-    document.createTextNode(". Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicke ich auf Wunsch günstig per Brief mit der Deutschen Post, zum Beispiel als Großbrief für 1,80 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ")
-  );
-  const letterLink = document.createElement("a");
-  letterLink.href = shippingHref();
-  letterLink.textContent = "Preise und Quelle stehen beim Versand";
-  intro.append(letterLink, document.createTextNode("."));
+  intro.append(shippingLink, document.createTextNode("."));
   panel.append(intro);
 
   const tables = element("div", "sticker-tables");
@@ -630,6 +623,15 @@ function buildStickerPanel() {
     ])
   );
   panel.append(rules);
+
+  const shipping = element("details", "sticker-shipping");
+  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, zum Beispiel als Großbrief für 1,80 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
+  const letterLink = document.createElement("a");
+  letterLink.href = shippingHref();
+  letterLink.textContent = "Preise und Quelle stehen beim Versand";
+  shippingText.append(letterLink, document.createTextNode("."));
+  shipping.append(element("summary", null, "Versand von Aufklebern"), shippingText);
+  panel.append(shipping);
 
   const form = document.createElement("form");
   form.id = "stickerForm";
@@ -1064,7 +1066,8 @@ function setupFloatButton() {
   if (!button || !hero) return;
   updateFloat = () => {
     const overviewOpen = overview && !overview.hidden;
-    const past = !overviewOpen || hero.getBoundingClientRect().bottom < 8;
+    // In den Bereichen hat jede Karte einen eigenen WhatsApp-Knopf, dort würde der schwebende ihn verdecken.
+    const past = overviewOpen && hero.getBoundingClientRect().bottom < 8;
     button.classList.toggle("is-visible", past);
   };
   updateFloat();
@@ -1329,7 +1332,7 @@ function setupEventListeners() {
 
 document.addEventListener("DOMContentLoaded", init);
 
-// Pusteblume in "Über mich": antippen und die Samen fliegen los
+// Pusteblume in "Über uns": antippen und die Samen fliegen los
 document.querySelectorAll(".dandelion").forEach(function (flower) {
   flower.addEventListener("click", function () {
     flower.classList.remove("blow");

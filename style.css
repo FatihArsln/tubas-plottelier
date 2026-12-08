@@ -2247,6 +2247,34 @@ footer {
   max-width: 68ch;
 }
 
+.sticker-panel a:not(.whatsapp-direct-btn) {
+  color: var(--altrosa-ink);
+}
+
+.sticker-shipping summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sticker-shipping summary::after {
+  content: "+";
+  margin-left: auto;
+}
+
+.sticker-shipping[open] summary::after {
+  content: "−";
+}
+
+.sticker-shipping p {
+  margin: 0.35rem 0 0;
+  max-width: 68ch;
+  line-height: 1.5;
+}
+
 .sticker-caption,
 .sticker-footnote,
 .sticker-hint {
@@ -3068,6 +3096,7 @@ select:focus-visible {
 }
 
 #bestellung,
+#ueber-mich,
 #konditionen,
 #faq,
 #versand {
@@ -3345,15 +3374,15 @@ select:focus-visible {
   }
 
   .product-card:not(.size-guide-card) .product-price {
-    grid-column: 1;
+    grid-column: 1 / -1;
     margin: 0;
     font-size: 0.92rem;
   }
 
   .product-card:not(.size-guide-card) .card-actions {
-    grid-column: 2;
-    grid-row: 2;
-    margin-top: 0;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    margin-top: 0.2rem;
     gap: 0.25rem;
   }
 
