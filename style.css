@@ -3009,9 +3009,15 @@ select:focus-visible {
 
 .area-tile-photo {
   display: block;
+  position: relative;
   aspect-ratio: 1;
   background: var(--creme-deep);
   overflow: hidden;
+}
+
+.area-tile-photo .product-garment-mark {
+  position: absolute;
+  inset: 0;
 }
 
 .area-tile-img,
