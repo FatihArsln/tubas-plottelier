@@ -4695,3 +4695,14 @@ body.designer-open {
 .designer-shirt {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Der Platzhalter im Feld sagt schon „Dein Text“. Die Beschriftung bleibt nur für Screenreader. */
+.designer-text-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

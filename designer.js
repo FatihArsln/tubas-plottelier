@@ -2167,7 +2167,7 @@ function buildDialog() {
   area.className = "designer-text";
   area.rows = 2;
   area.maxLength = 18;
-  area.placeholder = "Zum Beispiel Tuba";
+  area.placeholder = "Dein Text";
   area.setAttribute("aria-describedby", "designerCount designerHint");
   const count = element("p", "designer-count", "0 / 18");
   count.id = "designerCount";
