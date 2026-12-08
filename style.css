@@ -1004,6 +1004,7 @@ button.submit:hover {
   top: 0.75rem;
   left: 0.75rem;
   z-index: 2;
+  max-width: calc(100% - 1.5rem);
   padding: 0.28rem 0.7rem;
   border-radius: var(--radius-pill);
   background: var(--altrosa-ink);
@@ -1011,6 +1012,7 @@ button.submit:hover {
   font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .product-bag-mark {
@@ -3735,6 +3737,14 @@ body.designer-open {
 .swatch-garment-bb-taxi-yellow { background: #FFC72C; }
 .swatch-garment-bb-u-beige { background: #A69173; }
 .swatch-garment-bb-white { background: #FFFFFF; }
+.swatch-garment-tag-burgund { background: #7a3a52; }
+.swatch-garment-tag-schwarz { background: #1c1c1c; }
+.swatch-garment-tag-weiss { background: #f4f1ea; }
+.swatch-garment-tag-grau { background: #8a8a8a; }
+.swatch-garment-tag-rot { background: #b4333a; }
+.swatch-garment-tag-blau { background: #2c4c7c; }
+.swatch-garment-tag-gruen { background: #2f6b4f; }
+.swatch-garment-tag-gold { background: #c4a15a; }
 
 .designer-swatch-option .swatch-name {
   max-width: 5.4rem;
