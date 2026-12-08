@@ -50,7 +50,7 @@ let fontCssPromise = null;
 function designConfig(product) {
   const raw = product && product.designer;
   if (!raw || typeof raw !== "object") return null;
-  if (!["tasse", "shirt", "schild", "aufkleber", "tasche"].includes(raw.type)) return null;
+  if (!["tasse", "shirt", "schild", "aufkleber", "tasche", "anhaenger"].includes(raw.type)) return null;
   const maxChars = Math.min(80, Math.max(4, Number(raw.maxChars) || 18));
   const mockup = raw.mockup && MOCKUPS[raw.mockup] ? raw.mockup : (raw.type === "shirt" ? "shirt" : "");
   return {
@@ -76,6 +76,7 @@ function printBox(type) {
   if (type === "shirt") return { x: 118, y: 112, w: 124, h: 70 };
   if (type === "schild") return { x: 78, y: 102, w: 204, h: 84 };
   if (type === "aufkleber") return { x: 86, y: 104, w: 188, h: 78 };
+  if (type === "anhaenger") return { x: 74, y: 92, w: 268, h: 104 };
   return { x: 104, y: 96, w: 116, h: 74 };
 }
 
@@ -114,6 +115,8 @@ function drawMock(parent, type) {
   } else if (type === "aufkleber") {
     parent.append(svgNode("rect", { x: "64", y: "78", width: "232", height: "124", rx: "22", fill: "#fffdfb", stroke: "#e4d5cc", "stroke-width": "2" }));
     parent.append(svgNode("path", { d: "M262 78 L296 112 L262 112 Z", fill: "#f0e4dc", stroke: "#e4d5cc" }));
+  } else if (type === "anhaenger") {
+    drawTag(parent, TAG_COLORS[0].hex);
   } else {
     parent.append(svgNode("path", {
       d: "M238 98 C278 98 278 186 238 186",
@@ -153,20 +156,22 @@ function ensureFontCss() {
   return fontCssPromise;
 }
 
-function fitSvgText(textEl, box, lines, font, color, placeholder, scale) {
-  let fontSize = Math.min((box.h / lines.length) * 0.78, box.w * 0.5) * (scale || 1);
+function fitSvgText(textEl, box, lines, font, color, placeholder, scale, align) {
+  const start = align === "start";
+  let fontSize = Math.min((box.h / lines.length) * 0.78, (start ? box.w : box.w * 0.5)) * (scale || 1);
   fontSize = Math.max(8, Math.round(fontSize));
   const apply = function (size) {
     textEl.setAttribute("font-family", '"' + font.family + '"');
     textEl.setAttribute("font-weight", String(font.weight));
     textEl.setAttribute("font-size", String(size));
+    textEl.setAttribute("text-anchor", start ? "start" : "middle");
     textEl.setAttribute("fill", placeholder ? "#8d847c" : color.hex);
     textEl.setAttribute("opacity", placeholder ? "0.45" : "0.94");
     textEl.setAttribute("y", String(box.y + box.h / 2 - ((lines.length - 1) * size * 1.08) / 2));
     textEl.replaceChildren();
     lines.forEach(function (line, index) {
       const span = svgNode("tspan", {
-        x: String(box.x + box.w / 2),
+        x: String(start ? box.x : box.x + box.w / 2),
         dy: index === 0 ? "0" : String(Math.round(size * 1.08))
       });
       span.textContent = line || " ";
@@ -219,10 +224,10 @@ function layoutNow() {
   if (field.value !== value) field.value = value;
   const counter = document.getElementById("designerCount");
   if (counter) counter.textContent = value.length + " / " + config.maxChars;
-  const lines = value.trim() ? value.split("\n") : ["Dein Text"];
+  const lines = value.trim() ? value.split("\n") : [config.type === "anhaenger" ? "Dein Name" : "Dein Text"];
   const placeholder = !value.trim();
   document.querySelectorAll(".designer-font-sample").forEach(function (sample) {
-    sample.textContent = value.trim() || "Dein Text";
+    sample.textContent = value.trim() || (config.type === "anhaenger" ? "Dein Name" : "Dein Text");
   });
   if (placement.active) {
     syncShirtFromField(value);
@@ -253,24 +258,83 @@ function layoutNow() {
     designState.mode = "photo";
   } else {
     const base = printBox(config.type);
-    placeGuide(document.getElementById("designerFallbackGuide"), base, false);
-    designState.fitted = fitSvgText(document.getElementById("designerFallbackText"), base, lines, font, color, placeholder, size.scale);
+    const guide = document.getElementById("designerFallbackGuide");
+    const textEl = document.getElementById("designerFallbackText");
+    if (config.type === "anhaenger") {
+      const filament = tagFilament();
+      drawTag(document.getElementById("designerShape"), filament.hex);
+      guide.setAttribute("visibility", "hidden");
+      const face = { hex: tagFace(filament.hex) };
+      const shown = value.trim() ? lines : ["Dein Name"];
+      designState.fitted = fitSvgText(textEl, base, shown, font, face, !value.trim(), 1, "start");
+      if (value.trim()) {
+        const stroke = Math.max(4, designState.fitted * 0.18);
+        textEl.setAttribute("stroke", filament.hex);
+        textEl.setAttribute("stroke-width", String(Math.round(stroke * 10) / 10));
+        textEl.setAttribute("stroke-linejoin", "round");
+        textEl.setAttribute("paint-order", "stroke fill");
+        designState.tagInk = { fill: face.hex, stroke: filament.hex, width: stroke };
+      } else {
+        textEl.removeAttribute("stroke");
+        textEl.removeAttribute("stroke-width");
+        textEl.removeAttribute("paint-order");
+        designState.tagInk = null;
+      }
+    } else {
+      guide.removeAttribute("visibility");
+      textEl.removeAttribute("stroke");
+      textEl.removeAttribute("stroke-width");
+      textEl.removeAttribute("paint-order");
+      designState.tagInk = null;
+      placeGuide(guide, base, false);
+      designState.fitted = fitSvgText(textEl, base, lines, font, color, placeholder, size.scale);
+    }
     designState.box = { x: base.x, y: base.y, w: base.w, h: base.h, rotate: 0 };
     designState.mode = "fallback";
   }
   const live = document.getElementById("designerPreviewLive");
   if (live) {
-    live.textContent = placeholder
-      ? "Vorschau ohne Text"
-      : "Vorschau: " + value.replace(/\n/g, " / ") + ", " + font.label + ", " + color.label;
+    if (config.type === "anhaenger") {
+      live.textContent = value.trim()
+        ? "Vorschau: " + value.replace(/\n/g, " / ") + ", " + font.label + ", " + tagFilament().label
+        : "Vorschau ohne Namen";
+    } else {
+      live.textContent = placeholder
+        ? "Vorschau ohne Text"
+        : "Vorschau: " + value.replace(/\n/g, " / ") + ", " + font.label + ", " + color.label;
+    }
   }
   refreshInquiry();
 }
 
+function tagFilament() {
+  return selectedChoice("designerShirt", TAG_COLORS);
+}
+
+function tagFace(hex) {
+  return isDarkHex(hex) ? "#f7f4ef" : "#2a2420";
+}
+
+function drawTag(parent, hex) {
+  parent.replaceChildren();
+  const shade = isDarkHex(hex) ? mixHex(hex, "#ffffff", 0.2) : mixHex(hex, "#000000", 0.16);
+  parent.append(svgNode("ellipse", { cx: "190", cy: "210", rx: "118", ry: "9", fill: "#000", opacity: "0.06" }));
+  parent.append(svgNode("circle", { cx: "40", cy: "144", r: "18", fill: hex, stroke: shade, "stroke-width": "1.4" }));
+  parent.append(svgNode("circle", { cx: "40", cy: "144", r: "6.2", fill: "#f4efe9" }));
+  parent.append(svgNode("path", {
+    d: "M 56 144 H 84",
+    fill: "none",
+    stroke: hex,
+    "stroke-width": "16",
+    "stroke-linecap": "round"
+  }));
+}
+
 function inquiryBody() {
   if (placement.active) return shirtInquiryBody();
+  const config = designConfig(designState.product);
+  if (config && config.type === "anhaenger") return tagInquiryBody();
   const product = designState.product;
-  const config = designConfig(product);
   const field = document.getElementById("designerText");
   const font = selectedChoice("designerFont", DESIGN_FONTS);
   const color = selectedChoice("designerColor", DESIGN_COLORS);
@@ -285,6 +349,23 @@ function inquiryBody() {
     "Schrift: " + font.label,
     "Farbe: " + color.label,
     "Größe: " + size.label
+  ].join("\n");
+}
+
+function tagInquiryBody() {
+  const product = designState.product;
+  const config = designConfig(product);
+  const field = document.getElementById("designerText");
+  const font = selectedChoice("designerFont", DESIGN_FONTS);
+  const filament = tagFilament();
+  const value = config && field ? currentLines(config, field.value).trim() : "";
+  const price = product && typeof formatPrice === "function" ? formatPrice(product) : "";
+  return [
+    "Hallo, ich möchte etwas gestalten lassen.",
+    "Produkt: " + (product ? product.name : "—") + (price ? " (" + price + ")" : ""),
+    "Name: " + (value || "(noch kein Name)"),
+    "Schrift: " + font.label,
+    "Filamentfarbe: " + filament.label
   ].join("\n");
 }
 
@@ -373,6 +454,17 @@ const SHIRT_COLORS = [
   { id: "bb-taxi-yellow", label: "Taxi Yellow", hex: "#FFC72C" },
   { id: "bb-u-beige", label: "U. Beige", hex: "#A69173" },
   { id: "bb-white", label: "White", hex: "#FFFFFF" }
+];
+
+const TAG_COLORS = [
+  { id: "tag-burgund", label: "Burgund", hex: "#7a3a52" },
+  { id: "tag-schwarz", label: "Schwarz", hex: "#1c1c1c" },
+  { id: "tag-weiss", label: "Weiß", hex: "#f4f1ea" },
+  { id: "tag-grau", label: "Grau", hex: "#8a8a8a" },
+  { id: "tag-rot", label: "Rot", hex: "#b4333a" },
+  { id: "tag-blau", label: "Blau", hex: "#2c4c7c" },
+  { id: "tag-gruen", label: "Grün", hex: "#2f6b4f" },
+  { id: "tag-gold", label: "Gold", hex: "#c4a15a" }
 ];
 
 const SHIRT_VIEW = { w: 400, h: 480 };
@@ -849,12 +941,16 @@ function setStageMode(mode) {
   const shirt = document.getElementById("designerShirt");
   photo.hidden = mode !== "photo";
   photo.classList.toggle("is-hidden", mode !== "photo");
-  fallback.classList.toggle("is-hidden", mode !== "fallback");
+  fallback.classList.toggle("is-hidden", mode !== "fallback" && mode !== "tag");
   shirt.classList.toggle("is-hidden", mode !== "shirt");
   document.getElementById("designerSides").hidden = mode !== "shirt";
-  document.getElementById("designerShirtColors").hidden = mode !== "shirt";
+  document.getElementById("designerShirtColors").hidden = mode !== "shirt" && mode !== "tag";
   document.getElementById("designerPlaceTools").hidden = mode !== "shirt";
-  document.getElementById("designerSizeChoice").hidden = mode === "shirt";
+  document.getElementById("designerSizeChoice").hidden = mode === "shirt" || mode === "tag";
+  const foil = document.getElementById("designerFoilColors");
+  if (foil) foil.hidden = mode === "tag";
+  const logo = document.getElementById("designerLogoNote");
+  if (logo) logo.hidden = mode === "tag";
 }
 
 function weaveStroke(hex) {
@@ -1247,6 +1343,19 @@ function startShirt() {
   setStageMode("shirt");
   document.getElementById("shirtItems").replaceChildren();
   ensureFontCss().then(function () { setShirtSide("vorne", true); });
+}
+
+function startTag() {
+  resetPlacement();
+  placement.active = false;
+  fillGarmentColors({
+    colorLegend: "Filamentfarbe",
+    colors: TAG_COLORS,
+    defaultColor: "tag-burgund"
+  });
+  setRadio("designerShirt", "tag-burgund");
+  setStageMode("tag");
+  ensureFontCss().then(function () { layoutPreview(); });
 }
 
 function stopShirt() {
@@ -1810,19 +1919,21 @@ function buildDialog() {
   const sizeChoice = choiceGroup("Größe", "designerSize", DESIGN_SIZES, "designer-sizes");
   sizeChoice.id = "designerSizeChoice";
   const shirtExtras = buildShirtExtras();
+  const foil = choiceGroup("Folienfarbe", "designerColor", DESIGN_COLORS, "designer-colors", function (mark, item) {
+    mark.classList.remove("designer-option-label");
+    mark.classList.add("color-swatch", "swatch-" + item.id);
+    mark.textContent = "";
+    mark.setAttribute("aria-hidden", "true");
+    mark.parentElement.classList.add("designer-swatch-option");
+    mark.parentElement.append(element("span", "swatch-name", item.label));
+  });
+  foil.id = "designerFoilColors";
   controls.append(
     textLabel,
     area,
     count,
     fontList(),
-    choiceGroup("Folienfarbe", "designerColor", DESIGN_COLORS, "designer-colors", function (mark, item) {
-      mark.classList.remove("designer-option-label");
-      mark.classList.add("color-swatch", "swatch-" + item.id);
-      mark.textContent = "";
-      mark.setAttribute("aria-hidden", "true");
-      mark.parentElement.classList.add("designer-swatch-option");
-      mark.parentElement.append(element("span", "swatch-name", item.label));
-    }),
+    foil,
     sizeChoice,
     shirtExtras.colors,
     shirtExtras.block,
@@ -1962,7 +2073,7 @@ function openDesigner(product, opener) {
   if (!config || !dialog) return;
   designState.product = product;
   designState.opener = opener || null;
-  designState.photos = isShirtMockup(config) ? [] : productPhotos(product);
+  designState.photos = isShirtMockup(config) || config.type === "anhaenger" ? [] : productPhotos(product);
   designState.photoIndex = 0;
   document.getElementById("designerTitle").textContent = designerHeading(product.name);
   const field = document.getElementById("designerText");
@@ -1973,11 +2084,14 @@ function openDesigner(product, opener) {
   dialog.querySelectorAll('input[name="designerColor"]').forEach(function (input) { input.checked = input.value === config.ink; });
   dialog.querySelectorAll('input[name="designerSize"]').forEach(function (input) { input.checked = input.value === "mittel"; });
   setStatus("");
+  const nameLabel = document.querySelector('label[for="designerText"]');
+  if (nameLabel) nameLabel.textContent = config.type === "anhaenger" ? "Dein Name" : "Dein Text";
   dialog.classList.add("is-open");
   dialog.setAttribute("aria-hidden", "false");
   document.body.classList.add("designer-open");
   renderPhotoChoices();
-  if (isShirtMockup(config)) startShirt();
+  if (config.type === "anhaenger") startTag();
+  else if (isShirtMockup(config)) startShirt();
   else {
     stopShirt();
     ensureFontCss().then(function () {
@@ -2005,17 +2119,24 @@ function designPayload() {
   const config = designConfig(designState.product);
   const field = document.getElementById("designerText");
   const text = config && field ? currentLines(config, field.value).trim() : "";
+  const filament = config && config.type === "anhaenger" ? tagFilament() : null;
   return {
     text: text,
     font: selectedChoice("designerFont", DESIGN_FONTS),
-    color: selectedChoice("designerColor", DESIGN_COLORS),
-    size: selectedChoice("designerSize", DESIGN_SIZES)
+    color: filament ? { id: filament.id, label: filament.label, hex: tagFace(filament.hex) } : selectedChoice("designerColor", DESIGN_COLORS),
+    size: selectedChoice("designerSize", DESIGN_SIZES),
+    filament: filament
   };
 }
 
 function addDesignToCart() {
   if (placement.active) {
     addShirtToCart();
+    return;
+  }
+  const config = designConfig(designState.product);
+  if (config && config.type === "anhaenger") {
+    addTagToCart();
     return;
   }
   const payload = designPayload();
@@ -2037,6 +2158,29 @@ function addDesignToCart() {
   setStatus("Liegt in deinem Warenkorb. Die Gestaltung steht als Notiz dabei.");
 }
 
+function addTagToCart() {
+  const config = designConfig(designState.product);
+  const field = document.getElementById("designerText");
+  const text = config && field ? currentLines(config, field.value).trim() : "";
+  if (!text) {
+    setStatus("Schreib zuerst deinen Namen.");
+    document.getElementById("designerText")?.focus();
+    return;
+  }
+  if (typeof addToCart !== "function" || !designState.product) return;
+  const font = selectedChoice("designerFont", DESIGN_FONTS);
+  const filament = tagFilament();
+  addToCart(designState.product, {
+    text: text,
+    font: font.id,
+    fontLabel: font.label,
+    shirt: filament.id,
+    shirtLabel: filament.label,
+    garmentLegend: "Filamentfarbe"
+  });
+  setStatus("Liegt in deinem Warenkorb. Die Gestaltung steht als Notiz dabei.");
+}
+
 function savePreview() {
   if (placement.active) {
     saveShirtPreviews();
@@ -2045,7 +2189,7 @@ function savePreview() {
   const payload = designPayload();
   const config = designConfig(designState.product);
   if (!payload.text || !config) {
-    setStatus("Schreib zuerst deinen Text.");
+    setStatus(config && config.type === "anhaenger" ? "Schreib zuerst deinen Namen." : "Schreib zuerst deinen Text.");
     document.getElementById("designerText")?.focus();
     return;
   }
@@ -2097,17 +2241,25 @@ function drawCanvasText(ctx, payload, box, scale) {
   if (!box) return;
   const lines = payload.text.split("\n");
   ctx.save();
-  ctx.translate((box.x + box.w / 2) * scale, (box.y + box.h / 2) * scale);
+  if (payload.filament) ctx.translate(box.x * scale, (box.y + box.h / 2) * scale);
+  else ctx.translate((box.x + box.w / 2) * scale, (box.y + box.h / 2) * scale);
   ctx.rotate((box.rotate || 0) * Math.PI / 180);
   ctx.font = payload.font.weight + " " + (designState.fitted * scale) + 'px "' + payload.font.family + '"';
   ctx.fillStyle = payload.color.hex;
   ctx.globalAlpha = 0.94;
-  ctx.textAlign = "center";
+  ctx.textAlign = payload.filament ? "left" : "center";
   ctx.textBaseline = "middle";
+  if (payload.filament) {
+    ctx.strokeStyle = payload.filament.hex;
+    ctx.lineWidth = Math.max(4, designState.fitted * 0.18) * scale;
+    ctx.lineJoin = "round";
+  }
   const lineHeight = designState.fitted * scale * 1.08;
   const start = -((lines.length - 1) * lineHeight) / 2;
   lines.forEach(function (line, index) {
-    ctx.fillText(line, 0, start + index * lineHeight);
+    const y = start + index * lineHeight;
+    if (payload.filament) ctx.strokeText(line, 0, y);
+    ctx.fillText(line, 0, y);
   });
   ctx.restore();
 }
@@ -2129,6 +2281,27 @@ function paintCanvasMock(ctx, type) {
     roundRect(ctx, 168, 206, 24, 28, 3, "#cbb89a", "#cbb89a", 1);
   } else if (type === "aufkleber") {
     roundRect(ctx, 64, 78, 232, 124, 22, "#fffdfb", "#e4d5cc", 2);
+  } else if (type === "anhaenger") {
+    const filament = tagFilament();
+    ctx.fillStyle = "rgba(0,0,0,0.06)";
+    ctx.beginPath();
+    ctx.ellipse(190, 210, 118, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = filament.hex;
+    ctx.beginPath();
+    ctx.arc(40, 144, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f4efe9";
+    ctx.beginPath();
+    ctx.arc(40, 144, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = filament.hex;
+    ctx.lineWidth = 16;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(56, 144);
+    ctx.lineTo(84, 144);
+    ctx.stroke();
   } else {
     ctx.strokeStyle = "#d9cfc4";
     ctx.lineWidth = 12;
