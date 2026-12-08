@@ -6,7 +6,8 @@ const ORDER_HINT = "Die Bestellung erfolgt individuell per WhatsApp oder E\u2011
 
 const CATEGORIES = [
   { id: "taschen", label: "Taschen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
-  { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Shirts, Bodys, Caps, Schürzen und Hüte mit Namen oder Motiv." },
+  { id: "shirts-gestalten", label: "Shirts selbst gestalten", exampleId: 19, blurb: "Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
+  { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv." },
   { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
   { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." },
@@ -230,7 +231,7 @@ function getProductImages(product) {
 function formatPrice(value) {
   const product = value && typeof value === "object" ? value : { price: value };
   if (product.isSizeGuide || product.price === 0) return "";
-  if (typeof product.price !== "number") return "auf Anfrage";
+  if (typeof product.price !== "number") return product.priceNote || "Preis auf Anfrage";
   const amount = product.price.toFixed(2).replace(".", ",") + " €";
   const text = (product.priceFrom ? "ab " : "") + amount;
   return product.priceNote ? text + " " + product.priceNote : text;
@@ -259,10 +260,16 @@ function element(tag, className, text) {
   return node;
 }
 
+function productRank(product) {
+  if (product.designerLead) return 0;
+  if (product.isSizeGuide) return 1;
+  return 2;
+}
+
 function productsIn(categoryId) {
   return products
     .filter(product => product.category === categoryId && !product.hidden)
-    .sort((a, b) => (a.isSizeGuide ? -1 : 0) - (b.isSizeGuide ? -1 : 0) || a.id - b.id);
+    .sort((a, b) => productRank(a) - productRank(b) || a.id - b.id);
 }
 
 function categoryFromPrice(categoryId) {
@@ -339,6 +346,20 @@ function stickerMark(className) {
   const wrap = element("div", className);
   wrap.setAttribute("aria-hidden", "true");
   wrap.append(element("span", "sticker-glyph"));
+  return wrap;
+}
+
+function bagMark(className) {
+  const wrap = element("div", className);
+  wrap.setAttribute("aria-hidden", "true");
+  if (typeof createTotePreview === "function") wrap.append(createTotePreview());
+  return wrap;
+}
+
+function garmentMark(className, mockupId) {
+  const wrap = element("div", className);
+  wrap.setAttribute("aria-hidden", "true");
+  if (typeof createGarmentPreview === "function") wrap.append(createGarmentPreview(mockupId));
   return wrap;
 }
 
@@ -721,9 +742,16 @@ function renderProducts(list) {
   const grid = document.getElementById("productsGrid");
   if (!grid) return;
   grid.replaceChildren();
+  const hasLead = list.some(product => product.designerLead);
+  let examplesPlaced = false;
   list.forEach(product => {
+    if (hasLead && !product.designerLead && !product.isSizeGuide && !examplesPlaced) {
+      examplesPlaced = true;
+      grid.append(element("h3", "product-examples-title", "Beispiele & fertige Designs"));
+    }
     const card = document.createElement("article");
     card.className = product.isSizeGuide ? "product-card size-guide-card" : "product-card";
+    if (product.designerLead) card.classList.add("product-card-lead");
     const images = getProductImages(product);
     const frame = element("div", "product-image");
     const photos = [];
@@ -744,6 +772,10 @@ function renderProducts(list) {
       if (photos.length > 1) frame.append(element("span", "image-count-badge", String(photos.length)));
     } else if (first === "sticker") {
       frame.append(stickerMark("product-sticker-mark"));
+    } else if (first === "tasche") {
+      frame.append(bagMark("product-bag-mark"));
+    } else if (first === "hoodie" || first === "langarm" || first === "polo" || first === "jacke") {
+      frame.append(garmentMark("product-garment-mark", first));
     } else if (first) {
       frame.append(element("span", "product-emoji", String(first)));
     }
@@ -792,10 +824,17 @@ function renderProducts(list) {
         }, 1200);
       });
       actions.append(wa, add);
+      if (product.designerLead && product.designer && typeof createDesignerButton === "function") {
+        info.append(createDesignerButton(product, "designer-launch designer-launch-card designer-launch-lead"));
+      }
       info.append(actions);
+      if (!product.designerLead && product.designer && typeof createDesignerButton === "function") {
+        info.append(createDesignerButton(product, "designer-launch designer-launch-card"));
+      }
     }
     const container = element("div", "product-image-container");
     container.append(frame);
+    if (product.designerLead) container.append(element("span", "designer-badge", "Selbst gestalten"));
     if (photos.length) {
       container.tabIndex = 0;
       container.setAttribute("role", "button");
@@ -835,11 +874,33 @@ function productInquiryText(name, priceText) {
   return "Hallo, ich interessiere mich für: " + item + "\n" + INQUIRY_FIELDS;
 }
 
+function designNoteText(design) {
+  if (!design || (!design.text && !design.imageNote)) return "";
+  const parts = [];
+  if (design.text) parts.push("Text: " + String(design.text).replace(/\n/g, " / "));
+  if (design.fontLabel) parts.push("Schrift: " + design.fontLabel);
+  if (design.colorLabel) parts.push("Farbe: " + design.colorLabel);
+  if (design.shirtLabel) parts.push((design.garmentLegend || "Shirt") + ": " + design.shirtLabel);
+  if (design.place) parts.push("Position: " + design.place);
+  if (design.imageNote) parts.push(design.imageNote);
+  return parts.join(", ");
+}
+
+function cartLineKey(item) {
+  const design = item && item.design;
+  const mark = design && (design.text || design.imageNote)
+    ? [design.text, design.font, design.color, design.size, design.shirt, design.place].join("|")
+    : "";
+  return String(item.id) + (mark ? "#" + mark : "");
+}
+
 function selectionInquiryText() {
   const lines = cart.map(item => {
     const price = formatPrice(item);
     const label = item.name + (price ? " (" + price + ")" : "");
-    return (item.quantity > 1 ? label + " × " + item.quantity : label);
+    const qty = item.quantity > 1 ? label + " × " + item.quantity : label;
+    const note = designNoteText(item.design);
+    return note ? qty + " — " + note : qty;
   });
   if (lines.length <= 1) {
     return "Hallo, ich interessiere mich für: " + (lines[0] || "") + "\n" + INQUIRY_FIELDS;
@@ -923,6 +984,9 @@ function openLightbox(detail, opener) {
         }, 1200);
       });
       actions.append(add);
+      if (detail.product.designer && typeof createDesignerButton === "function") {
+        actions.append(createDesignerButton(detail.product, "designer-launch designer-launch-popup"));
+      }
     }
     if (detail.inquiry) {
       actions.append(
@@ -954,10 +1018,12 @@ function stepLightbox(delta) {
   showLightboxImage();
 }
 
-function addToCart(product) {
-  const existing = cart.find(item => item.id === product.id);
+function addToCart(product, design) {
+  const entry = Object.assign({}, product, { quantity: 1 });
+  if (design && (design.text || design.imageNote)) entry.design = design;
+  const existing = cart.find(item => cartLineKey(item) === cartLineKey(entry));
   if (existing) existing.quantity += 1;
-  else cart.push(Object.assign({}, product, { quantity: 1 }));
+  else cart.push(entry);
   saveCart();
   updateCartDisplay();
 }
@@ -970,7 +1036,11 @@ function loadCart() {
     saved.forEach(entry => {
       const product = products.find(item => item.id === entry.id && !item.hidden && !item.isSizeGuide);
       const quantity = Math.max(1, Number(entry.quantity) || 1);
-      if (product) cart.push(Object.assign({}, product, { quantity: quantity }));
+      if (!product) return;
+      const stored = Object.assign({}, product, { quantity: quantity });
+      const design = readStoredDesign(entry.design);
+      if (design) stored.design = design;
+      cart.push(stored);
     });
   } catch (error) {
     cart = [];
@@ -979,7 +1049,11 @@ function loadCart() {
 
 function saveCart() {
   try {
-    const compact = cart.map(item => ({ id: item.id, quantity: item.quantity || 1 }));
+    const compact = cart.map(item => {
+      const row = { id: item.id, quantity: item.quantity || 1 };
+      if (item.design && (item.design.text || item.design.imageNote)) row.design = item.design;
+      return row;
+    });
     localStorage.setItem(CART_KEY, JSON.stringify(compact));
   } catch (error) {
     /* Auswahl bleibt für diesen Besuch erhalten. */
@@ -1057,10 +1131,10 @@ function cartQuantity(item) {
   return Math.max(1, Number(item && item.quantity) || 1);
 }
 
-function setCartQuantity(id, nextQuantity, focusSelector) {
-  const item = cart.find(entry => entry.id === id);
+function setCartQuantity(key, nextQuantity, focusSelector) {
+  const item = cart.find(entry => cartLineKey(entry) === key);
   if (!item) return;
-  if (nextQuantity < 1) cart = cart.filter(entry => entry.id !== id);
+  if (nextQuantity < 1) cart = cart.filter(entry => cartLineKey(entry) !== key);
   else item.quantity = Math.min(99, nextQuantity);
   saveCart();
   updateCartDisplay();
@@ -1070,8 +1144,31 @@ function setCartQuantity(id, nextQuantity, focusSelector) {
     fallback?.focus();
     return;
   }
-  const row = document.querySelector('.cart-item[data-id="' + String(id) + '"]');
+  const row = Array.from(document.querySelectorAll(".cart-item")).find(function (node) {
+    return node.dataset.line === key;
+  });
   row?.querySelector(focusSelector || ".cart-qty-minus")?.focus();
+}
+
+function readStoredDesign(value) {
+  if (!value || typeof value !== "object") return null;
+  const text = typeof value.text === "string" ? value.text.slice(0, 80) : "";
+  const imageNote = typeof value.imageNote === "string" ? value.imageNote.slice(0, 80) : "";
+  if (!text.trim() && !imageNote) return null;
+  return {
+    text: text,
+    font: String(value.font || "").slice(0, 40),
+    fontLabel: String(value.fontLabel || "").slice(0, 40),
+    color: String(value.color || "").slice(0, 40),
+    colorLabel: String(value.colorLabel || "").slice(0, 40),
+    size: String(value.size || "").slice(0, 20),
+    sizeLabel: String(value.sizeLabel || "").slice(0, 20),
+    shirt: String(value.shirt || "").slice(0, 20),
+    shirtLabel: String(value.shirtLabel || "").slice(0, 40),
+    garmentLegend: String(value.garmentLegend || "").slice(0, 40),
+    place: String(value.place || "").slice(0, 120),
+    imageNote: imageNote
+  };
 }
 
 function cartQtyButton(label, className, ariaLabel, onClick) {
@@ -1112,20 +1209,24 @@ function cartTrashIcon() {
 
 function renderCartItem(item) {
   const quantity = cartQuantity(item);
+  const lineKey = cartLineKey(item);
   const row = element("div", "cart-item");
   row.dataset.id = String(item.id);
+  row.dataset.line = lineKey;
   const info = element("div", "cart-item-info");
   info.append(
     element("div", "cart-item-name", item.name),
     element("div", "cart-item-price", formatPrice(item) + " × " + quantity)
   );
+  const note = designNoteText(item.design);
+  if (note) info.append(element("p", "cart-item-note", note));
   const actions = element("div", "cart-item-actions");
   const stepper = element("div", "cart-item-stepper");
   const minusLabel = quantity === 1 ? "Entfernen" : "Anzahl verringern";
   stepper.append(
-    cartQtyButton("−", "cart-qty-minus", minusLabel, () => setCartQuantity(item.id, quantity - 1, ".cart-qty-minus")),
+    cartQtyButton("−", "cart-qty-minus", minusLabel, () => setCartQuantity(lineKey, quantity - 1, ".cart-qty-minus")),
     element("span", "cart-item-quantity", String(quantity)),
-    cartQtyButton("+", "cart-qty-plus", "Anzahl erhöhen", () => setCartQuantity(item.id, quantity + 1, ".cart-qty-plus"))
+    cartQtyButton("+", "cart-qty-plus", "Anzahl erhöhen", () => setCartQuantity(lineKey, quantity + 1, ".cart-qty-plus"))
   );
   stepper.querySelector(".cart-item-quantity")?.setAttribute("aria-live", "polite");
   stepper.querySelector(".cart-item-quantity")?.setAttribute("aria-label", "Anzahl " + quantity);
@@ -1135,7 +1236,7 @@ function renderCartItem(item) {
   remove.setAttribute("aria-label", "Entfernen");
   remove.setAttribute("title", "Entfernen");
   remove.append(cartTrashIcon());
-  remove.addEventListener("click", () => setCartQuantity(item.id, 0));
+  remove.addEventListener("click", () => setCartQuantity(lineKey, 0));
   actions.append(stepper, remove);
   row.append(info, actions);
   return row;
