@@ -302,6 +302,8 @@ function refreshInquiry() {
 function setStatus(message) {
   const status = document.getElementById("designerStatus");
   if (status) status.textContent = message || "";
+  const barStatus = document.getElementById("designerBarStatus");
+  if (barStatus) barStatus.textContent = message || "";
 }
 
 function choiceGroup(legend, name, items, className, paint) {
@@ -1404,6 +1406,7 @@ function setShirtSide(side, keepField) {
     button.setAttribute("aria-pressed", on ? "true" : "false");
   });
   paintShirt();
+  setDesignerZoom(document.getElementById("designerDialog").classList.contains("is-zoomed"));
   const note = document.getElementById("designerAreaNote");
   if (note) note.textContent = areaNoteText(activeProfile(), side);
   renderItems();
@@ -1947,6 +1950,162 @@ function buildPhotoSvg() {
   return svg;
 }
 
+/* Handy-Ansicht: Vorschau bleibt oben, darunter Reiter, unten eine feste Leiste. */
+const DESIGNER_MOBILE = "(max-width: 799.98px)";
+const DESIGNER_TABS = [["text", "Text"], ["schrift", "Schrift"], ["farbe", "Farbe"]];
+
+function designerIsMobile() {
+  return window.matchMedia(DESIGNER_MOBILE).matches;
+}
+
+function setDesignerTab(tab) {
+  const dialog = document.getElementById("designerDialog");
+  dialog.setAttribute("data-tab", tab);
+  dialog.querySelectorAll(".designer-tab").forEach(function (button) {
+    button.setAttribute("aria-pressed", button.getAttribute("data-tab") === tab ? "true" : "false");
+  });
+  dialog.querySelector(".designer-controls").scrollTop = 0;
+}
+
+function setDesignerSheet(open) {
+  const dialog = document.getElementById("designerDialog");
+  dialog.classList.toggle("is-sheet-open", open);
+  document.getElementById("designerNext").setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function fitDesignerViewport() {
+  const dialog = document.getElementById("designerDialog");
+  const view = window.visualViewport;
+  if (!dialog || !view) return;
+  const panel = dialog.querySelector(".designer-panel");
+  const fit = dialog.classList.contains("is-open") && designerIsMobile();
+  panel.style.height = fit ? view.height + "px" : "";
+  panel.style.transform = fit ? "translateY(" + view.offsetTop + "px)" : "";
+}
+
+/* Lupe: zeigt den Druckbereich groß. Verschieben und Vergrößern funktionieren dabei weiter. */
+function setDesignerZoom(zoom) {
+  const dialog = document.getElementById("designerDialog");
+  const svg = document.getElementById("designerShirt");
+  const button = document.getElementById("designerZoom");
+  if (!dialog || !svg || !button) return;
+  dialog.classList.toggle("is-zoomed", zoom);
+  button.setAttribute("aria-pressed", zoom ? "true" : "false");
+  button.setAttribute("aria-label", zoom ? "Vorschau verkleinern" : "Vorschau vergrößern");
+  button.querySelector(".zoom-sign").setAttribute("d", zoom ? "M7.5 10.5h6" : "M7.5 10.5h6M10.5 7.5v6");
+  if (!zoom) {
+    svg.setAttribute("viewBox", "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h);
+    return;
+  }
+  const area = shirtArea(placement.side);
+  const ratio = SHIRT_VIEW.w / SHIRT_VIEW.h;
+  const width = Math.max(area.w * 1.15, area.h * 1.15 * ratio);
+  const height = width / ratio;
+  svg.setAttribute("viewBox", [area.x + area.w / 2 - width / 2, area.y + area.h / 2 - height / 2, width, height].join(" "));
+}
+
+function buildZoomButton() {
+  const button = element("button", "designer-zoom");
+  button.type = "button";
+  button.id = "designerZoom";
+  const icon = svgNode("svg", { viewBox: "0 0 24 24", width: "22", height: "22", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "aria-hidden": "true" });
+  icon.append(
+    svgNode("circle", { cx: "10.5", cy: "10.5", r: "6.5" }),
+    svgNode("path", { d: "M15.5 15.5 20 20" }),
+    svgNode("path", { class: "zoom-sign", d: "" })
+  );
+  button.append(icon);
+  button.addEventListener("click", function () {
+    setDesignerZoom(button.getAttribute("aria-pressed") !== "true");
+  });
+  return button;
+}
+
+function setupMobileDesigner(dialog, panel, controls, actions) {
+  const shirtSvg = document.getElementById("designerShirt");
+  dialog.querySelector(".designer-stage").append(buildZoomButton());
+  // Antippen neben dem Text vergrößert oder verkleinert, der Text selbst bleibt zum Ziehen.
+  shirtSvg.addEventListener("click", function (event) {
+    if (!designerIsMobile() || event.target.closest(".place-item")) return;
+    setDesignerZoom(!dialog.classList.contains("is-zoomed"));
+  });
+  const tabs = element("div", "designer-tabs");
+  DESIGNER_TABS.forEach(function (tab) {
+    const button = element("button", "designer-tab", tab[1]);
+    button.type = "button";
+    button.setAttribute("data-tab", tab[0]);
+    button.addEventListener("click", function () { setDesignerTab(tab[0]); });
+    tabs.append(button);
+  });
+  controls.before(tabs);
+
+  const fine = element("button", "designer-secondary designer-fine-toggle", "Größe und Drehung fein einstellen");
+  fine.type = "button";
+  fine.id = "designerFine";
+  fine.setAttribute("data-pane", "text");
+  fine.setAttribute("aria-controls", "designerPlaceTools");
+  fine.addEventListener("click", function () {
+    const open = dialog.classList.toggle("is-fine-open");
+    fine.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.getElementById("designerPlaceTools").before(fine);
+
+  const bar = element("div", "designer-bar");
+  const status = element("p", "designer-bar-status");
+  status.id = "designerBarStatus";
+  const price = element("div", "designer-bar-price");
+  const amount = element("strong");
+  amount.id = "designerBarPrice";
+  const tax = element("span", null, "zzgl. Versand, keine USt. gem. § 19 UStG");
+  tax.id = "designerBarTax";
+  price.append(amount, tax);
+  const next = element("button", "add-to-cart-btn designer-next", "Weiter");
+  next.type = "button";
+  next.id = "designerNext";
+  next.setAttribute("aria-expanded", "false");
+  next.addEventListener("click", function () {
+    setStatus("");
+    setDesignerSheet(true);
+    document.getElementById("designerCart").focus();
+  });
+  bar.append(status, price, next);
+  panel.append(bar);
+
+  const back = element("button", "designer-back", "Zurück zum Gestalten");
+  back.type = "button";
+  back.addEventListener("click", function () {
+    setDesignerSheet(false);
+    next.focus();
+  });
+  actions.append(back);
+
+  const field = document.getElementById("designerText");
+  field.addEventListener("focus", function () {
+    setDesignerSheet(false);
+    setDesignerTab("text");
+    // Mit offener Tastatur braucht die Vorschau den Platz von Reitern und Leiste.
+    if (window.matchMedia("(pointer: coarse)").matches) dialog.classList.add("is-typing");
+  });
+  field.addEventListener("blur", function () { dialog.classList.remove("is-typing"); });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitDesignerViewport);
+    window.visualViewport.addEventListener("scroll", fitDesignerViewport);
+  }
+}
+
+function resetMobileDesigner(product, config) {
+  const dialog = document.getElementById("designerDialog");
+  dialog.classList.remove("is-sheet-open", "is-fine-open", "is-typing");
+  dialog.classList.toggle("is-shirt", isShirtMockup(config));
+  setDesignerZoom(false);
+  document.getElementById("designerFine").setAttribute("aria-expanded", "false");
+  const price = typeof formatPrice === "function" ? formatPrice(product) : "";
+  document.getElementById("designerBarPrice").textContent = price;
+  document.getElementById("designerBarTax").hidden = typeof product.price !== "number";
+  setDesignerTab("text");
+}
+
 function buildDialog() {
   const dialog = element("div", "designer-dialog");
   dialog.id = "designerDialog";
@@ -2008,18 +2167,25 @@ function buildDialog() {
   area.className = "designer-text";
   area.rows = 2;
   area.maxLength = 18;
-  area.placeholder = "Zum Beispiel Tuba";
+  area.placeholder = "Dein Text";
   area.setAttribute("aria-describedby", "designerCount designerHint");
   const count = element("p", "designer-count", "0 / 18");
   count.id = "designerCount";
   const sizeChoice = choiceGroup("Größe", "designerSize", DESIGN_SIZES, "designer-sizes");
+  sizeChoice.setAttribute("data-pane", "text");
   sizeChoice.id = "designerSizeChoice";
   const shirtExtras = buildShirtExtras();
+  const fonts = fontList();
+  fonts.setAttribute("data-pane", "schrift");
+  [textLabel, area, count, shirtExtras.block, shirtExtras.tools].forEach(function (node) {
+    node.setAttribute("data-pane", "text");
+  });
+  shirtExtras.colors.setAttribute("data-pane", "farbe");
   controls.append(
     textLabel,
     area,
     count,
-    fontList(),
+    fonts,
     choiceGroup("Folienfarbe", "designerColor", DESIGN_COLORS, "designer-colors", function (mark, item) {
       mark.classList.remove("designer-option-label");
       mark.classList.add("color-swatch", "swatch-" + item.id);
@@ -2070,6 +2236,8 @@ function buildDialog() {
       layoutPreview();
     }
   });
+  controls.querySelector(".designer-colors").closest("fieldset").setAttribute("data-pane", "farbe");
+  setupMobileDesigner(dialog, panel, controls, actions);
   save.addEventListener("click", savePreview);
   cart.addEventListener("click", addDesignToCart);
   document.addEventListener("keydown", onDesignerKey, true);
@@ -2081,7 +2249,8 @@ function onDesignerKey(event) {
   if (event.key === "Escape") {
     event.preventDefault();
     event.stopPropagation();
-    closeDesigner();
+    if (designerIsMobile() && dialog.classList.contains("is-sheet-open")) setDesignerSheet(false);
+    else closeDesigner();
     return;
   }
   if (placement.active && placement.selectedId && event.key.indexOf("Arrow") === 0 && !isTypingTarget(event.target)) {
@@ -2095,7 +2264,7 @@ function onDesignerKey(event) {
   }
   if (event.key !== "Tab") return;
   const nodes = Array.from(dialog.querySelectorAll("button, a[href], textarea, input")).filter(function (node) {
-    return !node.disabled;
+    return !node.disabled && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden";
   });
   if (!nodes.length) return;
   const first = nodes[0];
@@ -2181,6 +2350,8 @@ function openDesigner(product, opener) {
   dialog.classList.add("is-open");
   dialog.setAttribute("aria-hidden", "false");
   document.body.classList.add("designer-open");
+  resetMobileDesigner(product, config);
+  fitDesignerViewport();
   renderPhotoChoices();
   if (isShirtMockup(config)) startShirt();
   else {
@@ -2189,7 +2360,9 @@ function openDesigner(product, opener) {
       showCurrentPhoto();
     });
   }
-  field.focus();
+  // Am Handy nicht sofort die Tastatur öffnen, sonst ist die Vorschau halb verdeckt.
+  if (designerIsMobile()) document.getElementById("designerClose").focus();
+  else field.focus();
 }
 
 function closeDesigner() {
@@ -2198,6 +2371,7 @@ function closeDesigner() {
   dialog.classList.remove("is-open");
   dialog.setAttribute("aria-hidden", "true");
   document.body.classList.remove("designer-open");
+  fitDesignerViewport();
   if (designState.opener && designState.opener.isConnected) designState.opener.focus();
   designState.opener = null;
   if (placement.active) {
