@@ -160,7 +160,6 @@ function setupSlideshow() {
 
 const HERO_EXTRAS = [
   { src: "img/IMG-20251108-WA0006.jpg", alt: "Personalisierte Jutetasche mit Initiale und Namen" },
-  { src: "img/IMG-20251108-WA0012.jpg", alt: "T-Shirt mit individuellem Plot-Motiv" },
   { src: "img/IMG-20251108-WA0035.jpg", alt: "Schmuckkästchen mit Blumenmotiv" }
 ];
 
@@ -316,6 +315,8 @@ function renderAreaTiles() {
       frame.append(photoElement(src, productAlt(example, 0), { className: "area-tile-img", sizes: "(max-width: 720px) 46vw, 240px", eager: true }));
     } else if (src === "sticker") {
       frame.append(stickerMark("product-sticker-mark"));
+    } else if (isGarmentMark(src)) {
+      frame.append(garmentMark("product-garment-mark", src));
     }
     const caption = element("span", "area-tile-caption");
     caption.append(element("span", "area-tile-name", category.label));
@@ -349,6 +350,12 @@ function bagMark(className) {
   wrap.setAttribute("aria-hidden", "true");
   if (typeof createTotePreview === "function") wrap.append(createTotePreview());
   return wrap;
+}
+
+const GARMENT_MARKS = ["shirt", "hoodie", "langarm", "polo", "jacke", "heavy", "fleece"];
+
+function isGarmentMark(value) {
+  return GARMENT_MARKS.indexOf(value) !== -1;
 }
 
 function garmentMark(className, mockupId) {
@@ -771,7 +778,7 @@ function renderProducts(list) {
       frame.append(stickerMark("product-sticker-mark"));
     } else if (first === "tasche") {
       frame.append(bagMark("product-bag-mark"));
-    } else if (first === "hoodie" || first === "langarm" || first === "polo" || first === "jacke" || first === "heavy" || first === "fleece") {
+    } else if (isGarmentMark(first)) {
       frame.append(garmentMark("product-garment-mark", first));
     } else if (first) {
       frame.append(element("span", "product-emoji", String(first)));
