@@ -10,7 +10,8 @@ const CATEGORIES = [
   { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv." },
   { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
-  { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
+  { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." },
+  { id: "druck3d", label: "3D-Druck & Personalisiert", exampleId: 63, blurb: "Du kannst Wunschstücke individuell und personalisiert aus dem 3D-Drucker fertigen lassen. Schick uns deine Idee, deinen Namen oder dein Motiv – wir stimmen den Entwurf gemeinsam mit dir ab und drucken erst nach deiner Freigabe." }
 ];
 const CART_KEY = "plottelier-auswahl";
 const INQUIRY_FIELDS = "Name/Text: \nFarbe/Schrift: \nAnlass & Wunschtermin: \nPLZ für den Versand: ";
@@ -200,11 +201,6 @@ function mountHeroSlides() {
 function photoElement(src, alt, options) {
   const opts = options || {};
   const picture = document.createElement("picture");
-  const source = document.createElement("source");
-  source.type = "image/webp";
-  const stem = src.replace(/\.jpe?g$/i, "");
-  source.srcset = stem + "-640.webp 640w, " + stem + "-1280.webp 1280w";
-  source.sizes = opts.sizes || "(max-width: 720px) 92vw, 320px";
   const image = document.createElement("img");
   image.src = src;
   image.alt = alt || "";
@@ -213,7 +209,16 @@ function photoElement(src, alt, options) {
   if (opts.className) image.className = opts.className;
   if (opts.width) image.width = opts.width;
   if (opts.height) image.height = opts.height;
-  picture.append(source, image);
+  if (/\.jpe?g$/i.test(src)) {
+    const source = document.createElement("source");
+    source.type = "image/webp";
+    const stem = src.replace(/\.jpe?g$/i, "");
+    source.srcset = stem + "-640.webp 640w, " + stem + "-1280.webp 1280w";
+    source.sizes = opts.sizes || "(max-width: 720px) 92vw, 320px";
+    picture.append(source, image);
+  } else {
+    picture.append(image);
+  }
   return picture;
 }
 
@@ -256,7 +261,7 @@ function element(tag, className, text) {
 }
 
 function productRank(product) {
-  if (product.designerLead) return 0;
+  if (product.designerLead || product.designerPin) return 0;
   if (product.isSizeGuide) return 1;
   return 2;
 }
@@ -830,6 +835,7 @@ function renderProducts(list) {
     const container = element("div", "product-image-container");
     container.append(frame);
     if (product.designerLead) container.append(element("span", "designer-badge", "Selbst gestalten"));
+    else if (product.designerBadge) container.append(element("span", "designer-badge", product.designerBadge));
     if (photos.length) {
       container.tabIndex = 0;
       container.setAttribute("role", "button");
