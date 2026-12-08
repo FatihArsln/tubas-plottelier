@@ -1406,6 +1406,7 @@ function setShirtSide(side, keepField) {
     button.setAttribute("aria-pressed", on ? "true" : "false");
   });
   paintShirt();
+  setDesignerZoom(document.getElementById("designerDialog").classList.contains("is-zoomed"));
   const note = document.getElementById("designerAreaNote");
   if (note) note.textContent = areaNoteText(activeProfile(), side);
   renderItems();
@@ -1982,7 +1983,52 @@ function fitDesignerViewport() {
   panel.style.transform = fit ? "translateY(" + view.offsetTop + "px)" : "";
 }
 
+/* Lupe: zeigt den Druckbereich groß. Verschieben und Vergrößern funktionieren dabei weiter. */
+function setDesignerZoom(zoom) {
+  const dialog = document.getElementById("designerDialog");
+  const svg = document.getElementById("designerShirt");
+  const button = document.getElementById("designerZoom");
+  if (!dialog || !svg || !button) return;
+  dialog.classList.toggle("is-zoomed", zoom);
+  button.setAttribute("aria-pressed", zoom ? "true" : "false");
+  button.setAttribute("aria-label", zoom ? "Vorschau verkleinern" : "Vorschau vergrößern");
+  button.querySelector(".zoom-sign").setAttribute("d", zoom ? "M7.5 10.5h6" : "M7.5 10.5h6M10.5 7.5v6");
+  if (!zoom) {
+    svg.setAttribute("viewBox", "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h);
+    return;
+  }
+  const area = shirtArea(placement.side);
+  const ratio = SHIRT_VIEW.w / SHIRT_VIEW.h;
+  const width = Math.max(area.w * 1.15, area.h * 1.15 * ratio);
+  const height = width / ratio;
+  svg.setAttribute("viewBox", [area.x + area.w / 2 - width / 2, area.y + area.h / 2 - height / 2, width, height].join(" "));
+}
+
+function buildZoomButton() {
+  const button = element("button", "designer-zoom");
+  button.type = "button";
+  button.id = "designerZoom";
+  const icon = svgNode("svg", { viewBox: "0 0 24 24", width: "22", height: "22", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "aria-hidden": "true" });
+  icon.append(
+    svgNode("circle", { cx: "10.5", cy: "10.5", r: "6.5" }),
+    svgNode("path", { d: "M15.5 15.5 20 20" }),
+    svgNode("path", { class: "zoom-sign", d: "" })
+  );
+  button.append(icon);
+  button.addEventListener("click", function () {
+    setDesignerZoom(button.getAttribute("aria-pressed") !== "true");
+  });
+  return button;
+}
+
 function setupMobileDesigner(dialog, panel, controls, actions) {
+  const shirtSvg = document.getElementById("designerShirt");
+  dialog.querySelector(".designer-stage").append(buildZoomButton());
+  // Antippen neben dem Text vergrößert oder verkleinert, der Text selbst bleibt zum Ziehen.
+  shirtSvg.addEventListener("click", function (event) {
+    if (!designerIsMobile() || event.target.closest(".place-item")) return;
+    setDesignerZoom(!dialog.classList.contains("is-zoomed"));
+  });
   const tabs = element("div", "designer-tabs");
   DESIGNER_TABS.forEach(function (tab) {
     const button = element("button", "designer-tab", tab[1]);
@@ -2052,6 +2098,7 @@ function resetMobileDesigner(product, config) {
   const dialog = document.getElementById("designerDialog");
   dialog.classList.remove("is-sheet-open", "is-fine-open", "is-typing");
   dialog.classList.toggle("is-shirt", isShirtMockup(config));
+  setDesignerZoom(false);
   document.getElementById("designerFine").setAttribute("aria-expanded", "false");
   const price = typeof formatPrice === "function" ? formatPrice(product) : "";
   document.getElementById("designerBarPrice").textContent = price;

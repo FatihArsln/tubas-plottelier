@@ -4337,7 +4337,8 @@ body.designer-open {
 .designer-tabs,
 .designer-bar,
 .designer-back,
-.designer-fine-toggle {
+.designer-fine-toggle,
+.designer-zoom {
   display: none;
 }
 
@@ -4421,6 +4422,27 @@ body.designer-open {
     padding: 0 0.5rem;
     font-size: 0.8rem;
     pointer-events: auto;
+  }
+
+  .designer-dialog.is-shirt .designer-zoom {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    right: 0.35rem;
+    top: 3.4rem;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(61, 61, 61, 0.18);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--altrosa-ink);
+    cursor: pointer;
+  }
+
+  .designer-dialog.is-zoomed .place-item.is-selected .place-scale {
+    r: 7px;
+    stroke-width: 1.5;
   }
 
   .designer-tabs {
@@ -4520,6 +4542,26 @@ body.designer-open {
     flex: 0 0 3.8rem;
     position: relative;
     text-align: center;
+  }
+
+  /* Die sechs Folienfarben passen in eine Zeile, ohne seitliches Wackeln. */
+  .designer-controls [data-pane="farbe"]:not(#designerShirtColors) .designer-colors {
+    gap: 0.15rem;
+    overflow-x: hidden;
+  }
+
+  .designer-controls [data-pane="farbe"]:not(#designerShirtColors) .designer-swatch-option {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .designer-controls [data-pane="farbe"]:not(#designerShirtColors) .swatch-name {
+    font-size: 0.7rem;
+  }
+
+  .designer-controls {
+    overflow-x: hidden;
+    touch-action: manipulation;
   }
 
   .designer-bar {
@@ -4647,4 +4689,9 @@ body.designer-open {
     min-height: 42px;
     padding-inline: 1.2rem;
   }
+}
+
+.designer-zoom,
+.designer-shirt {
+  -webkit-tap-highlight-color: transparent;
 }
