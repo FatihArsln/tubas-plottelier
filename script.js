@@ -264,7 +264,7 @@ function productRank(product) {
 function productsIn(categoryId) {
   return products
     .filter(product => product.category === categoryId && !product.hidden)
-    .sort((a, b) => productRank(a) - productRank(b) || a.id - b.id);
+    .sort((a, b) => productRank(a) - productRank(b) || (a.shirtOrder || 0) - (b.shirtOrder || 0) || a.id - b.id);
 }
 
 function categoryFromPrice(categoryId) {
@@ -769,7 +769,7 @@ function renderProducts(list) {
       frame.append(stickerMark("product-sticker-mark"));
     } else if (first === "tasche") {
       frame.append(bagMark("product-bag-mark"));
-    } else if (first === "hoodie" || first === "langarm" || first === "polo" || first === "jacke") {
+    } else if (first === "hoodie" || first === "langarm" || first === "polo" || first === "jacke" || first === "heavy" || first === "fleece") {
       frame.append(garmentMark("product-garment-mark", first));
     } else if (first) {
       frame.append(element("span", "product-emoji", String(first)));
