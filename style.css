@@ -3718,6 +3718,28 @@ body.designer-open {
 .swatch-shirt-altrosa,
 .swatch-garment-altrosa { background: #c47b8a; }
 .swatch-garment-natur { background: #c6a56a; }
+.swatch-garment-bb-black { background: #000000; }
+.swatch-garment-bb-bottle-green { background: #324544; }
+.swatch-garment-bb-burgundy { background: #862336; }
+.swatch-garment-bb-c-green { background: #006A41; }
+.swatch-garment-bb-charcoal { background: #4E5054; }
+.swatch-garment-bb-cherry { background: #5A3C44; }
+.swatch-garment-bb-city-red { background: #B82136; }
+.swatch-garment-bb-cobaltblue { background: #221BC3; }
+.swatch-garment-bb-green { background: #145A4D; }
+.swatch-garment-bb-heather-grey { background: #99999B; }
+.swatch-garment-bb-navy { background: #221C35; }
+.swatch-garment-bb-ocean-blue { background: #9DC3D4; }
+.swatch-garment-bb-olive { background: #80905F; }
+.swatch-garment-bb-sand { background: #D6CBB8; }
+.swatch-garment-bb-taxi-yellow { background: #FFC72C; }
+.swatch-garment-bb-u-beige { background: #A69173; }
+.swatch-garment-bb-white { background: #FFFFFF; }
+
+.designer-swatch-option .swatch-name {
+  max-width: 5.4rem;
+  text-align: center;
+}
 
 .designer-print-area {
   fill: none;

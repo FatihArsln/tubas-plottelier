@@ -356,12 +356,23 @@ function fontList() {
 }
 
 const SHIRT_COLORS = [
-  { id: "weiss", label: "Weiß", hex: "#f4f4f2" },
-  { id: "schwarz", label: "Schwarz", hex: "#1a1a1a" },
-  { id: "grau", label: "Grau", hex: "#8a8a8a" },
-  { id: "navy", label: "Navy", hex: "#1d2b4a" },
-  { id: "rosa", label: "Rosa", hex: "#e7a3b5" },
-  { id: "altrosa", label: "Altrosa", hex: "#c47b8a" }
+  { id: "bb-black", label: "Black", hex: "#000000" },
+  { id: "bb-bottle-green", label: "Bottle Green", hex: "#324544" },
+  { id: "bb-burgundy", label: "Burgundy", hex: "#862336" },
+  { id: "bb-c-green", label: "C. Green", hex: "#006A41" },
+  { id: "bb-charcoal", label: "Charcoal", hex: "#4E5054" },
+  { id: "bb-cherry", label: "Cherry", hex: "#5A3C44" },
+  { id: "bb-city-red", label: "City Red", hex: "#B82136" },
+  { id: "bb-cobaltblue", label: "Cobaltblue", hex: "#221BC3" },
+  { id: "bb-green", label: "Green", hex: "#145A4D" },
+  { id: "bb-heather-grey", label: "Heather Grey", hex: "#99999B" },
+  { id: "bb-navy", label: "Navy", hex: "#221C35" },
+  { id: "bb-ocean-blue", label: "Ocean Blue", hex: "#9DC3D4" },
+  { id: "bb-olive", label: "Olive", hex: "#80905F" },
+  { id: "bb-sand", label: "Sand", hex: "#D6CBB8" },
+  { id: "bb-taxi-yellow", label: "Taxi Yellow", hex: "#FFC72C" },
+  { id: "bb-u-beige", label: "U. Beige", hex: "#A69173" },
+  { id: "bb-white", label: "White", hex: "#FFFFFF" }
 ];
 
 const SHIRT_VIEW = { w: 400, h: 480 };
@@ -457,7 +468,7 @@ const JACKET_ZIP = "M 197 122 L 197 386 M 203 122 L 203 386 M 193 148 H 207 V 16
 const MOCKUPS = {
   shirt: {
     colors: SHIRT_COLORS,
-    defaultColor: "weiss",
+    defaultColor: "bb-white",
     defaultFoil: "schwarz",
     colorLegend: "Shirt-Farbe",
     areas: SHIRT_AREAS,
