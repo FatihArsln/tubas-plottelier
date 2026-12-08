@@ -261,7 +261,7 @@ function element(tag, className, text) {
 }
 
 function productRank(product) {
-  if (product.designerLead || product.designerPin) return 0;
+  if (product.designerLead) return 0;
   if (product.isSizeGuide) return 1;
   return 2;
 }
@@ -835,7 +835,6 @@ function renderProducts(list) {
     const container = element("div", "product-image-container");
     container.append(frame);
     if (product.designerLead) container.append(element("span", "designer-badge", "Selbst gestalten"));
-    else if (product.designerBadge) container.append(element("span", "designer-badge", product.designerBadge));
     if (photos.length) {
       container.tabIndex = 0;
       container.setAttribute("role", "button");
