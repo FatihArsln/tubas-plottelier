@@ -1,6 +1,6 @@
 const products = [
   {id:0,name:"Größenübersicht",description:"Klein 26 × 22 × 14 cm, Mittel 30 × 30 × 19 cm, Groß 42 × 33 × 19 cm",price:0,image:"img/groessenuebersicht.jpg",category:"taschen",isSizeGuide:true,alts:["Größenübersicht Jutetaschen: Klein 26 × 22 × 14 cm, Mittel 30 × 30 × 19 cm, Groß 42 × 33 × 19 cm"]},
-  {id:71,name:"Eigene Jutetasche gestalten",description:"Dein Name, dein Spruch oder dein eigenes Motiv – du gestaltest, wir plotten.",price:21.9,image:"tasche",category:"taschen",designerLead:true,designer:{type:"tasche",maxChars:24,lines:2,ink:"schwarz",mockup:"tasche"}},
+  {id:71,name:"Eigene Jutetasche gestalten",description:"Dein Name, dein Spruch oder dein eigenes Motiv – du gestaltest, wir plotten.",price:14.9,priceFrom:true,image:"tasche",category:"taschen",designerLead:true,designer:{type:"tasche",maxChars:24,lines:2,ink:"schwarz",mockup:"tasche",sizes:[{id:"klein",label:"Klein",dim:"26 × 22 × 14 cm",price:14.9},{id:"mittel",label:"Mittel",dim:"30 × 30 × 19 cm",price:19.9},{id:"gross",label:"Groß",dim:"42 × 33 × 19 cm",price:24.9}],defaultSize:"mittel"}},
 
   {id:1,name:"Jutetasche klein",description:"Personalisierte Jutetasche mit Initiale und Namen",price:21.9,image:"img/IMG-20251108-WA0006.jpg",category:"taschen"},
   {id:2,name:"Jutetasche mit Herz",description:"Kleine Jutetasche mit Initiale, Namen und Herzanhänger",price:21.9,image:"img/IMG-20251108-WA0009.jpg",category:"taschen"},
