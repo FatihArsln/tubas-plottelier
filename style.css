@@ -4708,3 +4708,30 @@ body.designer-open {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+/* Größenwahl der Jutetasche: Name und Preis, darunter die Maße. */
+.designer-bag-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.designer-bag-sizes .designer-option-label {
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0.4rem 0.3rem;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.designer-bag-sizes .designer-option-label strong {
+  font-size: 0.85rem;
+}
+
+.designer-bag-sizes .designer-option-label small {
+  font-size: 0.7rem;
+  color: var(--anthrazit-soft);
+}

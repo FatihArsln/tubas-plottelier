@@ -885,6 +885,7 @@ function designNoteText(design) {
   if (design.fontLabel) parts.push("Schrift: " + design.fontLabel);
   if (design.colorLabel) parts.push("Farbe: " + design.colorLabel);
   if (design.shirtLabel) parts.push((design.garmentLegend || "Shirt") + ": " + design.shirtLabel);
+  if (design.sizeNote) parts.push("Größe: " + design.sizeNote);
   if (design.place) parts.push("Position: " + design.place);
   if (design.imageNote) parts.push(design.imageNote);
   return parts.join(", ");
@@ -1022,9 +1023,25 @@ function stepLightbox(delta) {
   showLightboxImage();
 }
 
+/* Größenabhängiger Preis, zum Beispiel bei der selbst gestalteten Jutetasche. */
+function sizeVariant(product, design) {
+  const sizes = product && product.designer && product.designer.sizes;
+  if (!Array.isArray(sizes) || !design || !design.size) return null;
+  return sizes.find(item => item.id === design.size) || null;
+}
+
+function applySizePrice(entry) {
+  const variant = sizeVariant(entry, entry.design);
+  if (!variant) return entry;
+  entry.price = variant.price;
+  entry.priceFrom = false;
+  return entry;
+}
+
 function addToCart(product, design) {
   const entry = Object.assign({}, product, { quantity: 1 });
   if (design && (design.text || design.imageNote)) entry.design = design;
+  applySizePrice(entry);
   const existing = cart.find(item => cartLineKey(item) === cartLineKey(entry));
   if (existing) existing.quantity += 1;
   else cart.push(entry);
@@ -1044,7 +1061,7 @@ function loadCart() {
       const stored = Object.assign({}, product, { quantity: quantity });
       const design = readStoredDesign(entry.design);
       if (design) stored.design = design;
-      cart.push(stored);
+      cart.push(applySizePrice(stored));
     });
   } catch (error) {
     cart = [];
@@ -1171,6 +1188,7 @@ function readStoredDesign(value) {
     shirt: String(value.shirt || "").slice(0, 20),
     shirtLabel: String(value.shirtLabel || "").slice(0, 40),
     garmentLegend: String(value.garmentLegend || "").slice(0, 40),
+    sizeNote: String(value.sizeNote || "").slice(0, 40),
     place: String(value.place || "").slice(0, 120),
     imageNote: imageNote
   };
