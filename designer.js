@@ -632,6 +632,10 @@ const BASIC_COLORS = [
   { id: "weiss", label: "Weiß", hex: "#f4f4f2" },
   { id: "schwarz", label: "Schwarz", hex: "#1a1a1a" }
 ];
+const LANGARM_COLORS = [
+  { id: "la-black", label: "Black", hex: "#120F14" },
+  { id: "la-white", label: "White", hex: "#FFFFFF" }
+];
 const WORK_COLORS = BASIC_COLORS.concat([
   { id: "grau", label: "Grau", hex: "#8a8a8a" },
   { id: "navy", label: "Navy", hex: "#1d2b4a" }
@@ -732,10 +736,10 @@ const MOCKUPS = {
     depth: false
   },
   langarm: {
-    colors: BASIC_COLORS,
-    defaultColor: "weiss",
+    colors: LANGARM_COLORS,
+    defaultColor: "la-white",
     defaultFoil: "schwarz",
-    colorLegend: "Shirt-Farbe",
+    colorLegend: "Langarm-Farbe",
     areas: SHIRT_AREAS,
     art: {
       vorne: {

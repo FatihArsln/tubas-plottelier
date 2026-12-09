@@ -3945,6 +3945,8 @@ body.designer-open {
 .swatch-garment-fl-pure-grey { background: #5B6770; }
 .swatch-garment-fl-purple { background: #571B76; }
 .swatch-garment-fl-vivid-green { background: #00B140; }
+.swatch-garment-la-black { background: #120F14; }
+.swatch-garment-la-white { background: #FFFFFF; }
 
 .designer-swatch-option .swatch-name {
   max-width: 5.6rem;
