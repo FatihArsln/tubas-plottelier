@@ -5072,3 +5072,35 @@ a.back-link::before {
 .design-band .lede {
   text-align: left;
 }
+
+.terms-body {
+  padding: 0 1rem 0.9rem;
+}
+
+.terms-body p {
+  margin: 0 0 0.5rem;
+}
+
+.shipping-details {
+  margin-top: 0.8rem;
+}
+
+@media (max-width: 959px) {
+  .shop-home .hero-points {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem 0.6rem;
+  }
+
+  .shop-home .hero-cta {
+    flex-direction: column;
+  }
+
+  .shop-home .hero-cta a {
+    width: 100%;
+  }
+
+  .shop-home .hero-lede {
+    font-size: 0.95rem;
+  }
+}
