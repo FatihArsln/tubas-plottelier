@@ -161,8 +161,8 @@ function setupSlideshow() {
 }
 
 const HERO_EXTRAS = [
-  { src: "img/IMG-20251108-WA0006.jpg", alt: "Personalisierte Jutetasche mit Initiale und Namen" },
-  { src: "img/IMG-20251108-WA0035.jpg", alt: "Schmuckkästchen mit Blumenmotiv" }
+  { src: "img/jutetasche-klein.jpg", alt: "Personalisierte Jutetasche mit Initiale und Namen" },
+  { src: "img/schmuckkaestchen.jpg", alt: "Schmuckkästchen mit Blumenmotiv" }
 ];
 
 function slideJpg(slide) {
@@ -320,6 +320,8 @@ function renderAreaTiles() {
       frame.append(stickerMark("product-sticker-mark"));
     } else if (isGarmentMark(src)) {
       frame.append(garmentMark("product-garment-mark", src));
+      frame.append(element("span", "area-tile-sample", "Dein Name"));
+      frame.append(element("span", "area-tile-badge", "Vorschau"));
     }
     const caption = element("span", "area-tile-caption");
     caption.append(element("span", "area-tile-name", category.label));
@@ -1178,7 +1180,7 @@ function updateCartDisplay() {
   if (button) {
     button.classList.toggle("has-items", count > 0);
     const piece = count === 1 ? "Stück" : "Stücke";
-    button.setAttribute("aria-label", "Warenkorb, " + count + " " + piece);
+    button.setAttribute("aria-label", "Deine Auswahl, " + count + " " + piece);
   }
 }
 

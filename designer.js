@@ -2372,7 +2372,7 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   const tax = element("span", null, "zzgl. Versand, keine USt. gem. § 19 UStG");
   tax.id = "designerBarTax";
   price.append(amount, tax);
-  const next = element("button", "add-to-cart-btn designer-next", "In den Warenkorb");
+  const next = element("button", "add-to-cart-btn designer-next", "In die Auswahl");
   next.type = "button";
   next.id = "designerNext";
   next.addEventListener("mousedown", function (event) { event.preventDefault(); });
@@ -2535,7 +2535,7 @@ function buildDialog() {
   const save = element("button", "designer-secondary", "Vorschau speichern");
   save.type = "button";
   save.id = "designerSave";
-  const cart = element("button", "add-to-cart-btn designer-cart", "In den Warenkorb");
+  const cart = element("button", "add-to-cart-btn designer-cart", "In die Auswahl");
   cart.type = "button";
   cart.id = "designerCart";
   const status = element("p", "designer-status");
@@ -2549,13 +2549,13 @@ function buildDialog() {
   added.id = "designerAdded";
   added.hidden = true;
   added.setAttribute("role", "dialog");
-  added.setAttribute("aria-label", "Im Warenkorb");
+  added.setAttribute("aria-label", "In deiner Auswahl");
   const addedCard = element("div", "designer-added-card");
   const addedMark = element("span", "designer-added-mark", "✓");
   addedMark.setAttribute("aria-hidden", "true");
-  const addedTitle = element("h3", "designer-added-title", "Liegt im Warenkorb");
+  const addedTitle = element("h3", "designer-added-title", "Liegt in deiner Auswahl");
   const addedName = element("p", "designer-added-name");
-  const addedGo = element("button", "add-to-cart-btn designer-added-primary", "Zum Warenkorb und anfragen");
+  const addedGo = element("button", "add-to-cart-btn designer-added-primary", "Zur Auswahl und anfragen");
   addedGo.type = "button";
   const addedMore = element("button", "designer-secondary designer-added-more", "Weiter gestalten");
   addedMore.type = "button";
