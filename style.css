@@ -5365,3 +5365,137 @@ a.back-link::before {
   min-height: 0;
   padding: 0;
 }
+
+/* ===== Hero: Hoodie-Vorschau neben der Tasche (für „Kleidung gestalten“) ===== */
+.hero-photo {
+  position: relative;
+}
+.hero-garment {
+  position: relative;
+  display: block;
+  border-radius: 18px;
+  background: #F3E6E8;
+  box-shadow: 0 10px 26px rgba(61, 45, 50, 0.16);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform var(--transition, .2s ease);
+}
+.hero-garment:hover {
+  transform: translateY(-2px);
+}
+.hero-garment:focus-visible {
+  outline: 3px solid var(--altrosa-ink, #8E4D63);
+  outline-offset: 3px;
+}
+.hero-photo .hero-garment img {
+  display: block;
+  width: 78%;
+  height: auto;
+  aspect-ratio: 601 / 760;
+  margin: 14% auto 8%;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hero-garment-name {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  font-family: 'Allura', cursive;
+  font-size: clamp(1.15rem, 4.6vw, 2rem);
+  line-height: 1;
+  color: var(--altrosa-ink, #8E4D63);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hero-garment-badge {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--anthrazit-soft, #5f5f5f);
+  font-size: 0.7rem;
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* Handy: Tasche und Hoodie nebeneinander, gleich hoch */
+@media (max-width: 599.98px) {
+  .shop-home .hero-photo {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  .shop-home .hero-photo picture,
+  .shop-home .hero-photo picture img {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 220px;
+    object-fit: cover;
+    object-position: 55% 60%;
+    border-radius: 18px;
+  }
+  .shop-home .hero-garment {
+    display: flex;
+    align-items: center;
+    box-shadow: none;
+  }
+  .shop-home .hero-photo .hero-garment img {
+    width: 86%;
+    margin: 1.4rem auto 0.6rem;
+  }
+  .hero-garment-name {
+    font-size: 1.35rem;
+    top: 50%;
+  }
+}
+
+/* Tablet: Tasche und Hoodie nebeneinander wie am Handy, etwas größer */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .shop-home .hero-photo {
+    width: 360px;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0.7rem;
+    align-items: stretch;
+  }
+  .shop-home .hero-photo picture,
+  .shop-home .hero-photo picture img {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 280px;
+    object-fit: cover;
+    object-position: 55% 60%;
+  }
+  .shop-home .hero-garment {
+    display: flex;
+    align-items: center;
+    box-shadow: none;
+  }
+  .shop-home .hero-photo .hero-garment img {
+    width: 86%;
+    margin: 1.6rem auto 0.6rem;
+  }
+  .hero-garment-name {
+    font-size: 1.45rem;
+  }
+}
+
+/* Desktop: Hoodie-Karte überlappt die Tasche unten links */
+@media (min-width: 960px) {
+  .shop-home .hero-garment {
+    position: absolute;
+    left: -18%;
+    bottom: -10%;
+    width: 36%;
+    border: 4px solid #fff;
+  }
+  .hero-garment-name {
+    font-size: clamp(1.2rem, 1.7vw, 1.75rem);
+  }
+}
