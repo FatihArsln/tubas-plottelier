@@ -62,6 +62,7 @@ function designConfig(product) {
     areas: Array.isArray(raw.areas) ? raw.areas : null,
     mockup: mockup,
     sizes: cleanSizes(raw.sizes),
+    garmentSizes: Array.isArray(raw.garmentSizes) ? raw.garmentSizes.map(String).slice(0, 12) : [],
     defaultSize: String(raw.defaultSize || "")
   };
 }
@@ -93,6 +94,31 @@ function currentPriceText() {
   if (variant) return variantPriceText(variant);
   const product = designState.product;
   return product && typeof formatPrice === "function" ? formatPrice(product) : "";
+}
+
+function fillGarmentSizes(config) {
+  const field = document.getElementById("designerGarmentSizeChoice");
+  if (!field) return;
+  const row = field.querySelector(".designer-sizes");
+  row.replaceChildren();
+  const list = config && config.type === "shirt" ? config.garmentSizes : [];
+  list.forEach(function (size) {
+    const label = element("label", "designer-option");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "designerGarmentSize";
+    input.value = size;
+    input.checked = size === "M";
+    label.append(input, element("span", "designer-option-label", size));
+    row.append(label);
+  });
+  if (list.length && !row.querySelector("input:checked")) row.querySelector("input").checked = true;
+  field.hidden = !list.length;
+}
+
+function selectedGarmentSize() {
+  const input = document.querySelector('#designerDialog input[name="designerGarmentSize"]:checked');
+  return input ? input.value : "";
 }
 
 function fillBagSizes(config) {
@@ -1775,6 +1801,7 @@ function addShirtToCart() {
     if (backShot) preview.hinten = backShot;
   }
   addToCart(designState.product, {
+    garmentSize: selectedGarmentSize(),
     preview: preview,
     text: record.text,
     font: record.font ? record.font.id : "",
@@ -2238,7 +2265,7 @@ function buildPhotoSvg() {
 
 /* Handy-Ansicht: Vorschau bleibt oben, darunter Reiter, unten eine feste Leiste. */
 const DESIGNER_MOBILE = "(max-width: 799.98px)";
-const DESIGNER_TABS = [["text", "Text"], ["schrift", "Schrift"], ["farbe", "Farbe"]];
+const DESIGNER_TABS = [["text", "Text"], ["schrift", "Schrift"], ["farbe", "Farbe & Größe"]];
 
 function designerIsMobile() {
   return window.matchMedia(DESIGNER_MOBILE).matches;
@@ -2461,6 +2488,10 @@ function buildDialog() {
   bagSizeChoice.id = "designerBagSizeChoice";
   bagSizeChoice.hidden = true;
   bagSizeChoice.setAttribute("data-pane", "text");
+  const garmentSizeChoice = choiceGroup("Kleidergröße", "designerGarmentSize", [], "designer-sizes designer-garment-sizes");
+  garmentSizeChoice.id = "designerGarmentSizeChoice";
+  garmentSizeChoice.hidden = true;
+  garmentSizeChoice.setAttribute("data-pane", "farbe");
   const shirtExtras = buildShirtExtras();
   const fonts = fontList();
   fonts.setAttribute("data-pane", "schrift");
@@ -2484,6 +2515,7 @@ function buildDialog() {
     }),
     sizeChoice,
     shirtExtras.colors,
+    garmentSizeChoice,
     shirtExtras.block,
     shirtExtras.tools
   );
@@ -2657,6 +2689,7 @@ function openDesigner(product, opener) {
   field.rows = config.lines;
   field.maxLength = config.maxChars;
   fillBagSizes(config);
+  fillGarmentSizes(config);
   dialog.querySelectorAll('input[name="designerFont"]').forEach(function (input, index) { input.checked = index === 0; });
   dialog.querySelectorAll('input[name="designerColor"]').forEach(function (input) { input.checked = input.value === config.ink; });
   dialog.querySelectorAll('input[name="designerSize"]').forEach(function (input) { input.checked = input.value === "mittel"; });
