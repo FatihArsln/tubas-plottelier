@@ -8,7 +8,7 @@ const CATEGORIES = [
   { id: "taschen", label: "Taschen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
   { id: "kleidung-gestalten", label: "Kleidung selbst gestalten", exampleId: 19, blurb: "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
   { id: "baby-kind", label: "Baby & Kind", exampleId: 81, blurb: "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau." },
-  { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv." },
+  { id: "textilien", label: "Vorlagen von Kunden", exampleId: 18, blurb: "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst." },
   { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
   { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
@@ -791,6 +791,20 @@ function renderProducts(list) {
     const info = element("div", "product-info");
     info.append(element("h3", "product-name", product.name), element("p", "product-description", product.description));
     if (product.note) info.append(element("p", "product-note", product.note));
+    if (product.template) {
+      const target = products.find(item => item.id === product.templateFor);
+      const hint = element("p", "product-note template-note");
+      if (target) {
+        hint.append(document.createTextNode("Passender Artikel: "));
+        const link = document.createElement("a");
+        link.href = categoryUrl(target.category);
+        link.textContent = target.name + " (" + formatPrice(target) + ")";
+        hint.append(link);
+      } else {
+        hint.textContent = "Vorlage aus einem Kundenauftrag. Preis nennen wir dir auf Anfrage.";
+      }
+      info.append(hint);
+    }
     if (product.details) info.append(productDetails(product));
     if (!product.isSizeGuide) {
       const priceText = formatPrice(product);
