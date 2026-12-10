@@ -1203,6 +1203,50 @@ MOCKUPS["kinder-polo"] = kidProfile(MOCKUPS.polo, {
   notes: { vorne: "Gestrichelter Bereich: etwa 7 × 7 cm, Brust links.", hinten: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe)." }
 });
 
+const BZ11_IDS = ["bz-white", "bz-powder-pink", "bz-bubble-gum-pink", "bz-red", "bz-dusty-blue", "bz-nautical-navy", "bz-heather-grey-melange", "bz-black"];
+const F240K_IDS = ["fk-white", "fk-red", "fk-royal-blue", "fk-deep-navy", "fk-heather-grey", "fk-dark-grey-heather", "fk-black"];
+const PW_COLORS = [
+  { id: "pw-white", label: "White", hex: "#FFFFFF" },
+  { id: "pw-natural", label: "Natural", hex: "#EFE6D2" },
+  { id: "pw-khaki", label: "Khaki", hex: "#B9A77E" },
+  { id: "pw-red", label: "Red", hex: "#C8102E" },
+  { id: "pw-turquoise", label: "Turquoise", hex: "#1FA5B8" },
+  { id: "pw-royal", label: "Royal", hex: "#1F4FB5" },
+  { id: "pw-navy", label: "Navy", hex: "#1C2340" },
+  { id: "pw-black", label: "Black", hex: "#111111" }
+];
+const APRON_BODY = "M 150 70 L 250 70 L 250 160 C 262 175 278 182 300 186 L 306 440 Q 306 448 298 448 L 102 448 Q 94 448 94 440 L 100 186 C 122 182 138 175 150 160 Z";
+const APRON_ART = {
+  vorne: {
+    body: APRON_BODY,
+    cord: "M 152 72 C 156 26 244 26 248 72 M 100 190 C 80 200 66 214 60 236 M 300 190 C 320 200 334 214 340 236",
+    hem: "M 150 80 L 250 80 M 102 438 L 298 438",
+    foldA: "M 140 300 C 146 340 144 380 138 420",
+    foldB: "M 260 300 C 254 340 256 380 262 420"
+  }
+};
+MOCKUPS["baby-langarm"] = kidProfile(MOCKUPS.langarm, {
+  colors: BZ_COLORS.filter(function (c) { return BZ11_IDS.indexOf(c.id) !== -1; }), defaultColor: "bz-white", colorLegend: "Shirt-Farbe", frontOnly: true,
+  areas: { vorne: { x: 155, y: 170, w: 90, h: 90 }, hinten: { x: 155, y: 170, w: 90, h: 90 } },
+  aria: { vorne: "Baby-Langarmshirt Vorderseite" },
+  notes: null, note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust."
+});
+MOCKUPS["kinder-langarm"] = kidProfile(MOCKUPS.langarm, {
+  colors: FK_COLORS.filter(function (c) { return F240K_IDS.indexOf(c.id) !== -1; }), defaultColor: "fk-white", colorLegend: "Shirt-Farbe",
+  aria: { vorne: "Kinder-Langarmshirt Vorderseite", hinten: "Kinder-Langarmshirt Rückseite" },
+  notes: { vorne: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe).", hinten: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe)." }
+});
+MOCKUPS.schuerze = {
+  colors: PW_COLORS, defaultColor: "pw-black", defaultFoil: "weiss", colorLegend: "Schürzenfarbe", frontOnly: true,
+  areas: { vorne: { x: 140, y: 140, w: 120, h: 140 } },
+  art: APRON_ART,
+  places: { vorne: "Brust" },
+  aria: { vorne: "Küchenschürze Vorderseite" },
+  note: "Gestrichelter Bereich: etwa 22 × 26 cm auf Latz und Brust.",
+  shadow: { cx: 200, cy: 456, rx: 110, ry: 5, opacity: 0.07 },
+  stroke: 1.5,
+  depth: false
+};
 MOCKUPS.kappe.photos = photoSet("kappe", 330, [0.5, 0.38], null);
 MOCKUPS["kappe-kinder"].photos = MOCKUPS.kappe.photos;
 MOCKUPS["baby-shirt"].photos = photoSet("baby-shirt", 320, [0.5, 0.42], null);
