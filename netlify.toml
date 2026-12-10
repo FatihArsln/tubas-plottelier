@@ -29,6 +29,7 @@
   status = 404
   force = true
 
+# Hinweis: plottelier.de läuft über GitHub Pages. Diese Regeln wirken nur in den Netlify-Vorschauen.
 # Alte Adresse /shirts-gestalten/ dauerhaft auf die neue Seite umleiten (301 statt Meta-Refresh).
 [[redirects]]
   from = "/shirts-gestalten"
