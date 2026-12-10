@@ -28,3 +28,38 @@
   to = "/404"
   status = 404
   force = true
+
+# Alte Adresse /shirts-gestalten/ dauerhaft auf die neue Seite umleiten (301 statt Meta-Refresh).
+[[redirects]]
+  from = "/shirts-gestalten"
+  to = "/kleidung-gestalten/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/shirts-gestalten/*"
+  to = "/kleidung-gestalten/"
+  status = 301
+  force = true
+
+# Sicherheits-Header für alle Seiten (die Meta-CSP in den HTML-Dateien bleibt zusätzlich bestehen).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+
+# Bilder und Schriften eine Woche im Browser zwischenspeichern.
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
