@@ -2003,6 +2003,26 @@ function createGarmentPreview(mockupId) {
   const art = profile.art.vorne;
   const color = profile.colors.find(function (item) { return item.id === profile.defaultColor; }) || profile.colors[0];
   const hex = color.hex;
+  const cardPhoto = photoFor(profile, "vorne");
+  if (cardPhoto) {
+    const box = svgNode("svg", { class: "garment-glyph", viewBox: "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h, role: "img" });
+    box.setAttribute("aria-label", profile.aria.vorne);
+    box.append(svgNode("ellipse", { cx: "200", cy: String(cardPhoto.y + cardPhoto.h + 3), rx: String(Math.round(cardPhoto.w * 0.34)), ry: "8", fill: "#000", opacity: "0.07" }));
+    const img = svgNode("image", { x: String(cardPhoto.x), y: String(cardPhoto.y), width: String(cardPhoto.w), height: String(cardPhoto.h), preserveAspectRatio: "none", visibility: "hidden" });
+    box.append(img);
+    let tries = 0;
+    (function fill() {
+      const url = tintedUrl(cardPhoto, hex);
+      if (url) {
+        img.setAttribute("href", url);
+        img.removeAttribute("visibility");
+      } else if (tries < 60) {
+        tries += 1;
+        setTimeout(fill, 150);
+      }
+    })();
+    return box;
+  }
   const dark = isDarkHex(hex);
   const shade = dark ? mixHex(hex, "#ffffff", 0.18) : mixHex(hex, "#000000", 0.16);
   const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
