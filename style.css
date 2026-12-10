@@ -5281,3 +5281,87 @@ a.back-link::before {
 .footer-withdraw {
   font-weight: 700;
 }
+
+/* ===== Review-Verbesserungen Dez. 2026 (2) ===== */
+
+/* Hero am Handy: Foto groß über dem Text statt briefmarkengroß daneben */
+@media (max-width: 599.98px) {
+  .shop-home .hero-intro {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .shop-home .hero-photo {
+    width: 100%;
+  }
+  .shop-home .hero-photo picture,
+  .shop-home .hero-photo img {
+    aspect-ratio: 4 / 3;
+    object-position: center 58%;
+    border-radius: 20px;
+  }
+}
+
+/* Hero am Tablet: Foto daneben, aber deutlich größer */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .shop-home .hero-intro {
+    gap: 1.5rem;
+  }
+  .shop-home .hero-photo {
+    width: 240px;
+  }
+}
+
+/* Vorteile im Hero gut lesbar */
+.hero-points {
+  font-size: 0.85rem;
+}
+@media (min-width: 960px) {
+  .shop-home .hero-points {
+    font-size: 0.95rem;
+  }
+}
+
+/* Fußzeile: Link „zzgl. Versand“ im Fließtext ohne Abstand vor dem Punkt */
+.footer-content .price-tax-note a {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Kontaktformular */
+.form-honeypot {
+  display: none;
+}
+#contactForm .form-note {
+  margin: 0.6rem 0 0;
+  color: var(--anthrazit-soft);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* Über uns: Stichpunkte */
+.about-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-facts li {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--altrosa-light, #e8cdd5);
+  border-radius: var(--radius-pill, 999px);
+  background: #fff;
+  color: var(--altrosa-ink, #8A4A60);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+#contactForm .form-note a {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+}

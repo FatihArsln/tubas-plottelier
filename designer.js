@@ -2321,6 +2321,8 @@ function buildZoomButton() {
   const button = element("button", "designer-zoom");
   button.type = "button";
   button.id = "designerZoom";
+  button.setAttribute("aria-label", "Vorschau vergrößern");
+  button.setAttribute("aria-pressed", "false");
   const icon = svgNode("svg", { viewBox: "0 0 24 24", width: "22", height: "22", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "aria-hidden": "true" });
   icon.append(
     svgNode("circle", { cx: "10.5", cy: "10.5", r: "6.5" }),

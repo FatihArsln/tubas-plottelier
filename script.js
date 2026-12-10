@@ -1431,16 +1431,7 @@ function setupEventListeners() {
       closeCart();
     }
   });
-  document.getElementById("contactForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-    const name = document.getElementById("contactName")?.value || "";
-    const email = document.getElementById("contactEmail")?.value || "";
-    const msg = document.getElementById("contactMessage")?.value || "";
-    const wish = (document.getElementById("contactWish")?.value || "").trim();
-    const subject = encodeURIComponent("Anfrage von " + name);
-    const body = encodeURIComponent("Name: " + name + "\nE-Mail: " + email + (wish ? "\nWunschtermin: " + wish : "") + "\n\n" + msg);
-    window.location.href = "mailto:" + CONTACT_EMAIL + "?subject=" + subject + "&body=" + body;
-  });
+  // Kontaktformular wird über Netlify Forms verschickt (kein mailto mehr).
   document.getElementById("sendRequestBtn")?.addEventListener("click", () => {
     const body = encodeURIComponent(selectionInquiryText());
     window.location.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Produktanfrage Plottelier") + "&body=" + body;
