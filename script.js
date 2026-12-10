@@ -43,16 +43,16 @@ function init() {
   setupFloatButton();
   setupEventListeners();
   updateCartDisplay();
+  const pageCategory = document.body.dataset.category;
   const start = location.hash.replace(/^#/, "");
-  if (CATEGORIES.some(category => category.id === start)) {
-    history.replaceState({ view: "category", category: start }, "", "#" + start);
-    openCategory(start, { historyMode: "none" });
-  } else {
-    history.replaceState({ view: "overview" }, "", location.pathname + location.search);
-    showOverview({ historyMode: "none" });
-    if (start === "anfrage" || start === "bestellung" || start === "konditionen" || start === "faq" || start === "versand" || start === "ueber-mich") {
-      document.getElementById(start)?.scrollIntoView();
-    }
+  if (pageCategory && CATEGORIES.some(category => category.id === pageCategory)) {
+    openCategory(pageCategory, { historyMode: "none" });
+    if (start) document.getElementById(start)?.scrollIntoView();
+  } else if (CATEGORIES.some(category => category.id === start)) {
+    // Ältere Links wie plottelier.de/#taschen führen zur eigenen Seite des Bereichs.
+    location.replace(categoryUrl(start));
+  } else if (start) {
+    document.getElementById(start)?.scrollIntoView();
   }
 }
 
@@ -280,21 +280,22 @@ function productAlt(product, index) {
   return product.name || "";
 }
 
+function categoryUrl(id) {
+  return "/" + id + "/";
+}
+
 function renderCategoryBar() {
   const nav = document.getElementById("kategorien");
   if (!nav) return;
   nav.replaceChildren();
   CATEGORIES.forEach(category => {
-    const button = document.createElement("button");
-    button.type = "button";
+    const button = document.createElement("a");
+    button.href = categoryUrl(category.id);
     button.className = "category-link";
     button.dataset.category = category.id;
     button.append(element("span", "category-name", category.label));
     const hint = categoryFromPrice(category.id);
     if (hint) button.append(element("span", "category-price", hint));
-    button.addEventListener("click", () => {
-      if (currentCategory !== category.id) openCategory(category.id, { historyMode: "push", focusBack: false });
-    });
     nav.append(button);
   });
 }
@@ -304,8 +305,8 @@ function renderAreaTiles() {
   if (!nav) return;
   nav.replaceChildren();
   CATEGORIES.forEach(category => {
-    const button = document.createElement("button");
-    button.type = "button";
+    const button = document.createElement("a");
+    button.href = categoryUrl(category.id);
     button.className = "area-tile";
     button.dataset.category = category.id;
     const example = products.find(product => product.id === category.exampleId);
@@ -323,7 +324,6 @@ function renderAreaTiles() {
     const hint = categoryFromPrice(category.id);
     if (hint) caption.append(element("span", "area-tile-price", hint));
     button.append(frame, caption);
-    button.addEventListener("click", () => openCategory(category.id, { historyMode: "push", focusBack: false }));
     nav.append(button);
   });
 }
@@ -1124,13 +1124,18 @@ function setupFloatButton() {
   window.addEventListener("resize", updateFloat);
 }
 
+function pageHasOwnUrl() {
+  return Boolean(document.body.dataset.category);
+}
+
 function openCategory(id, options) {
   const settings = options || {};
   const category = CATEGORIES.find(item => item.id === id);
   if (!category || typeof products === "undefined") return;
   const list = productsIn(id);
   currentCategory = id;
-  document.getElementById("uebersicht").hidden = true;
+  const overviewBox = document.getElementById("uebersicht");
+  if (overviewBox) overviewBox.hidden = true;
   document.getElementById("kategorie").hidden = false;
   document.getElementById("categoryTitle").textContent = category.label;
   const countText = list.length === 1 ? "1 Beispiel" : list.length + " Beispiele";
@@ -1141,7 +1146,7 @@ function openCategory(id, options) {
   if (settings.historyMode === "push") {
     history.pushState({ view: "category", category: id }, "", "#" + id);
   }
-  window.scrollTo(0, 0);
+  if (!pageHasOwnUrl()) window.scrollTo(0, 0);
   updateFloat();
   if (settings.focusBack) document.getElementById("backToOverview")?.focus();
 }
@@ -1151,7 +1156,8 @@ function showOverview(options) {
   const returnTo = settings.focusCategory ? currentCategory : null;
   currentCategory = null;
   markCategory(null);
-  document.getElementById("uebersicht").hidden = false;
+  const overviewBack = document.getElementById("uebersicht");
+  if (overviewBack) overviewBack.hidden = false;
   document.getElementById("kategorie").hidden = true;
   document.getElementById("productsGrid")?.replaceChildren();
   if (settings.historyMode === "push") {
@@ -1392,19 +1398,6 @@ function closeCart() {
 }
 
 function setupEventListeners() {
-  document.getElementById("homeLink")?.addEventListener("click", event => {
-    event.preventDefault();
-    if (currentCategory) showOverview({ historyMode: "push" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  document.getElementById("backToOverview")?.addEventListener("click", () => {
-    showOverview({ historyMode: "push", focusCategory: true });
-  });
-  window.addEventListener("popstate", event => {
-    const state = event.state;
-    if (state && state.view === "category") openCategory(state.category, { historyMode: "none" });
-    else showOverview({ historyMode: "none" });
-  });
   document.getElementById("cartHeaderBtn")?.addEventListener("click", openCart);
   document.getElementById("closeCartBtn")?.addEventListener("click", closeCart);
   document.getElementById("cartPopupBackground")?.addEventListener("click", closeCart);
