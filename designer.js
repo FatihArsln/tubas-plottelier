@@ -986,7 +986,7 @@ MOCKUPS.kappe = {
   defaultFoil: "schwarz",
   colorLegend: "Kappenfarbe",
   frontOnly: true,
-  areas: { vorne: { x: 146, y: 196, w: 108, h: 66 } },
+  areas: { vorne: { x: 146, y: 196, w: 130, h: 76 } },
   art: CAP_ART,
   places: { vorne: "Stirnseite" },
   aria: { vorne: "Kappe Vorderseite" },
@@ -996,7 +996,7 @@ MOCKUPS.kappe = {
   depth: false
 };
 MOCKUPS["kappe-kinder"] = Object.assign({}, MOCKUPS.kappe, {
-  areas: { vorne: { x: 154, y: 202, w: 92, h: 56 } },
+  areas: { vorne: { x: 154, y: 202, w: 112, h: 64 } },
   aria: { vorne: "Kinderkappe Vorderseite" },
   note: "Gestrichelter Bereich: etwa 8 × 5 cm auf der Stirnseite."
 });
@@ -1008,7 +1008,7 @@ const PHOTO_SIZES = {
   "hoodie-vorne": [601, 760], "hoodie-hinten": [597, 760],
   "jacke-vorne": [615, 760], "jacke-hinten": [617, 760],
   "fleece-vorne": [593, 760], "fleece-hinten": [592, 760],
-  "baby-shirt-vorne": [658, 554], "baby-body-vorne": [742, 656], "laetzchen-vorne": [476, 620], "anglerhut-vorne": [649, 463]
+  "baby-shirt-vorne": [658, 554], "baby-body-vorne": [742, 656], "laetzchen-vorne": [476, 620], "anglerhut-vorne": [649, 463], "kappe-vorne": [743, 720]
 };
 
 const PHOTO_ZOOM = 1.15;
@@ -1203,6 +1203,8 @@ MOCKUPS["kinder-polo"] = kidProfile(MOCKUPS.polo, {
   notes: { vorne: "Gestrichelter Bereich: etwa 7 × 7 cm, Brust links.", hinten: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe)." }
 });
 
+MOCKUPS.kappe.photos = photoSet("kappe", 330, [0.5, 0.38], null);
+MOCKUPS["kappe-kinder"].photos = MOCKUPS.kappe.photos;
 MOCKUPS["baby-shirt"].photos = photoSet("baby-shirt", 320, [0.5, 0.42], null);
 MOCKUPS["baby-body"].photos = photoSet("baby-body", 320, [0.5, 0.4], null);
 MOCKUPS.laetzchen.photos = photoSet("laetzchen", 250, [0.5, 0.62], null);
