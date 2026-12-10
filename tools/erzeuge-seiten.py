@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt aus index.html je eine eigene Seite pro Bereich (taschen/, shirts-gestalten/ usw.).
+"""Erzeugt aus index.html je eine eigene Seite pro Bereich (taschen/, kleidung-gestalten/ usw.).
 
 Aufruf im Projektordner:  python3 tools/erzeuge-seiten.py
 Nach Änderungen an index.html oder den Bereichstexten einmal ausführen und die Ergebnisse mit einchecken.
@@ -12,7 +12,7 @@ SITE = "https://plottelier.de"
 
 AREAS = {
     "taschen": ("Jutetaschen mit Namen und Motiv", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Selbst gestalten, Entwurf vorab, Versand deutschlandweit."),
-    "shirts-gestalten": ("Shirts, Hoodies und Jacken selbst gestalten", "T-Shirt, Langarm, Polo, Hoodie, Softshell und Fleece mit deinem Text, vorne und hinten. Vorschau in vielen Farben, Entwurf vorab."),
+    "kleidung-gestalten": ("Kleidung selbst gestalten: Shirts, Hoodies, Jacken", "T-Shirt, Langarm, Polo, Hoodie, Softshell und Fleece mit deinem Text, vorne und hinten. Vorschau in vielen Farben, Entwurf vorab."),
     "textilien": ("Textilien mit Namen: Bodys, Caps, Schürzen", "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
     "geschenke": ("Personalisierte Geschenke: Tassen, Flaschen und mehr", "Tassen, Flaschen und Kästchen, persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so."),
     "events": ("Hochzeit und Verlobung: Spiegel, Tablett, Tassen", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
@@ -72,5 +72,24 @@ def main():
         print("geschrieben:", slug + "/index.html")
 
 
+LEGACY = {"shirts-gestalten": "kleidung-gestalten"}
+
+
+def legacy_pages():
+    for old, new in LEGACY.items():
+        out = ROOT / old
+        out.mkdir(exist_ok=True)
+        (out / "index.html").write_text(
+            '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8" />'
+            '<title>Weiterleitung | Plottelier</title>'
+            '<meta name="robots" content="noindex" />'
+            '<link rel="canonical" href="%s/%s/" />'
+            '<meta http-equiv="refresh" content="0; url=/%s/" /></head>'
+            '<body><p><a href="/%s/">Weiter zur neuen Seite</a></p></body></html>' % (SITE, new, new, new),
+            encoding="utf-8")
+        print("Weiterleitung:", old)
+
+
 if __name__ == "__main__":
     main()
+    legacy_pages()

@@ -6,7 +6,7 @@ const ORDER_HINT = "Die Bestellung erfolgt individuell per WhatsApp oder E\u2011
 
 const CATEGORIES = [
   { id: "taschen", label: "Taschen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
-  { id: "shirts-gestalten", label: "Shirts selbst gestalten", exampleId: 19, blurb: "Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
+  { id: "kleidung-gestalten", label: "Kleidung selbst gestalten", exampleId: 19, blurb: "Shirts, Polos, Hoodies und Jacken: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
   { id: "textilien", label: "Textilien", exampleId: 18, blurb: "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv." },
   { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
@@ -44,7 +44,9 @@ function init() {
   setupEventListeners();
   updateCartDisplay();
   const pageCategory = document.body.dataset.category;
-  const start = location.hash.replace(/^#/, "");
+  const legacy = { "shirts-gestalten": "kleidung-gestalten" };
+  const rawStart = location.hash.replace(/^#/, "");
+  const start = legacy[rawStart] || rawStart;
   if (pageCategory && CATEGORIES.some(category => category.id === pageCategory)) {
     openCategory(pageCategory, { historyMode: "none" });
     if (start) document.getElementById(start)?.scrollIntoView();
