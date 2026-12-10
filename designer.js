@@ -684,11 +684,16 @@ const BAG_COLORS = [
   { id: "schwarz", label: "Schwarz", hex: "#1c1c1c" },
   { id: "weiss", label: "Weiß", hex: "#f6f3ee" }
 ];
-const BAG_BODY = "M 120 228 H 280 A 8 8 0 0 1 288 236 V 416 A 8 8 0 0 1 280 424 H 120 A 8 8 0 0 1 112 416 V 236 A 8 8 0 0 1 120 228 Z";
-const BAG_RIM = "M 120 228 H 280 A 8 8 0 0 1 288 236 V 248 H 112 V 236 A 8 8 0 0 1 120 228 Z";
-const BAG_HANDLE_L = "M 128 250 L 128 148 C 128 100 176 100 176 148 L 176 250 L 168 250 L 168 152 C 168 112 136 112 136 152 L 136 250 Z";
-const BAG_HANDLE_R = "M 224 250 L 224 148 C 224 100 272 100 272 148 L 272 250 L 264 250 L 264 152 C 264 112 232 112 232 152 L 232 250 Z";
-const BAG_STITCH = "M 126 234 H 138 M 126 241 H 138 M 128 232 V 243 M 132 232 V 243 M 136 232 V 243 M 166 234 H 178 M 166 241 H 178 M 168 232 V 243 M 172 232 V 243 M 176 232 V 243 M 222 234 H 234 M 222 241 H 234 M 224 232 V 243 M 228 232 V 243 M 232 232 V 243 M 262 234 H 274 M 262 241 H 274 M 264 232 V 243 M 268 232 V 243 M 272 232 V 243";
+const BAG_BODY = "M 116 228 H 284 A 4 4 0 0 1 288 232 V 420 A 4 4 0 0 1 284 424 H 116 A 4 4 0 0 1 112 420 V 232 A 4 4 0 0 1 116 228 Z";
+const BAG_RIM = "M 116 228 H 284 A 4 4 0 0 1 288 232 V 244 H 112 V 232 A 4 4 0 0 1 116 228 Z";
+const BAG_HANDLE_L = "M 128 250 V 172 C 128 118 180 118 180 172 V 250 H 170 V 174 C 170 132 138 132 138 174 V 250 Z";
+const BAG_HANDLE_R = "M 220 250 V 172 C 220 118 272 118 272 172 V 250 H 262 V 174 C 262 132 230 132 230 174 V 250 Z";
+const BAG_HANDLE_GLINT = "M 131 225 V 173 C 131 124 177 124 177 173 V 225 M 223 225 V 173 C 223 124 269 124 269 173 V 225";
+const BAG_TABS = "M 128 236 H 138 V 262 H 128 Z M 170 236 H 180 V 262 H 170 Z M 220 236 H 230 V 262 H 220 Z M 262 236 H 272 V 262 H 262 Z";
+const BAG_STITCH = "M 129.5 249 H 136.5 M 129.5 255 H 136.5 M 171.5 249 H 178.5 M 171.5 255 H 178.5 M 221.5 249 H 228.5 M 221.5 255 H 228.5 M 263.5 249 H 270.5 M 263.5 255 H 270.5";
+const BAG_HEM_STITCH = "M 117 239 H 120 M 123 239 H 126 M 129 239 H 132 M 135 239 H 138 M 141 239 H 144 M 147 239 H 150 M 153 239 H 156 M 159 239 H 162 M 165 239 H 168 M 171 239 H 174 M 177 239 H 180 M 183 239 H 186 M 189 239 H 192 M 195 239 H 198 M 201 239 H 204 M 207 239 H 210 M 213 239 H 216 M 219 239 H 222 M 225 239 H 228 M 231 239 H 234 M 237 239 H 240 M 243 239 H 246 M 249 239 H 252 M 255 239 H 258 M 261 239 H 264 M 267 239 H 270 M 273 239 H 276 M 279 239 H 282";
+const BAG_TONE = "M 112 244 H 288 V 252 H 112 Z M 112 244 H 125 C 122 320 122 380 124 424 H 116 A 4 4 0 0 1 112 420 Z M 288 244 H 275 C 278 320 278 380 276 424 H 284 A 4 4 0 0 0 288 420 Z M 112 410 C 160 414 240 414 288 410 V 420 A 4 4 0 0 1 284 424 H 116 A 4 4 0 0 1 112 420 Z";
+const BAG_GUSSET = "M 121 250 C 119 320 119 380 121 416 M 279 250 C 281 320 281 380 279 416 M 120 417 C 160 420 240 420 280 417";
 const WEAVE_TILE = "M 0 1.6 H 2.1 M 3.3 4.5 H 6 M 1.3 0 V 2.1 M 4.6 3.1 V 6";
 const BAG_AREAS = {
   vorne: { x: 140, y: 262, w: 120, h: 146 },
@@ -701,7 +706,12 @@ const BAG_ART = {
     handleR: BAG_HANDLE_R,
     weave: BAG_BODY,
     rim: BAG_RIM,
-    stitch: BAG_STITCH
+    tabs: BAG_TABS,
+    stitch: BAG_STITCH,
+    hemStitch: BAG_HEM_STITCH,
+    tone: BAG_TONE,
+    gusset: BAG_GUSSET,
+    handleGlint: BAG_HANDLE_GLINT
   },
   hinten: {
     body: BAG_BODY,
@@ -709,8 +719,13 @@ const BAG_ART = {
     handleR: BAG_HANDLE_R,
     weave: BAG_BODY,
     rim: BAG_RIM,
+    tabs: BAG_TABS,
     stitch: BAG_STITCH,
-    seam: "M 200 254 L 200 408"
+    hemStitch: BAG_HEM_STITCH,
+    tone: BAG_TONE,
+    gusset: BAG_GUSSET,
+    handleGlint: BAG_HANDLE_GLINT,
+    seam: "M 200 266 L 200 408"
   }
 };
 const BASIC_COLORS = [
@@ -1104,8 +1119,13 @@ const MOCKUP_DECO = [
   { id: "garmentButtons", key: "buttons", width: 1.35, ink: "shade" },
   { id: "garmentCord", key: "cord", width: 1.25, ink: "shade" },
   { id: "bagWeave", key: "weave", mode: "pattern" },
+  { id: "bagTone", key: "tone", mode: "tone" },
+  { id: "bagGusset", key: "gusset", width: 1.6, ink: "whisper" },
   { id: "bagRim", key: "rim", mode: "solid" },
-  { id: "bagStitch", key: "stitch", width: 1.05, ink: "stitch" },
+  { id: "bagHemStitch", key: "hemStitch", width: 1, ink: "stitch" },
+  { id: "bagTabs", key: "tabs", mode: "solid" },
+  { id: "bagStitch", key: "stitch", width: 1, ink: "stitch" },
+  { id: "bagHandleGlint", key: "handleGlint", width: 1.6, ink: "glint" },
   { id: "bagSeam", key: "seam", width: 1.15, ink: "line" }
 ];
 
@@ -1342,6 +1362,11 @@ function paintDeco(slot, art, color, shade, line) {
     node.setAttribute("stroke", "none");
     return;
   }
+  if (slot.mode === "tone") {
+    node.setAttribute("fill", toneFill(color.hex));
+    node.setAttribute("stroke", "none");
+    return;
+  }
   if (slot.mode === "under" || slot.mode === "solid") {
     node.setAttribute("fill", shade);
     node.setAttribute("stroke", "none");
@@ -1352,9 +1377,16 @@ function paintDeco(slot, art, color, shade, line) {
   node.setAttribute("stroke-width", String(slot.width));
 }
 
+function toneFill(hex) {
+  if (isDarkHex(hex)) return "rgba(255,255,255,0.05)";
+  if (String(hex).toLowerCase() === "#f6f3ee") return "rgba(60,50,40,0.035)";
+  return "rgba(60,35,10,0.07)";
+}
+
 function decoStroke(kind, color, shade, line) {
   if (kind === "stitch") return stitchStroke(color.hex);
   if (kind === "whisper") return whisperStroke(color.hex);
+  if (kind === "glint") return isDarkHex(color.hex) ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.32)";
   if (kind === "weave") return weaveStroke(color.hex);
   return kind === "shade" ? shade : line;
 }
@@ -1898,6 +1930,10 @@ function renderShirtCanvas(side) {
       ctx.fill(new Path2D(art[slot.key]));
       return;
     }
+    if (slot.mode === "tone") {
+      drawCanvasPath(ctx, art[slot.key], toneFill(color.hex), null, 0);
+      return;
+    }
     if (slot.mode === "solid") {
       drawCanvasPath(ctx, art[slot.key], shade, null, 0);
       return;
@@ -2000,7 +2036,7 @@ function buildShirtSvg() {
   svg.append(svgNode("path", { id: "shirtDepth", class: "shirt-deco", fill: "#000", opacity: "0.08", transform: "translate(0 6)" }));
   svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco", "stroke-linejoin": "round", "stroke-linecap": "round" }));
   svg.append(svgNode("image", { id: "shirtPhoto", class: "shirt-photo", visibility: "hidden", preserveAspectRatio: "none" }));
-  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "garmentRib", "garmentCuffBandL", "garmentCuffBandR", "shirtCuffL", "shirtCuffR", "shirtHem", "garmentPocket", "garmentPlacket", "garmentZipper", "garmentButtons", "garmentCord", "bagWeave", "bagRim", "bagStitch", "bagSeam"].forEach(function (id) {
+  ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "garmentRib", "garmentCuffBandL", "garmentCuffBandR", "shirtCuffL", "shirtCuffR", "shirtHem", "garmentPocket", "garmentPlacket", "garmentZipper", "garmentButtons", "garmentCord", "bagWeave", "bagTone", "bagGusset", "bagRim", "bagHemStitch", "bagTabs", "bagStitch", "bagHandleGlint", "bagSeam"].forEach(function (id) {
     svg.append(svgNode("path", { id: id, class: "shirt-deco", "stroke-linecap": "round", "stroke-linejoin": "round" }));
   });
   svg.append(svgNode("rect", {
@@ -2029,21 +2065,34 @@ function buildShirtSvg() {
 
 function createTotePreview() {
   const art = BAG_ART.vorne;
-  const hex = "#c6a56a";
+  const color = BAG_COLORS[0];
+  const hex = color.hex;
   const shade = mixHex(hex, "#000000", 0.16);
+  const line = mixHex(hex, "#000000", 0.3);
   const svg = svgNode("svg", { class: "bag-glyph", viewBox: "96 86 208 368" });
   const defs = svgNode("defs", {});
   const pattern = svgNode("pattern", { id: "toteWeaveCard", width: "6", height: "6", patternUnits: "userSpaceOnUse" });
   pattern.append(svgNode("path", { d: WEAVE_TILE, fill: "none", stroke: weaveStroke(hex), "stroke-width": "0.4" }));
   defs.append(pattern);
   svg.append(defs);
-  svg.append(svgNode("ellipse", { cx: "200", cy: "440", rx: "74", ry: "4.5", fill: "#000", opacity: "0.055" }));
-  svg.append(svgNode("path", { d: art.handleL, fill: shade }));
-  svg.append(svgNode("path", { d: art.handleR, fill: shade }));
-  svg.append(svgNode("path", { d: art.body, fill: hex, stroke: shade, "stroke-width": "1.4" }));
-  svg.append(svgNode("path", { d: art.weave, fill: "url(#toteWeaveCard)" }));
-  svg.append(svgNode("path", { d: art.rim, fill: shade }));
-  svg.append(svgNode("path", { d: art.stitch, fill: "none", stroke: stitchStroke(hex), "stroke-width": "1.05", "stroke-linecap": "round" }));
+  svg.append(svgNode("ellipse", { cx: "200", cy: "440", rx: "78", ry: "4.5", fill: "#000", opacity: "0.06" }));
+  MOCKUP_DECO.forEach(function (slot) {
+    if (slot.mode === "under" && art[slot.key]) svg.append(svgNode("path", { d: art[slot.key], fill: shade }));
+  });
+  svg.append(svgNode("path", { d: art.body, fill: hex, stroke: shade, "stroke-width": "1.4", "stroke-linejoin": "round" }));
+  MOCKUP_DECO.forEach(function (slot) {
+    const d = art[slot.key];
+    if (!d || slot.mode === "under") return;
+    if (slot.mode === "pattern") {
+      svg.append(svgNode("path", { d: d, fill: "url(#toteWeaveCard)" }));
+    } else if (slot.mode === "tone") {
+      svg.append(svgNode("path", { d: d, fill: toneFill(hex) }));
+    } else if (slot.mode === "solid") {
+      svg.append(svgNode("path", { d: d, fill: shade }));
+    } else {
+      svg.append(svgNode("path", { d: d, fill: "none", stroke: decoStroke(slot.ink, color, shade, line), "stroke-width": String(slot.width), "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    }
+  });
   return svg;
 }
 
@@ -2111,6 +2160,10 @@ function createGarmentPreview(mockupId) {
   });
   MOCKUP_DECO.forEach(function (slot) {
     if (!art[slot.key] || slot.mode === "under" || slot.mode === "pattern") return;
+    if (slot.mode === "tone") {
+      add(art[slot.key], { fill: toneFill(hex) });
+      return;
+    }
     if (slot.mode === "solid") {
       add(art[slot.key], { fill: shade });
       return;
