@@ -4745,3 +4745,47 @@ body.designer-open {
   font-size: 1.15rem;
   padding: 0.8rem 0.9rem;
 }
+
+.cart-item-previews {
+  display: flex;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.cart-item-previews img {
+  width: 56px;
+  height: auto;
+  border-radius: 8px;
+  background: var(--white);
+  border: 1px solid rgba(61, 61, 61, 0.1);
+}
+
+.cart-preview-save {
+  margin: 0.5rem 0;
+  text-align: center;
+}
+
+.cart-preview-save p {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  color: var(--anthrazit-soft);
+}
+
+.cart-preview-btn {
+  display: inline-block;
+}
+
+@media (max-width: 520px) {
+  .cart-item.has-preview {
+    flex-wrap: wrap;
+  }
+
+  .cart-item.has-preview .cart-item-info {
+    flex: 1 1 0;
+  }
+
+  .cart-item.has-preview .cart-item-actions {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+}

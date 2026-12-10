@@ -1743,6 +1743,21 @@ function shirtDesignRecord() {
   };
 }
 
+function cartPreviewData(side) {
+  try {
+    const full = renderShirtCanvas(side);
+    const small = document.createElement("canvas");
+    small.width = 440;
+    small.height = Math.round(440 * full.height / full.width);
+    const ctx = small.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(full, 0, 0, small.width, small.height);
+    return small.toDataURL("image/jpeg", 0.82);
+  } catch (error) {
+    return "";
+  }
+}
+
 function addShirtToCart() {
   const record = shirtDesignRecord();
   if (!record.text) {
@@ -1752,7 +1767,15 @@ function addShirtToCart() {
   }
   if (typeof addToCart !== "function" || !designState.product) return;
   const variant = selectedVariant();
+  const preview = {};
+  const frontShot = cartPreviewData("vorne");
+  if (frontShot) preview.vorne = frontShot;
+  if (placement.sides.hinten.items.length) {
+    const backShot = cartPreviewData("hinten");
+    if (backShot) preview.hinten = backShot;
+  }
   addToCart(designState.product, {
+    preview: preview,
     text: record.text,
     font: record.font ? record.font.id : "",
     fontLabel: record.font ? record.font.label : "",
