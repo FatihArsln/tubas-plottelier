@@ -922,6 +922,143 @@ MOCKUPS.fleece = Object.assign({}, MOCKUPS.jacke, {
   aria: { vorne: "Fleecejacke Vorderseite", hinten: "Fleecejacke Rückseite" }
 });
 
+const PHOTO_SIZES = {
+  "shirt-vorne": [721, 760], "shirt-hinten": [737, 760],
+  "langarm-vorne": [760, 672], "langarm-hinten": [619, 760],
+  "polo-vorne": [570, 760], "polo-hinten": [570, 760],
+  "hoodie-vorne": [601, 760], "hoodie-hinten": [597, 760],
+  "jacke-vorne": [615, 760], "jacke-hinten": [617, 760],
+  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760]
+};
+
+const PHOTO_ZOOM = 1.15;
+
+function photoSet(key, dw, front, back) {
+  dw = Math.round(dw * PHOTO_ZOOM);
+  const make = function (side, spot) {
+    const size = PHOTO_SIZES[key + "-" + side];
+    const dh = Math.round(dw * size[1] / size[0]);
+    return {
+      src: "img/kleidung/" + key + "-" + side + ".webp",
+      x: Math.round(200 - dw / 2), y: Math.round(238 - dh / 2), w: dw, h: dh,
+      ax: spot[0], ay: spot[1], k: PHOTO_ZOOM
+    };
+  };
+  return { vorne: make("vorne", front), hinten: make("hinten", back) };
+}
+
+MOCKUPS.shirt.photos = photoSet("shirt", 300, [0.5, 0.4], [0.5, 0.36]);
+MOCKUPS.langarm.photos = photoSet("langarm", 340, [0.5, 0.4], [0.5, 0.36]);
+MOCKUPS.polo.photos = photoSet("polo", 300, [0.62, 0.3], [0.5, 0.34]);
+MOCKUPS.hoodie.photos = photoSet("hoodie", 310, [0.5, 0.5], [0.5, 0.48]);
+MOCKUPS.jacke.photos = photoSet("jacke", 310, [0.64, 0.3], [0.5, 0.36]);
+MOCKUPS.heavy.photos = MOCKUPS.hoodie.photos;
+MOCKUPS.fleece.photos = photoSet("fleece", 305, [0.64, 0.3], [0.5, 0.36]);
+
+function photoFor(profile, side) {
+  return profile && profile.photos ? (profile.photos[side] || profile.photos.vorne) : null;
+}
+
+const photoCache = {};
+
+function loadPhoto(src) {
+  let entry = photoCache[src];
+  if (!entry) {
+    entry = photoCache[src] = { img: new Image(), ready: false, tints: {}, ref: 1 };
+    entry.img.onload = function () {
+      entry.ready = true;
+      const probe = document.createElement("canvas");
+      probe.width = entry.img.naturalWidth;
+      probe.height = entry.img.naturalHeight;
+      const pctx = probe.getContext("2d");
+      pctx.drawImage(entry.img, 0, 0);
+      const data = pctx.getImageData(0, 0, probe.width, probe.height).data;
+      const hist = new Uint32Array(256);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 250) continue;
+        hist[Math.round(data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114)] += 1;
+        count += 1;
+      }
+      let acc = 0;
+      for (let v = 255; v >= 0; v -= 1) {
+        acc += hist[v];
+        if (acc > count * 0.2) { entry.ref = Math.max(v, 1) / 255; break; }
+      }
+      entry.pixels = data;
+      entry.width = probe.width;
+      entry.height = probe.height;
+      if (typeof entry.onready === "function") entry.onready();
+    };
+    entry.img.onerror = function () {
+      entry.failed = true;
+      if (placement.active) paintShirt();
+    };
+    entry.img.src = src;
+  }
+  return entry;
+}
+
+function tintedPhoto(photo, hex) {
+  const entry = loadPhoto(photo.src);
+  if (!entry.ready) {
+    entry.onready = function () { if (placement.active) paintShirt(); };
+    return null;
+  }
+  if (entry.tints[hex]) return entry.tints[hex];
+  const base = hexRgb(hex);
+  const lum = (base.r * 0.299 + base.g * 0.587 + base.b * 0.114) / 255;
+  const dark = Math.pow(1 - lum, 1.5);
+  const gain = 1 + dark * 1.4;
+  const lift = dark * 30;
+  const canvas = document.createElement("canvas");
+  canvas.width = entry.width;
+  canvas.height = entry.height;
+  const ctx = canvas.getContext("2d");
+  const out = ctx.createImageData(entry.width, entry.height);
+  const src = entry.pixels;
+  const dst = out.data;
+  for (let i = 0; i < src.length; i += 4) {
+    const l = (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114) / 255;
+    let d = l / entry.ref - 1;
+    if (d > 0.08) d = 0.08;
+    const k = 1 + d * gain;
+    const extra = lift * Math.max(0, 1 + d * 4);
+    const wash = 1 - dark;
+    dst[i] = Math.max(0, Math.min(255, base.r * k + extra * (1 - 0.5 * wash) * 0.9));
+    dst[i + 1] = Math.max(0, Math.min(255, base.g * k + extra * 0.9));
+    dst[i + 2] = Math.max(0, Math.min(255, base.b * k + extra * 0.9));
+    dst[i + 3] = src[i + 3];
+  }
+  ctx.putImageData(out, 0, 0);
+  entry.tints[hex] = canvas;
+  return canvas;
+}
+
+function tintedUrl(photo, hex) {
+  const canvas = tintedPhoto(photo, hex);
+  if (!canvas) return null;
+  if (canvas.photoUrl) return canvas.photoUrl;
+  if (!canvas.photoPending) {
+    canvas.photoPending = true;
+    canvas.toBlob(function (blob) {
+      if (blob) canvas.photoUrl = URL.createObjectURL(blob);
+      if (placement.active) paintShirt();
+    }, "image/png");
+  }
+  return null;
+}
+
+function photoArea(photo, base) {
+  const w = Math.round(base.w * photo.k);
+  const h = Math.round(base.h * photo.k);
+  return {
+    x: Math.round(photo.x + photo.ax * photo.w - w / 2),
+    y: Math.round(photo.y + photo.ay * photo.h - h / 2),
+    w: w, h: h
+  };
+}
+
 const MOCKUP_DECO = [
   { id: "bagHandleL", key: "handleL", mode: "under" },
   { id: "bagHandleR", key: "handleR", mode: "under" },
@@ -1006,8 +1143,11 @@ function garmentColor() {
 }
 
 function shirtArea(side) {
-  const areas = activeProfile().areas;
-  return areas[side] || areas.vorne;
+  const profile = activeProfile();
+  const areas = profile.areas;
+  const base = areas[side] || areas.vorne;
+  const photo = photoFor(profile, side);
+  return photo ? photoArea(photo, base) : base;
 }
 
 function currentItems() {
@@ -1202,6 +1342,22 @@ function paintShirt() {
   const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
   const body = document.getElementById("shirtBody");
   const depth = document.getElementById("shirtDepth");
+  const photo = photoFor(profile, placement.side);
+  const url = photo ? tintedUrl(photo, color.hex) : null;
+  const tinted = photo && photoCache[photo.src] && !photoCache[photo.src].failed ? photo : null;
+  const svgEl = document.getElementById("designerShirt");
+  const photoEl = document.getElementById("shirtPhoto");
+  svgEl.classList.toggle("is-photo", Boolean(tinted));
+  if (tinted) {
+    photoEl.setAttribute("x", String(photo.x));
+    photoEl.setAttribute("y", String(photo.y));
+    photoEl.setAttribute("width", String(photo.w));
+    photoEl.setAttribute("height", String(photo.h));
+    if (url) photoEl.setAttribute("href", url);
+    if (url || photoEl.getAttribute("href")) photoEl.removeAttribute("visibility");
+  } else {
+    photoEl.setAttribute("visibility", "hidden");
+  }
   MOCKUP_DECO.forEach(function (slot) {
     if (slot.mode === "under") paintDeco(slot, art, color, shade, line);
   });
@@ -1221,9 +1377,9 @@ function paintShirt() {
   });
   const shadow = document.getElementById("shirtShadow");
   if (shadow) {
-    shadow.setAttribute("cx", String(profile.shadow.cx));
-    shadow.setAttribute("cy", String(profile.shadow.cy));
-    shadow.setAttribute("rx", String(profile.shadow.rx));
+    shadow.setAttribute("cx", String(tinted ? 200 : profile.shadow.cx));
+    shadow.setAttribute("cy", String(tinted ? photo.y + photo.h + 3 : profile.shadow.cy));
+    shadow.setAttribute("rx", String(tinted ? Math.round(photo.w * 0.34) : profile.shadow.rx));
     shadow.setAttribute("ry", String(profile.shadow.ry));
     shadow.setAttribute("opacity", String(profile.shadow.opacity == null ? 0.08 : profile.shadow.opacity));
   }
@@ -1510,6 +1666,10 @@ function startShirt() {
   resetPlacement();
   placement.active = true;
   placement.profile = profile;
+  ["vorne", "hinten"].forEach(function (side) {
+    const photo = photoFor(profile, side);
+    if (photo) loadPhoto(photo.src);
+  });
   fillGarmentColors(profile);
   setRadio("designerShirt", profile.defaultColor);
   setRadio("designerColor", profile.defaultFoil);
@@ -1655,21 +1815,33 @@ function renderShirtCanvas(side) {
   const dark = isDarkHex(color.hex);
   const shade = dark ? mixHex(color.hex, "#ffffff", 0.18) : mixHex(color.hex, "#000000", 0.16);
   const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
+  const photo = photoFor(profile, side);
+  const tinted = photo ? tintedPhoto(photo, color.hex) : null;
+  if (tinted) {
+    ctx.fillStyle = "#f4efe9";
+    ctx.fillRect(0, 0, SHIRT_VIEW.w, SHIRT_VIEW.h);
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
+    ctx.beginPath();
+    ctx.ellipse(200, photo.y + photo.h + 3, photo.w * 0.34, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(tinted, photo.x, photo.y, photo.w, photo.h);
+  }
   MOCKUP_DECO.forEach(function (slot) {
-    if (slot.mode !== "under" || !art[slot.key]) return;
+    if (tinted || slot.mode !== "under" || !art[slot.key]) return;
     drawCanvasPath(ctx, art[slot.key], shade, null, 0);
   });
-  if (profile.depth !== false) {
+  if (profile.depth !== false && !tinted) {
     ctx.save();
     ctx.translate(0, 6);
     drawCanvasPath(ctx, art.body, "rgba(0,0,0,0.08)", null, 0);
     ctx.restore();
   }
-  drawCanvasPath(ctx, art.body, color.hex, shade, profile.stroke || 2);
+  if (!tinted) drawCanvasPath(ctx, art.body, color.hex, shade, profile.stroke || 2);
   const tile = juteTile(color.hex);
   const pattern = ctx.createPattern(tile, "repeat");
   MOCKUP_DECO.forEach(function (slot) {
-    if (!art[slot.key] || slot.mode === "under") return;
+    if (tinted || !art[slot.key] || slot.mode === "under") return;
     if (slot.mode === "pattern") {
       ctx.fillStyle = pattern;
       ctx.fill(new Path2D(art[slot.key]));
@@ -1770,12 +1942,13 @@ function buildShirtSvg() {
     role: "group",
     "aria-label": "T-Shirt Vorderseite"
   });
-  svg.append(svgNode("rect", { class: "shirt-deco", width: "400", height: "480", fill: "#f4efe9" }));
+  svg.append(svgNode("rect", { class: "shirt-deco shirt-bg", width: "400", height: "480", fill: "#f4efe9" }));
   svg.append(svgNode("ellipse", { id: "shirtShadow", class: "shirt-deco", cx: "200", cy: "412", rx: "108", ry: "12", fill: "#000", opacity: "0.08" }));
   svg.append(svgNode("path", { id: "bagHandleL", class: "shirt-deco" }));
   svg.append(svgNode("path", { id: "bagHandleR", class: "shirt-deco" }));
   svg.append(svgNode("path", { id: "shirtDepth", class: "shirt-deco", fill: "#000", opacity: "0.08", transform: "translate(0 6)" }));
   svg.append(svgNode("path", { id: "shirtBody", class: "shirt-deco", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  svg.append(svgNode("image", { id: "shirtPhoto", class: "shirt-photo", visibility: "hidden", preserveAspectRatio: "none" }));
   ["shirtFoldA", "shirtFoldB", "shirtFoldC", "shirtNeck", "garmentRib", "garmentCuffBandL", "garmentCuffBandR", "shirtCuffL", "shirtCuffR", "shirtHem", "garmentPocket", "garmentPlacket", "garmentZipper", "garmentButtons", "garmentCord", "bagWeave", "bagRim", "bagStitch", "bagSeam"].forEach(function (id) {
     svg.append(svgNode("path", { id: id, class: "shirt-deco", "stroke-linecap": "round", "stroke-linejoin": "round" }));
   });
@@ -1835,6 +2008,26 @@ function createGarmentPreview(mockupId) {
   const art = profile.art.vorne;
   const color = profile.colors.find(function (item) { return item.id === profile.defaultColor; }) || profile.colors[0];
   const hex = color.hex;
+  const cardPhoto = photoFor(profile, "vorne");
+  if (cardPhoto) {
+    const box = svgNode("svg", { class: "garment-glyph", viewBox: "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h, role: "img" });
+    box.setAttribute("aria-label", profile.aria.vorne);
+    box.append(svgNode("ellipse", { cx: "200", cy: String(cardPhoto.y + cardPhoto.h + 3), rx: String(Math.round(cardPhoto.w * 0.34)), ry: "8", fill: "#000", opacity: "0.07" }));
+    const img = svgNode("image", { x: String(cardPhoto.x), y: String(cardPhoto.y), width: String(cardPhoto.w), height: String(cardPhoto.h), preserveAspectRatio: "none", visibility: "hidden" });
+    box.append(img);
+    let tries = 0;
+    (function fill() {
+      const url = tintedUrl(cardPhoto, hex);
+      if (url) {
+        img.setAttribute("href", url);
+        img.removeAttribute("visibility");
+      } else if (tries < 60) {
+        tries += 1;
+        setTimeout(fill, 150);
+      }
+    })();
+    return box;
+  }
   const dark = isDarkHex(hex);
   const shade = dark ? mixHex(hex, "#ffffff", 0.18) : mixHex(hex, "#000000", 0.16);
   const line = dark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.16)";
@@ -2232,7 +2425,7 @@ function buildDialog() {
   const area = document.createElement("textarea");
   area.id = "designerText";
   area.className = "designer-text";
-  area.rows = 2;
+  area.rows = 3;
   area.maxLength = 18;
   area.placeholder = "Dein Text";
   area.setAttribute("aria-describedby", "designerCount designerHint");

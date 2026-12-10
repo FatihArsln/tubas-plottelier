@@ -4735,3 +4735,13 @@ body.designer-open {
   font-size: 0.7rem;
   color: var(--anthrazit-soft);
 }
+
+.designer-shirt.is-photo .shirt-deco:not(#shirtShadow):not(.shirt-bg) {
+  display: none;
+}
+
+.designer-dialog .designer-text {
+  min-height: 5.5rem;
+  font-size: 1.15rem;
+  padding: 0.8rem 0.9rem;
+}
