@@ -356,7 +356,7 @@ function bagMark(className) {
   return wrap;
 }
 
-const GARMENT_MARKS = ["shirt", "hoodie", "langarm", "polo", "jacke", "heavy", "fleece"];
+const GARMENT_MARKS = ["shirt", "hoodie", "langarm", "polo", "jacke", "heavy", "fleece", "kappe", "kappe-kinder"];
 
 function isGarmentMark(value) {
   return GARMENT_MARKS.indexOf(value) !== -1;

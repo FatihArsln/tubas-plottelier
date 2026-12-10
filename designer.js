@@ -725,6 +725,29 @@ const WORK_COLORS = BASIC_COLORS.concat([
   { id: "grau", label: "Grau", hex: "#8a8a8a" },
   { id: "navy", label: "Navy", hex: "#1d2b4a" }
 ]);
+const CAP_COLORS = [
+  { id: "bf-black", label: "Black", hex: "#111111" },
+  { id: "bf-bottle-green", label: "Bottle Green", hex: "#1F3D2F" },
+  { id: "bf-bright-red", label: "Bright Red", hex: "#D4202B" },
+  { id: "bf-bright-royal", label: "Bright Royal", hex: "#1F4FB5" },
+  { id: "bf-burgundy", label: "Burgundy", hex: "#6D1F2E" },
+  { id: "bf-classic-pink", label: "Classic Pink", hex: "#F2B6C6" },
+  { id: "bf-classic-red", label: "Classic Red", hex: "#C8102E" },
+  { id: "bf-emerald", label: "Emerald", hex: "#00875A" },
+  { id: "bf-french-navy", label: "French Navy", hex: "#1C2340" },
+  { id: "bf-fuchsia", label: "Fuchsia", hex: "#D6247C" },
+  { id: "bf-graphite-grey", label: "Graphite Grey", hex: "#4B4F54" },
+  { id: "bf-kelly-green", label: "Kelly Green", hex: "#2F9A41" },
+  { id: "bf-lime-green", label: "Lime Green", hex: "#8CC63F" },
+  { id: "bf-orange", label: "Orange", hex: "#F26B21" },
+  { id: "bf-purple", label: "Purple", hex: "#5B2C83" },
+  { id: "bf-sky-blue", label: "Sky Blue", hex: "#8EC5E8" },
+  { id: "bf-surf-blue", label: "Surf Blue", hex: "#2A8FC7" },
+  { id: "bf-white", label: "White", hex: "#FFFFFF" },
+  { id: "bf-yellow", label: "Yellow", hex: "#F7D417" }
+];
+const CAP_BODY = "M 22 330 C 22 200 70 104 200 94 C 330 104 378 200 378 330 L 384 404 C 384 420 360 428 330 424 C 260 414 140 414 70 424 C 40 428 16 420 16 404 Z";
+const CAP_ART = { vorne: { body: CAP_BODY, hem: "M 30 330 C 140 312 260 312 370 330" } };
 const CM = 100 / 28;
 const LANGARM_FRONT = "M 168 78 L 96 100 L 72 156 L 64 312 L 90 324 L 104 308 L 112 190 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 288 190 L 296 308 L 310 324 L 336 312 L 328 156 L 304 100 L 232 78 C 232 116 218 140 200 140 C 182 140 168 116 168 78 Z";
 const LANGARM_BACK = "M 174 74 L 96 100 L 72 156 L 64 312 L 90 324 L 104 308 L 112 190 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 288 190 L 296 308 L 310 324 L 336 312 L 328 156 L 304 100 L 226 74 C 226 96 214 110 200 110 C 186 110 174 96 174 74 Z";
@@ -948,13 +971,35 @@ MOCKUPS.fleece = Object.assign({}, MOCKUPS.jacke, {
   aria: { vorne: "Fleecejacke Vorderseite", hinten: "Fleecejacke Rückseite" }
 });
 
+MOCKUPS.kappe = {
+  colors: CAP_COLORS,
+  defaultColor: "bf-white",
+  defaultFoil: "schwarz",
+  colorLegend: "Kappenfarbe",
+  frontOnly: true,
+  areas: { vorne: { x: 125, y: 196, w: 150, h: 84 } },
+  art: CAP_ART,
+  places: { vorne: "Stirnseite" },
+  aria: { vorne: "Kappe Vorderseite (KI-Visualisierung)" },
+  note: "Gestrichelter Bereich: etwa 10 × 6 cm auf der Stirnseite. Kappen-Foto: KI-Visualisierung.",
+  shadow: { cx: 200, cy: 430, rx: 130, ry: 6, opacity: 0.07 },
+  stroke: 1.5,
+  depth: false
+};
+MOCKUPS["kappe-kinder"] = Object.assign({}, MOCKUPS.kappe, {
+  areas: { vorne: { x: 134, y: 200, w: 132, h: 76 } },
+  aria: { vorne: "Kinderkappe Vorderseite (KI-Visualisierung)" },
+  note: "Gestrichelter Bereich: etwa 8 × 5 cm auf der Stirnseite. Kappen-Foto: KI-Visualisierung."
+});
+
 const PHOTO_SIZES = {
   "shirt-vorne": [721, 760], "shirt-hinten": [737, 760],
   "langarm-vorne": [760, 672], "langarm-hinten": [619, 760],
   "polo-vorne": [570, 760], "polo-hinten": [570, 760],
   "hoodie-vorne": [601, 760], "hoodie-hinten": [597, 760],
   "jacke-vorne": [615, 760], "jacke-hinten": [617, 760],
-  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760]
+  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760],
+  "kappe-vorne": [644, 640]
 };
 
 const PHOTO_ZOOM = 1.15;
@@ -970,7 +1015,7 @@ function photoSet(key, dw, front, back) {
       ax: spot[0], ay: spot[1], k: PHOTO_ZOOM
     };
   };
-  return { vorne: make("vorne", front), hinten: make("hinten", back) };
+  return back ? { vorne: make("vorne", front), hinten: make("hinten", back) } : { vorne: make("vorne", front) };
 }
 
 MOCKUPS.shirt.photos = photoSet("shirt", 300, [0.5, 0.4], [0.5, 0.36]);
@@ -980,6 +1025,8 @@ MOCKUPS.hoodie.photos = photoSet("hoodie", 310, [0.5, 0.5], [0.5, 0.48]);
 MOCKUPS.jacke.photos = photoSet("jacke", 310, [0.64, 0.3], [0.5, 0.36]);
 MOCKUPS.heavy.photos = MOCKUPS.hoodie.photos;
 MOCKUPS.fleece.photos = photoSet("fleece", 305, [0.64, 0.3], [0.5, 0.36]);
+MOCKUPS.kappe.photos = photoSet("kappe", 330, [0.5, 0.42], null);
+MOCKUPS["kappe-kinder"].photos = MOCKUPS.kappe.photos;
 
 function photoFor(profile, side) {
   return profile && profile.photos ? (profile.photos[side] || profile.photos.vorne) : null;
@@ -1704,6 +1751,8 @@ function startShirt() {
   const note = document.getElementById("designerAreaNote");
   if (note) note.textContent = areaNoteText(profile, "vorne");
   setStageMode("shirt");
+  const sideRow = document.querySelector("#designerSides .designer-sides");
+  if (sideRow) sideRow.style.display = profile.frontOnly ? "none" : "";
   document.getElementById("shirtItems").replaceChildren();
   ensureFontCss().then(function () { setShirtSide("vorne", true); });
 }
