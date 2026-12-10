@@ -746,8 +746,17 @@ const CAP_COLORS = [
   { id: "bf-white", label: "White", hex: "#FFFFFF" },
   { id: "bf-yellow", label: "Yellow", hex: "#F7D417" }
 ];
-const CAP_BODY = "M 22 330 C 22 200 70 104 200 94 C 330 104 378 200 378 330 L 384 404 C 384 420 360 428 330 424 C 260 414 140 414 70 424 C 40 428 16 420 16 404 Z";
-const CAP_ART = { vorne: { body: CAP_BODY, hem: "M 30 330 C 140 312 260 312 370 330" } };
+const CAP_BODY = "M 92 300 C 92 196 136 124 200 120 C 264 124 308 196 308 300 C 330 304 342 318 336 334 C 324 362 270 376 200 378 C 130 376 76 362 64 334 C 58 318 70 304 92 300 Z";
+const CAP_ART = {
+  vorne: {
+    body: CAP_BODY,
+    neck: "M 192 121 a 8 5 0 1 0 16 0 a 8 5 0 1 0 -16 0 Z",
+    foldA: "M 198 128 C 160 150 138 214 134 296",
+    foldB: "M 202 128 C 240 150 262 214 266 296",
+    hem: "M 92 300 C 150 290 250 290 308 300",
+    pocket: "M 82 324 C 130 350 270 350 318 324 M 76 336 C 124 364 276 364 324 336"
+  }
+};
 const CM = 100 / 28;
 const LANGARM_FRONT = "M 168 78 L 96 100 L 72 156 L 64 312 L 90 324 L 104 308 L 112 190 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 288 190 L 296 308 L 310 324 L 336 312 L 328 156 L 304 100 L 232 78 C 232 116 218 140 200 140 C 182 140 168 116 168 78 Z";
 const LANGARM_BACK = "M 174 74 L 96 100 L 72 156 L 64 312 L 90 324 L 104 308 L 112 190 Q 114 198 114 206 L 114 364 Q 114 370 120 370 L 280 370 Q 286 370 286 364 L 286 206 Q 286 198 288 190 L 296 308 L 310 324 L 336 312 L 328 156 L 304 100 L 226 74 C 226 96 214 110 200 110 C 186 110 174 96 174 74 Z";
@@ -977,19 +986,19 @@ MOCKUPS.kappe = {
   defaultFoil: "schwarz",
   colorLegend: "Kappenfarbe",
   frontOnly: true,
-  areas: { vorne: { x: 125, y: 196, w: 150, h: 84 } },
+  areas: { vorne: { x: 146, y: 196, w: 108, h: 66 } },
   art: CAP_ART,
   places: { vorne: "Stirnseite" },
-  aria: { vorne: "Kappe Vorderseite (KI-Visualisierung)" },
-  note: "Gestrichelter Bereich: etwa 10 × 6 cm auf der Stirnseite. Kappen-Foto: KI-Visualisierung.",
-  shadow: { cx: 200, cy: 430, rx: 130, ry: 6, opacity: 0.07 },
+  aria: { vorne: "Kappe Vorderseite" },
+  note: "Gestrichelter Bereich: etwa 10 × 6 cm auf der Stirnseite.",
+  shadow: { cx: 200, cy: 388, rx: 120, ry: 5, opacity: 0.07 },
   stroke: 1.5,
   depth: false
 };
 MOCKUPS["kappe-kinder"] = Object.assign({}, MOCKUPS.kappe, {
-  areas: { vorne: { x: 134, y: 200, w: 132, h: 76 } },
-  aria: { vorne: "Kinderkappe Vorderseite (KI-Visualisierung)" },
-  note: "Gestrichelter Bereich: etwa 8 × 5 cm auf der Stirnseite. Kappen-Foto: KI-Visualisierung."
+  areas: { vorne: { x: 154, y: 202, w: 92, h: 56 } },
+  aria: { vorne: "Kinderkappe Vorderseite" },
+  note: "Gestrichelter Bereich: etwa 8 × 5 cm auf der Stirnseite."
 });
 
 const PHOTO_SIZES = {
@@ -998,8 +1007,7 @@ const PHOTO_SIZES = {
   "polo-vorne": [570, 760], "polo-hinten": [570, 760],
   "hoodie-vorne": [601, 760], "hoodie-hinten": [597, 760],
   "jacke-vorne": [615, 760], "jacke-hinten": [617, 760],
-  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760],
-  "kappe-vorne": [644, 640]
+  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760]
 };
 
 const PHOTO_ZOOM = 1.15;
@@ -1025,8 +1033,176 @@ MOCKUPS.hoodie.photos = photoSet("hoodie", 310, [0.5, 0.5], [0.5, 0.48]);
 MOCKUPS.jacke.photos = photoSet("jacke", 310, [0.64, 0.3], [0.5, 0.36]);
 MOCKUPS.heavy.photos = MOCKUPS.hoodie.photos;
 MOCKUPS.fleece.photos = photoSet("fleece", 305, [0.64, 0.3], [0.5, 0.36]);
-MOCKUPS.kappe.photos = photoSet("kappe", 330, [0.5, 0.42], null);
-MOCKUPS["kappe-kinder"].photos = MOCKUPS.kappe.photos;
+
+/* Baby & Kind */
+const BZ_COLORS = [
+  { id: "bz-white", label: "White", hex: "#FFFFFF" },
+  { id: "bz-powder-pink", label: "Powder Pink", hex: "#F4CFD6" },
+  { id: "bz-dusty-blue", label: "Dusty Blue", hex: "#8FA9C0" },
+  { id: "bz-mint", label: "Mint", hex: "#A8E0C8" },
+  { id: "bz-lavender", label: "Lavender", hex: "#B9A6D6" },
+  { id: "bz-soft-yellow", label: "Soft Yellow", hex: "#F7E08A" },
+  { id: "bz-organic-natural", label: "Organic Natural", hex: "#EFE6D2" },
+  { id: "bz-heather-grey-melange", label: "Heather Grey Melange", hex: "#B9B9BB" },
+  { id: "bz-bubble-gum-pink", label: "Bubble Gum Pink", hex: "#E87BAC" },
+  { id: "bz-fuchsia", label: "Fuchsia", hex: "#D6247C" },
+  { id: "bz-red", label: "Red", hex: "#C8102E" },
+  { id: "bz-orange", label: "Orange", hex: "#F26B21" },
+  { id: "bz-kelly-green", label: "Kelly Green", hex: "#2F9A41" },
+  { id: "bz-surf-blue", label: "Surf Blue", hex: "#2A8FC7" },
+  { id: "bz-heather-blue", label: "Heather Blue", hex: "#7C9CC2" },
+  { id: "bz-cobalt-blue", label: "Cobalt Blue", hex: "#1F4FB5" },
+  { id: "bz-nautical-navy", label: "Nautical Navy", hex: "#1F2A44" },
+  { id: "bz-mocha", label: "Mocha", hex: "#6F4E37" },
+  { id: "bz-charcoal-grey-melange", label: "Charcoal Grey Melange", hex: "#4B4F54" },
+  { id: "bz-black", label: "Black", hex: "#111111" }
+];
+const LK_COLORS = [
+  { id: "lk-white", label: "White", hex: "#FFFFFF" },
+  { id: "lk-natural", label: "Natural", hex: "#EFE6D2" },
+  { id: "lk-babypink", label: "Babypink", hex: "#F4C6D3" },
+  { id: "lk-babyblue", label: "Babyblue", hex: "#A9CBE8" },
+  { id: "lk-lime-green", label: "Lime Green", hex: "#8DC63F" },
+  { id: "lk-heather-grey", label: "Heather Grey", hex: "#B9B9BB" },
+  { id: "lk-cherry", label: "Cherry", hex: "#B0122A" },
+  { id: "lk-deep-royal", label: "Deep Royal", hex: "#1F3F99" },
+  { id: "lk-navy", label: "Navy", hex: "#1C2340" },
+  { id: "lk-black", label: "Black", hex: "#111111" }
+];
+const AT_COLORS = [
+  { id: "at-white", label: "White", hex: "#FFFFFF" },
+  { id: "at-stone", label: "Stone", hex: "#D8CDB8" },
+  { id: "at-pink", label: "Pink", hex: "#F2B6C6" },
+  { id: "at-columbia-blue", label: "Columbia Blue", hex: "#9CC3E4" },
+  { id: "at-red", label: "Red", hex: "#C8102E" },
+  { id: "at-navy", label: "Navy", hex: "#1C2340" },
+  { id: "at-black", label: "Black", hex: "#111111" }
+];
+const FK_COLORS = [
+  { id: "fk-white", label: "White", hex: "#FFFFFF" },
+  { id: "fk-natural", label: "Natural", hex: "#EFE6D2" },
+  { id: "fk-light-pink", label: "Light Pink", hex: "#F4C6D3" },
+  { id: "fk-fuchsia", label: "Fuchsia", hex: "#D6247C" },
+  { id: "fk-red", label: "Red", hex: "#C8102E" },
+  { id: "fk-vintage-heather-red", label: "Vintage Heather Red", hex: "#B5474E" },
+  { id: "fk-burgundy", label: "Burgundy", hex: "#6D1F2E" },
+  { id: "fk-orange", label: "Orange", hex: "#F26B21" },
+  { id: "fk-sunflower", label: "Sunflower", hex: "#F7C21B" },
+  { id: "fk-yellow", label: "Yellow", hex: "#F7E21B" },
+  { id: "fk-lime", label: "Lime", hex: "#A6CE39" },
+  { id: "fk-kelly-green", label: "Kelly Green", hex: "#2F9A41" },
+  { id: "fk-retro-heather-green", label: "Retro Heather Green", hex: "#4E8E5E" },
+  { id: "fk-bottle-green", label: "Bottle Green", hex: "#1F3D2F" },
+  { id: "fk-sky-blue", label: "Sky Blue", hex: "#8EC5E8" },
+  { id: "fk-azure-blue", label: "Azure Blue", hex: "#3B8FD0" },
+  { id: "fk-royal-blue", label: "Royal Blue", hex: "#1F4FB5" },
+  { id: "fk-retro-heather-royal", label: "Retro Heather Royal", hex: "#4A6BB0" },
+  { id: "fk-navy", label: "Navy", hex: "#1C2340" },
+  { id: "fk-vintage-heather-navy", label: "Vintage Heather Navy", hex: "#3A4660" },
+  { id: "fk-deep-navy", label: "Deep Navy", hex: "#1A1F33" },
+  { id: "fk-purple", label: "Purple", hex: "#5B2C83" },
+  { id: "fk-heather-grey", label: "Heather Grey", hex: "#B9B9BB" },
+  { id: "fk-dark-grey-heather", label: "Dark Grey Heather", hex: "#4B4F54" },
+  { id: "fk-black", label: "Black", hex: "#111111" }
+];
+const FP_COLORS = [
+  { id: "fp-white", label: "White", hex: "#FFFFFF" },
+  { id: "fp-light-pink", label: "Light Pink", hex: "#F4C6D3" },
+  { id: "fp-sunflower", label: "Sunflower", hex: "#F7C21B" },
+  { id: "fp-red", label: "Red", hex: "#C8102E" },
+  { id: "fp-burgundy", label: "Burgundy", hex: "#6D1F2E" },
+  { id: "fp-purple", label: "Purple", hex: "#5B2C83" },
+  { id: "fp-sky-blue", label: "Sky Blue", hex: "#8EC5E8" },
+  { id: "fp-royal-blue", label: "Royal Blue", hex: "#1F4FB5" },
+  { id: "fp-navy", label: "Navy", hex: "#1C2340" },
+  { id: "fp-deep-navy", label: "Deep Navy", hex: "#1A1F33" },
+  { id: "fp-bottle-green", label: "Bottle Green", hex: "#1F3D2F" },
+  { id: "fp-heather-grey", label: "Heather Grey", hex: "#B9B9BB" },
+  { id: "fp-black", label: "Black", hex: "#111111" }
+];
+const BIB_COLORS = [{ id: "bib-weiss", label: "Weiß", hex: "#FFFFFF" }];
+const BODY_LANG = "M 168 98 L 110 116 L 80 170 L 70 300 L 94 312 L 108 296 L 116 200 L 118 330 C 118 360 150 380 176 392 L 176 410 L 224 410 L 224 392 C 250 380 282 360 282 330 L 284 200 L 292 296 L 306 312 L 330 300 L 320 170 L 290 116 L 232 98 C 232 124 218 140 200 140 C 182 140 168 124 168 98 Z";
+const BODY_ART = {
+  vorne: {
+    body: BODY_LANG,
+    neck: "M 168 98 C 168 124 182 140 200 140 C 218 140 232 124 232 98 L 224 98 C 224 118 214 130 200 130 C 186 130 176 118 176 98 Z",
+    cuffBandL: "M 72 288 L 70 300 L 94 312 L 96 300 Z",
+    cuffBandR: "M 328 288 L 330 300 L 306 312 L 304 300 Z",
+    hem: "M 176 400 L 224 400",
+    buttons: "M 183 404 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M 197 404 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M 211 404 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0",
+    foldA: "M 130 220 C 138 234 136 250 130 262",
+    foldB: "M 270 220 C 262 234 264 250 270 262"
+  }
+};
+const BIB_BODY = "M 130 112 C 110 112 96 132 96 160 L 96 312 C 96 372 140 404 200 404 C 260 404 304 372 304 312 L 304 160 C 304 132 290 112 270 112 C 262 144 236 166 200 166 C 164 166 138 144 130 112 Z";
+const BIB_ART = {
+  vorne: {
+    body: BIB_BODY,
+    pocket: "M 132 120 C 116 122 104 138 104 162 L 104 312 C 104 366 144 396 200 396 C 256 396 296 366 296 312 L 296 162 C 296 138 284 122 268 120 C 258 152 234 174 200 174 C 166 174 142 152 132 120 Z"
+  }
+};
+const HAT_ART = {
+  vorne: {
+    body: "M 132 270 C 132 190 150 150 200 148 C 250 150 268 190 268 270 C 320 276 352 300 356 326 C 300 342 100 342 44 326 C 48 300 80 276 132 270 Z",
+    hem: "M 132 270 C 170 262 230 262 268 270",
+    foldA: "M 150 188 C 180 176 220 176 250 188",
+    pocket: "M 60 318 C 140 332 260 332 340 318 M 72 306 C 150 320 250 320 328 306"
+  }
+};
+function kidProfile(base, extra) {
+  return Object.assign({}, base, extra);
+}
+MOCKUPS["baby-shirt"] = kidProfile(MOCKUPS.shirt, {
+  colors: BZ_COLORS, defaultColor: "bz-white", colorLegend: "Shirt-Farbe", frontOnly: true,
+  areas: { vorne: { x: 150, y: 168, w: 100, h: 100 } },
+  aria: { vorne: "Baby-T-Shirt Vorderseite" },
+  notes: null, note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust."
+});
+MOCKUPS["baby-body"] = {
+  colors: LK_COLORS, defaultColor: "lk-white", defaultFoil: "schwarz", colorLegend: "Body-Farbe", frontOnly: true,
+  areas: { vorne: { x: 150, y: 176, w: 100, h: 100 } },
+  art: BODY_ART,
+  places: { vorne: "Brust" },
+  aria: { vorne: "Babybody Langarm Vorderseite" },
+  note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust.",
+  shadow: { cx: 200, cy: 416, rx: 90, ry: 5, opacity: 0.07 },
+  stroke: 1.5,
+  depth: false
+};
+MOCKUPS.laetzchen = {
+  colors: BIB_COLORS, defaultColor: "bib-weiss", defaultFoil: "schwarz", colorLegend: "Lätzchen", frontOnly: true,
+  areas: { vorne: { x: 140, y: 206, w: 120, h: 130 } },
+  art: BIB_ART,
+  places: { vorne: "Vorderseite" },
+  aria: { vorne: "Lätzchen Vorderseite" },
+  note: "Gestrichelter Bereich: etwa 14 × 14 cm.",
+  shadow: { cx: 200, cy: 412, rx: 96, ry: 5, opacity: 0.07 },
+  stroke: 1.5,
+  depth: false
+};
+MOCKUPS.anglerhut = {
+  colors: AT_COLORS, defaultColor: "at-white", defaultFoil: "schwarz", colorLegend: "Hutfarbe", frontOnly: true,
+  areas: { vorne: { x: 152, y: 196, w: 96, h: 58 } },
+  art: HAT_ART,
+  places: { vorne: "Vorne an der Krone" },
+  aria: { vorne: "Kinder-Anglerhut Vorderseite" },
+  note: "Gestrichelter Bereich: etwa 8 × 5 cm vorne an der Krone.",
+  shadow: { cx: 200, cy: 348, rx: 140, ry: 5, opacity: 0.07 },
+  stroke: 1.5,
+  depth: false
+};
+MOCKUPS["kinder-shirt"] = kidProfile(MOCKUPS.shirt, {
+  colors: FK_COLORS, defaultColor: "fk-white", colorLegend: "Shirt-Farbe",
+  aria: { vorne: "Kinder-T-Shirt Vorderseite", hinten: "Kinder-T-Shirt Rückseite" },
+  notes: { vorne: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe).", hinten: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe)." }
+});
+MOCKUPS["kinder-polo"] = kidProfile(MOCKUPS.polo, {
+  colors: FP_COLORS, defaultColor: "fp-white", colorLegend: "Polo-Farbe",
+  aria: { vorne: "Kinder-Poloshirt Vorderseite", hinten: "Kinder-Poloshirt Rückseite" },
+  notes: { vorne: "Gestrichelter Bereich: etwa 7 × 7 cm, Brust links.", hinten: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe)." }
+});
+
+
 
 function photoFor(profile, side) {
   return profile && profile.photos ? (profile.photos[side] || profile.photos.vorne) : null;
