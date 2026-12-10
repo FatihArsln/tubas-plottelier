@@ -12,7 +12,8 @@ SITE = "https://plottelier.de"
 
 AREAS = {
     "taschen": ("Jutetaschen mit Namen und Motiv", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Selbst gestalten, Entwurf vorab, Versand deutschlandweit."),
-    "kleidung-gestalten": ("Kleidung selbst gestalten: Shirts, Hoodies, Jacken", "T-Shirt, Langarm, Polo, Hoodie, Softshell und Fleece mit deinem Text, vorne und hinten. Vorschau in vielen Farben, Entwurf vorab."),
+    "kleidung-gestalten": ("Kleidung selbst gestalten: Shirts, Hoodies, Jacken, Kappen", "T-Shirt, Langarm, Polo, Hoodie, Softshell, Fleece und Kappen für Groß und Klein mit deinem Text. Vorschau in vielen Farben, Entwurf vorab."),
+    "baby-kind": ("Baby & Kind: Bodys, Shirts und Lätzchen mit Namen", "Babybody, Baby-T-Shirt, Lätzchen, Anglerhut, Kinder-T-Shirt und Kinder-Polo mit Namen selbst gestalten. Vorschau in vielen Farben, Entwurf vorab."),
     "textilien": ("Textilien mit Namen: Bodys, Caps, Schürzen", "Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
     "geschenke": ("Personalisierte Geschenke: Tassen, Flaschen und mehr", "Tassen, Flaschen und Kästchen, persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so."),
     "events": ("Hochzeit und Verlobung: Spiegel, Tablett, Tassen", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
