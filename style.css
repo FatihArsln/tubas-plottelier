@@ -4647,9 +4647,17 @@ body.designer-open {
 
   .designer-dialog.is-typing .designer-title,
   .designer-dialog.is-typing .designer-tabs,
-  .designer-dialog.is-typing .designer-bar,
+  .designer-dialog.is-typing .designer-bar-price,
   .designer-dialog.is-typing .designer-side-wrap .designer-note {
     display: none;
+  }
+
+  .designer-dialog.is-typing .designer-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .designer-dialog.is-typing .designer-next {
+    width: 100%;
   }
 
   .designer-dialog.is-typing .designer-stage {
@@ -4787,5 +4795,64 @@ body.designer-open {
   .cart-item.has-preview .cart-item-actions {
     flex: 1 0 100%;
     justify-content: flex-end;
+  }
+}
+
+.designer-added {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(61, 61, 61, 0.45);
+  padding: 1rem;
+}
+
+.designer-added[hidden] {
+  display: none;
+}
+
+.designer-added-card {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 0.6rem;
+  justify-items: stretch;
+  text-align: center;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 1.4rem 1.2rem 1.2rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.designer-added-mark {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--altrosa-ink);
+  color: var(--white);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.designer-added-title {
+  margin: 0;
+  font-family: 'Montserrat', 'Montserrat Fallback', sans-serif;
+  font-size: 1.2rem;
+  color: var(--anthrazit);
+}
+
+.designer-added-name {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  color: var(--anthrazit-soft);
+}
+
+@media (min-width: 720px) {
+  .designer-added {
+    align-items: center;
   }
 }

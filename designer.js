@@ -1789,7 +1789,8 @@ function addShirtToCart() {
     garmentLegend: activeProfile().colorLegend,
     place: record.place
   });
-  setStatus("Liegt in deinem Warenkorb. Die Gestaltung steht als Notiz dabei.");
+  setStatus("");
+  return true;
 }
 
 function juteTile(hex) {
@@ -2344,14 +2345,13 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   const tax = element("span", null, "zzgl. Versand, keine USt. gem. § 19 UStG");
   tax.id = "designerBarTax";
   price.append(amount, tax);
-  const next = element("button", "add-to-cart-btn designer-next", "Weiter");
+  const next = element("button", "add-to-cart-btn designer-next", "In den Warenkorb");
   next.type = "button";
   next.id = "designerNext";
-  next.setAttribute("aria-expanded", "false");
+  next.addEventListener("mousedown", function (event) { event.preventDefault(); });
   next.addEventListener("click", function () {
     setStatus("");
-    setDesignerSheet(true);
-    document.getElementById("designerCart").focus();
+    addDesignToCart();
   });
   bar.append(status, price, next);
   panel.append(bar);
@@ -2509,10 +2509,35 @@ function buildDialog() {
   const status = element("p", "designer-status");
   status.id = "designerStatus";
   status.setAttribute("aria-live", "polite");
-  actions.append(hint, whatsapp, mail, save, cart, status);
+  actions.append(hint, cart, whatsapp, mail, save, status);
   layout.append(stage, controls);
   panel.append(close, title, layout, actions);
   dialog.append(backdrop, panel);
+  const added = element("div", "designer-added");
+  added.id = "designerAdded";
+  added.hidden = true;
+  added.setAttribute("role", "dialog");
+  added.setAttribute("aria-label", "Im Warenkorb");
+  const addedCard = element("div", "designer-added-card");
+  const addedMark = element("span", "designer-added-mark", "✓");
+  addedMark.setAttribute("aria-hidden", "true");
+  const addedTitle = element("h3", "designer-added-title", "Liegt im Warenkorb");
+  const addedName = element("p", "designer-added-name");
+  const addedGo = element("button", "add-to-cart-btn designer-added-primary", "Zum Warenkorb und anfragen");
+  addedGo.type = "button";
+  const addedMore = element("button", "designer-secondary designer-added-more", "Weiter gestalten");
+  addedMore.type = "button";
+  addedGo.addEventListener("click", function () {
+    added.hidden = true;
+    closeDesigner();
+    if (typeof openCart === "function") openCart();
+  });
+  addedMore.addEventListener("click", function () {
+    added.hidden = true;
+  });
+  addedCard.append(addedMark, addedTitle, addedName, addedGo, addedMore);
+  added.append(addedCard);
+  dialog.append(added);
   document.body.append(dialog);
   backdrop.addEventListener("click", closeDesigner);
   close.addEventListener("click", closeDesigner);
@@ -2639,6 +2664,8 @@ function openDesigner(product, opener) {
   dialog.classList.add("is-open");
   dialog.setAttribute("aria-hidden", "false");
   document.body.classList.add("designer-open");
+  const addedBox = document.getElementById("designerAdded");
+  if (addedBox) addedBox.hidden = true;
   resetMobileDesigner(product, config);
   fitDesignerViewport();
   renderPhotoChoices();
@@ -2681,10 +2708,25 @@ function designPayload() {
   };
 }
 
+function showAddedConfirm() {
+  const box = document.getElementById("designerAdded");
+  if (!box) return;
+  const name = designState.product ? designState.product.name : "Dein Entwurf";
+  box.querySelector(".designer-added-name").textContent = name;
+  const field = document.getElementById("designerText");
+  if (field && document.activeElement === field) field.blur();
+  box.hidden = false;
+  box.querySelector(".designer-added-primary").focus();
+}
+
 function addDesignToCart() {
+  const added = addDesignToCartRaw();
+  if (added) showAddedConfirm();
+}
+
+function addDesignToCartRaw() {
   if (placement.active) {
-    addShirtToCart();
-    return;
+    return addShirtToCart();
   }
   const payload = designPayload();
   if (!payload.text) {
@@ -2702,7 +2744,8 @@ function addDesignToCart() {
     size: payload.size.id,
     sizeLabel: payload.size.label
   });
-  setStatus("Liegt in deinem Warenkorb. Die Gestaltung steht als Notiz dabei.");
+  setStatus("");
+  return true;
 }
 
 function savePreview() {
