@@ -56,6 +56,17 @@ function init() {
   } else if (start) {
     document.getElementById(start)?.scrollIntoView();
   }
+  openTargetDetails();
+  window.addEventListener("hashchange", openTargetDetails);
+}
+
+function openTargetDetails() {
+  const id = location.hash.replace(/^#/, "");
+  const target = id ? document.getElementById(id) : null;
+  if (target && target.tagName === "DETAILS") {
+    target.open = true;
+    target.scrollIntoView();
+  }
 }
 
 function setupSlideshow() {
