@@ -1,3 +1,8 @@
+# Statische Seite: kein Build-Schritt (kein Jekyll), veröffentlicht wird der Projektordner.
+[build]
+  command = "echo 'Statische Seite – kein Build noetig'"
+  publish = "."
+
 # Netlify führt kein Jekyll aus. Die interne Doku liegt in _doku und soll auch hier 404 liefern.
 [[redirects]]
   from = "/_doku/*"
