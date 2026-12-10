@@ -4735,3 +4735,7 @@ body.designer-open {
   font-size: 0.7rem;
   color: var(--anthrazit-soft);
 }
+
+.designer-shirt.is-photo .shirt-deco:not(#shirtShadow):not(.shirt-bg) {
+  display: none;
+}
