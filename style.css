@@ -4856,3 +4856,58 @@ body.designer-open {
     align-items: center;
   }
 }
+
+.designer-garment-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.designer-garment-sizes .designer-option-label {
+  min-width: 3rem;
+  text-align: center;
+}
+
+.product-details {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--anthrazit-soft);
+}
+
+.product-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--altrosa-ink);
+}
+
+.product-details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.7rem;
+  margin: 0.45rem 0 0;
+}
+
+.product-details dt {
+  font-weight: 600;
+  color: var(--anthrazit);
+}
+
+.product-details dd {
+  margin: 0;
+}
+
+.product-details ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1.1rem;
+}
+
+@media (max-width: 520px) {
+  .product-details dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .product-details dd {
+    margin-bottom: 0.35rem;
+  }
+}

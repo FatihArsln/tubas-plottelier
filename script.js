@@ -786,6 +786,7 @@ function renderProducts(list) {
     const info = element("div", "product-info");
     info.append(element("h3", "product-name", product.name), element("p", "product-description", product.description));
     if (product.note) info.append(element("p", "product-note", product.note));
+    if (product.details) info.append(productDetails(product));
     if (!product.isSizeGuide) {
       const priceText = formatPrice(product);
       info.append(element("p", "product-price", priceText));
@@ -886,6 +887,7 @@ function designNoteText(design) {
   if (design.colorLabel) parts.push("Farbe: " + design.colorLabel);
   if (design.shirtLabel) parts.push((design.garmentLegend || "Shirt") + ": " + design.shirtLabel);
   if (design.sizeNote) parts.push("Größe: " + design.sizeNote);
+  if (design.garmentSize) parts.push("Kleidergröße: " + design.garmentSize);
   if (design.place) parts.push("Position: " + design.place);
   if (design.imageNote) parts.push(design.imageNote);
   return parts.join(", ");
@@ -894,9 +896,30 @@ function designNoteText(design) {
 function cartLineKey(item) {
   const design = item && item.design;
   const mark = design && (design.text || design.imageNote)
-    ? [design.text, design.font, design.color, design.size, design.shirt, design.place].join("|")
+    ? [design.text, design.font, design.color, design.size, design.shirt, design.garmentSize, design.place].join("|")
     : "";
   return String(item.id) + (mark ? "#" + mark : "");
+}
+
+function productDetails(product) {
+  const detail = product.details;
+  const box = document.createElement("details");
+  box.className = "product-details";
+  box.append(element("summary", null, "Details und Größen"));
+  const list = document.createElement("dl");
+  [["Material", detail.material], ["Gewicht", detail.gewicht], ["Passform", detail.passform], ["Pflege", detail.pflege]].forEach(row => {
+    if (!row[1]) return;
+    list.append(element("dt", null, row[0]), element("dd", null, row[1]));
+  });
+  const sizes = product.designer && product.designer.garmentSizes;
+  if (sizes && sizes.length) list.append(element("dt", null, "Größen"), element("dd", null, sizes.join(", ")));
+  box.append(list);
+  if (Array.isArray(detail.merkmale) && detail.merkmale.length) {
+    const features = document.createElement("ul");
+    detail.merkmale.forEach(text => features.append(element("li", null, text)));
+    box.append(features);
+  }
+  return box;
 }
 
 function selectionInquiryText() {
@@ -1244,6 +1267,7 @@ function readStoredDesign(value) {
     shirtLabel: String(value.shirtLabel || "").slice(0, 40),
     garmentLegend: String(value.garmentLegend || "").slice(0, 40),
     sizeNote: String(value.sizeNote || "").slice(0, 40),
+    garmentSize: String(value.garmentSize || "").slice(0, 6),
     place: String(value.place || "").slice(0, 120),
     imageNote: imageNote,
     preview: readStoredPreview(value.preview)
