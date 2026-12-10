@@ -1007,7 +1007,8 @@ const PHOTO_SIZES = {
   "polo-vorne": [570, 760], "polo-hinten": [570, 760],
   "hoodie-vorne": [601, 760], "hoodie-hinten": [597, 760],
   "jacke-vorne": [615, 760], "jacke-hinten": [617, 760],
-  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760]
+  "fleece-vorne": [593, 760], "fleece-hinten": [592, 760],
+  "baby-shirt-vorne": [658, 554], "baby-body-vorne": [742, 656], "laetzchen-vorne": [476, 620], "anglerhut-vorne": [649, 463]
 };
 
 const PHOTO_ZOOM = 1.15;
@@ -1156,7 +1157,7 @@ MOCKUPS["baby-shirt"] = kidProfile(MOCKUPS.shirt, {
   colors: BZ_COLORS, defaultColor: "bz-white", colorLegend: "Shirt-Farbe", frontOnly: true,
   areas: { vorne: { x: 150, y: 168, w: 100, h: 100 } },
   aria: { vorne: "Baby-T-Shirt Vorderseite" },
-  notes: null, note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust."
+  notes: null, note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust. Foto: KI-Visualisierung."
 });
 MOCKUPS["baby-body"] = {
   colors: LK_COLORS, defaultColor: "lk-white", defaultFoil: "schwarz", colorLegend: "Body-Farbe", frontOnly: true,
@@ -1164,7 +1165,7 @@ MOCKUPS["baby-body"] = {
   art: BODY_ART,
   places: { vorne: "Brust" },
   aria: { vorne: "Babybody Langarm Vorderseite" },
-  note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust.",
+  note: "Gestrichelter Bereich: etwa 12 × 12 cm auf der Brust. Foto: KI-Visualisierung.",
   shadow: { cx: 200, cy: 416, rx: 90, ry: 5, opacity: 0.07 },
   stroke: 1.5,
   depth: false
@@ -1175,7 +1176,7 @@ MOCKUPS.laetzchen = {
   art: BIB_ART,
   places: { vorne: "Vorderseite" },
   aria: { vorne: "Lätzchen Vorderseite" },
-  note: "Gestrichelter Bereich: etwa 14 × 14 cm.",
+  note: "Gestrichelter Bereich: etwa 14 × 14 cm. Foto: KI-Visualisierung.",
   shadow: { cx: 200, cy: 412, rx: 96, ry: 5, opacity: 0.07 },
   stroke: 1.5,
   depth: false
@@ -1186,7 +1187,7 @@ MOCKUPS.anglerhut = {
   art: HAT_ART,
   places: { vorne: "Vorne an der Krone" },
   aria: { vorne: "Kinder-Anglerhut Vorderseite" },
-  note: "Gestrichelter Bereich: etwa 8 × 5 cm vorne an der Krone.",
+  note: "Gestrichelter Bereich: etwa 8 × 5 cm vorne an der Krone. Foto: KI-Visualisierung.",
   shadow: { cx: 200, cy: 348, rx: 140, ry: 5, opacity: 0.07 },
   stroke: 1.5,
   depth: false
@@ -1201,6 +1202,11 @@ MOCKUPS["kinder-polo"] = kidProfile(MOCKUPS.polo, {
   aria: { vorne: "Kinder-Poloshirt Vorderseite", hinten: "Kinder-Poloshirt Rückseite" },
   notes: { vorne: "Gestrichelter Bereich: etwa 7 × 7 cm, Brust links.", hinten: "Gestrichelter Bereich: etwa 20 × 25 cm (je nach Größe)." }
 });
+
+MOCKUPS["baby-shirt"].photos = photoSet("baby-shirt", 320, [0.5, 0.42], null);
+MOCKUPS["baby-body"].photos = photoSet("baby-body", 320, [0.5, 0.4], null);
+MOCKUPS.laetzchen.photos = photoSet("laetzchen", 250, [0.5, 0.62], null);
+MOCKUPS.anglerhut.photos = photoSet("anglerhut", 330, [0.5, 0.36], null);
 
 
 
