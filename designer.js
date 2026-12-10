@@ -931,14 +931,17 @@ const PHOTO_SIZES = {
   "fleece-vorne": [593, 760], "fleece-hinten": [592, 760]
 };
 
+const PHOTO_ZOOM = 1.15;
+
 function photoSet(key, dw, front, back) {
+  dw = Math.round(dw * PHOTO_ZOOM);
   const make = function (side, spot) {
     const size = PHOTO_SIZES[key + "-" + side];
     const dh = Math.round(dw * size[1] / size[0]);
     return {
       src: "img/kleidung/" + key + "-" + side + ".webp",
       x: Math.round(200 - dw / 2), y: Math.round(238 - dh / 2), w: dw, h: dh,
-      ax: spot[0], ay: spot[1]
+      ax: spot[0], ay: spot[1], k: PHOTO_ZOOM
     };
   };
   return { vorne: make("vorne", front), hinten: make("hinten", back) };
@@ -1047,10 +1050,12 @@ function tintedUrl(photo, hex) {
 }
 
 function photoArea(photo, base) {
+  const w = Math.round(base.w * photo.k);
+  const h = Math.round(base.h * photo.k);
   return {
-    x: Math.round(photo.x + photo.ax * photo.w - base.w / 2),
-    y: Math.round(photo.y + photo.ay * photo.h - base.h / 2),
-    w: base.w, h: base.h
+    x: Math.round(photo.x + photo.ax * photo.w - w / 2),
+    y: Math.round(photo.y + photo.ay * photo.h - h / 2),
+    w: w, h: h
   };
 }
 
@@ -2420,7 +2425,7 @@ function buildDialog() {
   const area = document.createElement("textarea");
   area.id = "designerText";
   area.className = "designer-text";
-  area.rows = 2;
+  area.rows = 3;
   area.maxLength = 18;
   area.placeholder = "Dein Text";
   area.setAttribute("aria-describedby", "designerCount designerHint");
