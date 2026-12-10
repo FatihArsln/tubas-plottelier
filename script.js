@@ -747,6 +747,15 @@ function renderOffer(category) {
   bindStickerForm(panel.querySelector("#stickerForm"));
 }
 
+function designTarget(product) {
+  if (!product) return null;
+  if (product.template) {
+    const target = products.find(item => item.id === product.templateFor);
+    return target && target.designer ? target : null;
+  }
+  return product.designOnly && product.designer ? product : null;
+}
+
 function renderProducts(list) {
   const grid = document.getElementById("productsGrid");
   if (!grid) return;
@@ -847,13 +856,23 @@ function renderProducts(list) {
           add.setAttribute("aria-label", "In die Auswahl");
         }, 1200);
       });
+      const directDesign = designTarget(product);
+      if (directDesign && typeof createDesignerButton === "function") {
+        actions.append(wa);
+        info.append(actions);
+        info.append(createDesignerButton(directDesign, "designer-launch designer-launch-card"));
+      } else
       actions.append(wa, add);
-      if (product.designerLead && product.designer && typeof createDesignerButton === "function") {
+      if (directDesign) {
+        // Kundenfotos führen direkt in den Gestalter, nicht in die Auswahl.
+      } else if (product.designerLead && product.designer && typeof createDesignerButton === "function") {
         info.append(createDesignerButton(product, "designer-launch designer-launch-card designer-launch-lead"));
       }
-      info.append(actions);
-      if (!product.designerLead && product.designer && typeof createDesignerButton === "function") {
-        info.append(createDesignerButton(product, "designer-launch designer-launch-card"));
+      if (!directDesign) {
+        info.append(actions);
+        if (!product.designerLead && product.designer && typeof createDesignerButton === "function") {
+          info.append(createDesignerButton(product, "designer-launch designer-launch-card"));
+        }
       }
     }
     const container = element("div", "product-image-container");
@@ -1009,7 +1028,16 @@ function openLightbox(detail, opener) {
     actions.replaceChildren();
     if (detail.priceText) actions.append(element("p", "product-price", detail.priceText));
     if (detail.priceText || detail.inquiry) actions.append(taxNoteElement());
-    if (detail.product && !detail.product.isSizeGuide && detail.product.id != null) {
+    const lightboxDesign = designTarget(detail.product);
+    if (lightboxDesign && typeof createDesignerButton === "function") {
+      const go = element("button", "designer-launch designer-launch-popup", "Selbst gestalten");
+      go.type = "button";
+      go.addEventListener("click", () => {
+        closeLightbox();
+        openDesigner(lightboxDesign, go);
+      });
+      actions.append(go);
+    } else if (detail.product && !detail.product.isSizeGuide && detail.product.id != null) {
       const add = document.createElement("button");
       add.type = "button";
       add.className = "add-to-cart-btn popup-select-btn";
