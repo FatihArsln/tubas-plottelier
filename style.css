@@ -5199,3 +5199,85 @@ a.back-link::before {
 .occasion-section h2 {
   text-align: left;
 }
+
+/* Widerrufsfunktion (§ 356a BGB) */
+.withdraw-form {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 34rem;
+  margin: 1.5rem 0;
+}
+
+.withdraw-step {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.withdraw-step[hidden] {
+  display: none;
+}
+
+.withdraw-form label {
+  margin-top: 0.6rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.withdraw-form input,
+.withdraw-form textarea {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(61, 61, 61, 0.25);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--white);
+}
+
+.withdraw-form .submit,
+.withdraw-back {
+  margin-top: 1rem;
+  justify-self: start;
+}
+
+.withdraw-back {
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--altrosa-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--altrosa-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.withdraw-confirm {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: var(--creme-deep);
+}
+
+.withdraw-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0.4rem 0;
+}
+
+.withdraw-summary dt {
+  font-weight: 600;
+}
+
+.withdraw-summary dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.withdraw-hp {
+  position: absolute;
+  left: -9999px;
+}
+
+.footer-withdraw {
+  font-weight: 700;
+}
