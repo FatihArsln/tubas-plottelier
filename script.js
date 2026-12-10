@@ -905,7 +905,9 @@ function selectionInquiryText() {
     const label = item.name + (price ? " (" + price + ")" : "");
     const qty = item.quantity > 1 ? label + " × " + item.quantity : label;
     const note = designNoteText(item.design);
-    return note ? qty + " — " + note : qty;
+    const hasShot = item.design && item.design.preview && (item.design.preview.vorne || item.design.preview.hinten);
+    const text = note ? qty + " — " + note : qty;
+    return hasShot ? text + " (Entwurfsbild hänge ich an)" : text;
   });
   if (lines.length <= 1) {
     return "Hallo, ich interessiere mich für: " + (lines[0] || "") + "\n" + INQUIRY_FIELDS;
@@ -1172,6 +1174,59 @@ function setCartQuantity(key, nextQuantity, focusSelector) {
   row?.querySelector(focusSelector || ".cart-qty-minus")?.focus();
 }
 
+function readStoredPreview(value) {
+  const out = {};
+  if (!value || typeof value !== "object") return out;
+  ["vorne", "hinten"].forEach(side => {
+    const data = value[side];
+    if (typeof data === "string" && data.length < 150000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data)) out[side] = data;
+  });
+  return out;
+}
+
+const previewUrls = {};
+
+/* data:-Bilder sind per CSP gesperrt, deshalb daraus eine blob:-Adresse bauen. */
+function previewBlobUrl(data) {
+  if (previewUrls[data]) return previewUrls[data];
+  try {
+    const bytes = atob(data.slice(data.indexOf(",") + 1));
+    const array = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i += 1) array[i] = bytes.charCodeAt(i);
+    previewUrls[data] = URL.createObjectURL(new Blob([array], { type: "image/jpeg" }));
+  } catch (error) {
+    previewUrls[data] = "";
+  }
+  return previewUrls[data];
+}
+
+function cartPreviews() {
+  const list = [];
+  cart.forEach(item => {
+    const preview = item.design && item.design.preview;
+    if (!preview) return;
+    ["vorne", "hinten"].forEach(side => {
+      if (preview[side]) list.push({ name: item.name, side: side, data: preview[side] });
+    });
+  });
+  return list;
+}
+
+function downloadCartPreviews() {
+  cartPreviews().forEach((entry, index) => {
+    const url = previewBlobUrl(entry.data);
+    if (!url) return;
+    setTimeout(() => {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "plottelier-entwurf-" + (index + 1) + "-" + entry.side + ".jpg";
+      document.body.append(link);
+      link.click();
+      link.remove();
+    }, index * 350);
+  });
+}
+
 function readStoredDesign(value) {
   if (!value || typeof value !== "object") return null;
   const text = typeof value.text === "string" ? value.text.slice(0, 80) : "";
@@ -1190,7 +1245,8 @@ function readStoredDesign(value) {
     garmentLegend: String(value.garmentLegend || "").slice(0, 40),
     sizeNote: String(value.sizeNote || "").slice(0, 40),
     place: String(value.place || "").slice(0, 120),
-    imageNote: imageNote
+    imageNote: imageNote,
+    preview: readStoredPreview(value.preview)
   };
 }
 
@@ -1237,6 +1293,23 @@ function renderCartItem(item) {
   row.dataset.id = String(item.id);
   row.dataset.line = lineKey;
   const info = element("div", "cart-item-info");
+  const shots = item.design && item.design.preview;
+  if (shots && (shots.vorne || shots.hinten)) {
+    const strip = element("div", "cart-item-previews");
+    ["vorne", "hinten"].forEach(side => {
+      const url = shots[side] ? previewBlobUrl(shots[side]) : "";
+      if (!url) return;
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Entwurf " + (side === "hinten" ? "Rückseite" : "Vorderseite");
+      img.width = 56;
+      img.height = 67;
+      img.loading = "lazy";
+      strip.append(img);
+    });
+    row.classList.add("has-preview");
+    row.append(strip);
+  }
   info.append(
     element("div", "cart-item-name", item.name),
     element("div", "cart-item-price", formatPrice(item) + " × " + quantity)
@@ -1277,6 +1350,8 @@ function renderCart() {
   items.replaceChildren();
   cart.forEach(item => items.append(renderCartItem(item)));
   if (footer) footer.hidden = false;
+  const shotBox = document.getElementById("cartPreviewSave");
+  if (shotBox) shotBox.hidden = !cartPreviews().length;
 }
 
 function openCart() {
@@ -1309,6 +1384,7 @@ function setupEventListeners() {
   document.getElementById("cartHeaderBtn")?.addEventListener("click", openCart);
   document.getElementById("closeCartBtn")?.addEventListener("click", closeCart);
   document.getElementById("cartPopupBackground")?.addEventListener("click", closeCart);
+  document.getElementById("cartPreviewBtn")?.addEventListener("click", downloadCartPreviews);
   document.getElementById("clearCartBtn")?.addEventListener("click", () => {
     cart = [];
     saveCart();
