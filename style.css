@@ -5602,3 +5602,34 @@ a.back-link::before {
     font-size: clamp(1.2rem, 1.7vw, 1.75rem);
   }
 }
+
+/* Bereichsseiten: eigener Text und Fragen unter den Produkten */
+.area-info {
+  margin-top: 2.5rem;
+  max-width: 48rem;
+}
+
+.area-info h2 {
+  margin: 1.8rem 0 0.6rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  text-align: left;
+}
+
+.area-info > p {
+  margin: 0 0 0.9rem;
+  line-height: 1.65;
+}
+
+.area-faq details {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(61, 61, 61, 0.12);
+}
+
+.area-faq summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.area-faq details p {
+  margin: 0.5rem 0 0;
+}

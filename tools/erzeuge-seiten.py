@@ -4,32 +4,214 @@
 Aufruf im Projektordner:  python3 tools/erzeuge-seiten.py
 Nach Änderungen an index.html oder den Bereichstexten einmal ausführen und die Ergebnisse mit einchecken.
 """
+import html
+import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://plottelier.de"
 
+# Bereich-ID (wie in script.js) -> (Seitentitel, Meta-Beschreibung)
 AREAS = {
-    "taschen": ("Jutetaschen mit Namen und Motiv", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Selbst gestalten, Entwurf vorab, Versand deutschlandweit."),
-    "kleidung-gestalten": ("Kleidung selbst gestalten: Shirts, Hoodies, Jacken, Kappen", "T-Shirt, Langarm, Polo, Hoodie, Softshell, Fleece und Kappen mit deinem Text. Vorschau in vielen Farben, Entwurf vorab."),
-    "baby-kind": ("Baby & Kind: Bodys, Shirts und Lätzchen mit Namen", "Babybody, Baby-Shirts, Lätzchen, Anglerhut, Kinderkappe, Kinder-Shirts und Kinder-Polo mit Namen selbst gestalten. Vorschau in vielen Farben, Entwurf vorab."),
-    "textilien": ("Vorlagen von Kunden: Bodys, Caps, Schürzen", "Echte Kundenaufträge als Vorlage: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
-    "geschenke": ("Personalisierte Geschenke: Tassen, Flaschen und mehr", "Tassen, Flaschen, Küchenschürzen und Kästchen, persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so."),
-    "events": ("Hochzeit und Verlobung: Spiegel, Tablett, Tassen", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
-    "aufkleber": ("Aufkleber nach Maß für Auto und Wand", "Aufkleber zum Selbstanbringen, nach Maß für Auto und Wand, dazu Motive für Waschmaschine und Trockner. Entwurf vorab."),
+    "taschen": ("Jutetaschen mit Namen aus Bielefeld", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Selbst gestalten, Entwurf vorab, Versand deutschlandweit."),
+    "kleidung-gestalten": ("Kleidung selbst gestalten in Bielefeld", "T-Shirt, Langarm, Polo, Hoodie, Softshell, Fleece und Kappen mit deinem Text. Vorschau in vielen Farben, Entwurf vorab, von Hand geplottet in Bielefeld."),
+    "baby-kind": ("Babybody und Kindershirt mit Namen aus Bielefeld", "Babybody, Baby-Shirts, Lätzchen, Anglerhut, Kinderkappe, Kinder-Shirts und Kinder-Polo mit Namen selbst gestalten. Vorschau in vielen Farben, Entwurf vorab."),
+    "textilien": ("Vorlagen von Kunden: Bodys, Caps, Schürzen aus Bielefeld", "Echte Kundenaufträge als Vorlage: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
+    "geschenke": ("Personalisierte Geschenke aus Bielefeld", "Tassen, Flaschen, Küchenschürzen und Kästchen, persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so. Von Hand geplottet in Bielefeld."),
+    "events": ("Hochzeit und Verlobung: Spiegel, Tablett, Tassen aus Bielefeld", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
+    "aufkleber": ("Aufkleber nach Maß für Auto und Wand aus Bielefeld", "Aufkleber zum Selbstanbringen, nach Maß für Auto und Wand, dazu Motive für Waschmaschine und Trockner. Entwurf vorab, von Hand geplottet in Bielefeld."),
 }
 
-CATEGORY_SECTION = """      <section id="kategorie" class="category-view" hidden>
+# Bereich-ID -> Adresse der Seite (nur wo sie von der ID abweicht)
+PATHS = {"textilien": "vorlagen"}
+
+# Überschrift und Einleitung wie in script.js (CATEGORIES), damit die Seite auch ohne JavaScript vollständig ist.
+LABELS = {
+    "taschen": ("Taschen", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht."),
+    "kleidung-gestalten": ("Kleidung selbst gestalten", "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins."),
+    "baby-kind": ("Baby & Kind", "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau."),
+    "textilien": ("Vorlagen von Kunden", "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst."),
+    "geschenke": ("Geschenke", "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so."),
+    "events": ("Events", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
+    "aufkleber": ("Aufkleber", "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner."),
+}
+
+# Eigener Text je Bereich (unter den Produkten): (Überschrift, Absätze)
+INTROS = {
+    "taschen": ("Jutetaschen mit Namen – von Hand geplottet in Bielefeld", [
+        "Eine Jutetasche mit Namen ist ein Geschenk, das jeden Tag benutzt wird: als Kita-Beutel, Einkaufstasche oder Mitbringsel zur Geburt. Bei Plottelier bekommt jede Tasche deinen Namen, eine Initiale, einen Spruch oder ein Motiv – geplottet von Hand in unserer kleinen Werkstatt in Bielefeld.",
+        "Die Taschen gibt es in drei Größen: Klein (26 × 22 × 14 cm), Mittel (30 × 30 × 19 cm) und Groß (42 × 33 × 19 cm). Du kannst sie direkt hier selbst gestalten oder uns deine Idee per WhatsApp schicken. Vor der Fertigung siehst du immer einen Entwurf. Wir versenden deutschlandweit mit DHL.",
+    ]),
+    "kleidung-gestalten": ("Shirts, Hoodies und Jacken bedrucken lassen in Bielefeld", [
+        "Ob Name auf dem Rücken, Spruch auf der Brust oder das Logo für Firma und Verein: Hier gestaltest du T-Shirt, Langarmshirt, Polo, Hoodie, Softshelljacke, Fleecejacke oder Kappe selbst – vorne und hinten, in vielen Farben.",
+        "Jedes Teil wird in Bielefeld von Hand mit Flexfolie beplottet. Du siehst vorab einen Entwurf und gibst ihn frei, erst dann wird gefertigt. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins. Versand deutschlandweit mit DHL.",
+    ]),
+    "baby-kind": ("Babykleidung und Kindershirts mit Namen", [
+        "Ein Babybody mit Namen zur Geburt, ein Lätzchen für die Taufe oder ein Shirt mit Namen für den ersten Kita-Tag: Hier gestaltest du Bodys, Babyshirts, Lätzchen, Hüte, Kinderkappen und Kindershirts selbst und siehst sofort die Vorschau.",
+        "Plottelier ist ein kleiner Familienbetrieb aus Bielefeld. Jedes Stück wird von Hand geplottet, du bekommst vorher einen Entwurf, und wir versenden deutschlandweit.",
+    ]),
+    "textilien": ("Vorlagen aus echten Kundenaufträgen", [
+        "Hier zeigen wir Stücke, die wir für Kundinnen und Kunden aus Bielefeld und ganz Deutschland gefertigt haben: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv.",
+        "Gefällt dir eine Vorlage, passen wir Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst. Vor der Fertigung siehst du einen Entwurf.",
+    ]),
+    "geschenke": ("Personalisierte Geschenke aus Bielefeld", [
+        "Tassen, Flaschen, Küchenschürzen und Kästchen mit Namen, Datum oder Spruch – für Geburt, Geburtstag, als Dankeschön für Erzieherinnen und Lehrer oder einfach so.",
+        "Jedes Geschenk wird bei Plottelier in Bielefeld von Hand beschriftet. Du schickst uns deinen Wunsch, siehst einen Entwurf, und nach der Freigabe geht das Stück innerhalb von 3–10 Werktagen mit DHL raus.",
+    ]),
+    "events": ("Deko für Verlobung und Hochzeit mit euren Namen", [
+        "Für Verlobung, Nikah, Hochzeit und Feier beschriften wir Spiegel, Tabletts, Bänder und Tassen mit euren Namen und eurem Datum – passend zu eurer Deko und euren Farben.",
+        "Alles wird in Bielefeld von Hand geplottet. Ihr seht vorher einen Entwurf, und nach Freigabe und Zahlung versenden wir innerhalb von 3–10 Werktagen deutschlandweit. Plant für euren Termin am besten etwas Puffer ein.",
+    ]),
+    "aufkleber": ("Aufkleber nach Maß für Auto, Wand und Haushalt", [
+        "Schriftzüge und Motive für Auto, Wand, Waschmaschine oder Trockner – nach Maß geschnitten aus Vinylfolie zum Selbstanbringen. Ein einfacher Schriftzug samt Entwurf ist im Preis inklusive.",
+        "Die Preise richten sich nach der Größe: beim Auto nach der Breite, an der Wand nach der größeren Seite. Jeder Aufkleber wird in Bielefeld geplottet und kommt mit Übertragungsfolie und Anleitung, auf Wunsch per Brief.",
+    ]),
+}
+
+# Häufige Fragen je Bereich: Liste aus (Frage, Antwort). Nur Angaben, die auch sonst auf der Seite stehen.
+FAQS = {
+    "taschen": [
+        ("Welche Größen haben die Jutetaschen?", "Klein misst 26 × 22 × 14 cm (ab 14,90 €), Mittel 30 × 30 × 19 cm (ab 19,90 €) und Groß 42 × 33 × 19 cm (ab 24,90 €). Alle Preise sind Endpreise nach § 19 UStG, zuzüglich Versand."),
+        ("Kann ich die Jutetasche selbst gestalten?", "Ja. Im Gestalter wählst du Text, Schrift und Farbe und siehst sofort die Vorschau. Vor der Fertigung bekommst du einen Entwurf zur Freigabe."),
+        ("Wie wasche ich eine beplottete Tasche?", "Am besten auf links und schonend. Wie heiß und wie oft, hängt vom jeweiligen Stoff ab."),
+    ],
+    "kleidung-gestalten": [
+        ("Welche Kleidung kann ich gestalten?", "T-Shirt, Langarmshirt, Polo, College Hoodie, Heavy Hoody, Softshelljacke, Fleecejacke und Kappen – jeweils vorne und hinten, in vielen Farben."),
+        ("Könnt ihr ein Logo für Firma oder Verein aufbringen?", "Ja. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins. Vor der Fertigung siehst du einen Entwurf."),
+        ("Wie wasche ich bedruckte Kleidung?", "Am besten auf links und schonend. Wie heiß und wie oft, hängt vom jeweiligen Stoff ab."),
+    ],
+    "baby-kind": [
+        ("Was kann ich für Baby und Kind gestalten?", "Bodys, Babyshirts, Lätzchen, Anglerhut, Kinderkappe, Kinder-Shirts und Kinder-Polo – mit Namen, Text, Schrift und Farbe deiner Wahl."),
+        ("Sehe ich vorher, wie es aussieht?", "Ja. Im Gestalter siehst du sofort eine Vorschau, und vor der Fertigung bekommst du einen Entwurf zur Freigabe."),
+        ("Wie wasche ich Babykleidung mit Namen?", "Am besten auf links und schonend. Wie heiß und wie oft, hängt vom jeweiligen Stoff ab."),
+    ],
+    "textilien": [
+        ("Was sind Vorlagen von Kunden?", "Echte Aufträge, die wir gefertigt haben. Du kannst sie nachbestellen; wir passen Namen, Farben und Motiv für dich an."),
+        ("Was kostet eine Vorlage?", "Der Preis richtet sich nach dem Artikel, den du dafür wählst, zum Beispiel Body, Shirt oder Kappe. Du bekommst vor der Fertigung einen Entwurf und ein verbindliches Angebot."),
+    ],
+    "geschenke": [
+        ("Sind beschriftete Tassen spülmaschinenfest?", "Nein. Vinyl-Plot ist nicht spülmaschinenfest. Bitte spüle Tassen von Hand."),
+        ("Wie schnell ist mein Geschenk da?", "Nach Freigabe des Entwurfs und Zahlungseingang geht es innerhalb von 3–10 Werktagen mit DHL raus, deutschlandweit."),
+        ("Kann ich einen eigenen Spruch wählen?", "Ja. Schick uns Namen, Datum oder Spruch per WhatsApp oder E-Mail. Du siehst vorher einen Entwurf."),
+    ],
+    "events": [
+        ("Wie früh sollten wir für die Hochzeit bestellen?", "Nach Freigabe des Entwurfs und Zahlungseingang versenden wir innerhalb von 3–10 Werktagen. Plant für euren Termin am besten etwas Puffer ein und meldet euch frühzeitig."),
+        ("Könnt ihr Spiegel oder Schilder für unsere Feier beschriften?", "Ja. Wir beschriften Spiegel, Tabletts, Bänder und Tassen mit euren Namen und eurem Datum. Ihr seht vorher einen Entwurf."),
+    ],
+    "aufkleber": [
+        ("Wie bringe ich einen Aufkleber an?", "Du bekommst den Aufkleber mit Übertragungsfolie und einer kurzen Anleitung. Die Fläche sollte sauber, trocken und möglichst glatt sein."),
+        ("Wie messe ich einen Aufkleber?", "Miss die Stelle in Zentimetern, Breite und Höhe. Beim Autoaufkleber richtet sich der Preis nach der Breite, beim Wandaufkleber nach der größeren Seite."),
+        ("Wie lange hält ein Aufkleber?", "Auf sauberem, trockenem und möglichst glattem Untergrund wie Glas oder lackiertem Blech hält die Folie im Alltag. Draußen kommt es auf Sonne, Wetter und Untergrund an."),
+    ],
+}
+
+CATEGORY_SECTION = """      <section id="kategorie" class="category-view">
         <a class="back-link" id="backToOverview" href="/">Alle Bereiche</a>
-        <h1 id="categoryTitle"></h1>
-        <p class="lede" id="categoryLead"></p>
+        <h1 id="categoryTitle">{label}</h1>
+        <p class="lede" id="categoryLead">{lead}</p>
         <div class="category-offer" id="categoryOffer" hidden></div>
         <p class="grid-tax-note">Alle Preise sind Endpreise, keine USt. gem. § 19 UStG, <a href="/#versand">zzgl. Versand</a>.</p>
-        <div class="products-grid" id="productsGrid"></div>
+        <div class="products-grid" id="productsGrid">
+{cards}
+        </div>
+{info}
       </section>
 
 """
+
+
+def load_products():
+    out = subprocess.run(["node", str(ROOT / "tools" / "produkte-json.js")], check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def products_in(products, area):
+    rank = lambda p: 0 if p.get("designerLead") else (1 if p.get("isSizeGuide") else 2)
+    items = [p for p in products if p.get("category") == area and not p.get("hidden")]
+    return sorted(items, key=lambda p: (rank(p), p.get("shirtOrder") or 0, p["id"]))
+
+
+def price_text(p):
+    if p.get("isSizeGuide") or p.get("price") == 0:
+        return ""
+    if not isinstance(p.get("price"), (int, float)):
+        return p.get("priceNote") or "Preis auf Anfrage"
+    text = ("ab " if p.get("priceFrom") else "") + ("%.2f" % p["price"]).replace(".", ",") + " €"
+    return text + (" " + p["priceNote"] if p.get("priceNote") else "")
+
+
+def first_image(p):
+    images = p.get("images") or ([p["image"]] if p.get("image") else [])
+    first = images[0] if images else None
+    return first if isinstance(first, str) and first.startswith("img/") else None
+
+
+def static_cards(items):
+    e = html.escape
+    rows = []
+    for p in items:
+        img = first_image(p)
+        alt = (p.get("alts") or [p["name"]])[0]
+        frame = ""
+        if img:
+            stem = re.sub(r"\.jpe?g$", "", img, flags=re.I)
+            frame = ('<div class="product-image"><picture><source type="image/webp" srcset="%s-640.webp 640w, %s-1280.webp 1280w" sizes="(max-width: 720px) 46vw, 320px" />'
+                     '<img class="product-img" src="%s" alt="%s" loading="lazy" decoding="async" /></picture></div>') % (stem, stem, img, e(alt))
+        price = price_text(p)
+        info = '<h3 class="product-name">%s</h3><p class="product-description">%s</p>' % (e(p["name"]), e(p.get("description", "")))
+        if price:
+            info += '<p class="product-price">%s</p>' % e(price)
+        cls = "product-card size-guide-card" if p.get("isSizeGuide") else "product-card"
+        rows.append('          <article class="%s">%s<div class="product-info">%s</div></article>' % (cls, frame, info))
+    return "\n".join(rows)
+
+
+def info_block(area):
+    e = html.escape
+    heading, paragraphs = INTROS[area]
+    parts = ['        <div class="area-info">', '          <h2>%s</h2>' % e(heading)]
+    parts += ['          <p>%s</p>' % e(t) for t in paragraphs]
+    if FAQS.get(area):
+        parts.append('          <h2>Häufige Fragen</h2>')
+        parts.append('          <div class="faq-list area-faq">')
+        for q, a in FAQS[area]:
+            parts.append('            <details><summary>%s</summary><p>%s</p></details>' % (e(q), e(a)))
+        parts.append('          </div>')
+    parts.append('        </div>')
+    return "\n".join(parts)
+
+
+def structured_data(area, url, items):
+    offers = []
+    for p in items:
+        if p.get("isSizeGuide") or p.get("template") or not isinstance(p.get("price"), (int, float)) or p["price"] <= 0:
+            continue
+        price = "%.2f" % p["price"]
+        product = {"@type": "Product", "name": p["name"], "description": p.get("description", ""),
+                   "brand": {"@type": "Brand", "name": "Plottelier"}}
+        img = first_image(p)
+        if img:
+            product["image"] = "%s/%s" % (SITE, img)
+        if p.get("priceFrom"):
+            product["offers"] = {"@type": "AggregateOffer", "lowPrice": price, "priceCurrency": "EUR", "offerCount": 1,
+                                 "availability": "https://schema.org/MadeToOrder", "url": url}
+        else:
+            product["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "EUR",
+                                 "availability": "https://schema.org/MadeToOrder", "url": url}
+        offers.append(product)
+    graph = []
+    if offers:
+        graph.append({"@type": "ItemList", "name": LABELS[area][0], "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "item": prod} for i, prod in enumerate(offers)]})
+    if FAQS.get(area):
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS[area]]})
+    if not graph:
+        return ""
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)
+    return '    <script type="application/ld+json">\n%s\n    </script>\n' % data
 
 
 def section(html, section_id):
@@ -46,9 +228,12 @@ def main():
     steps = section(home, "bestellung")
     contact = section(home, "anfrage")
 
-    for slug, (title, description) in AREAS.items():
+    products = load_products()
+    for area, (title, description) in AREAS.items():
+        slug = PATHS.get(area, area)
         page_title = title + " | Plottelier"
         url = "%s/%s/" % (SITE, slug)
+        items = products_in(products, area)
         page_head = head
         page_head = re.sub(r"<title>.*?</title>", "<title>%s</title>" % page_title, page_head, flags=re.S)
         page_head = re.sub(r'(<meta name="description" content=")[^"]*', r"\g<1>" + description, page_head)
@@ -61,11 +246,14 @@ def main():
         page_head = page_head.replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <base href="/" />', 1)
         # Die FAQ-Daten gehören nur auf die Startseite.
         page_head = re.sub(r',\s*\{\s*"@type": "FAQPage".*?\]\s*\}\s*(?=\]\s*\})', "", page_head, flags=re.S)
-        page_head = page_head.replace('<body class="shop-home">', '<body class="shop-home" data-category="%s">' % slug)
+        page_head = page_head.replace("  </head>", structured_data(area, url, items) + "  </head>", 1)
+        page_head = page_head.replace('<body class="shop-home">', '<body class="shop-home" data-category="%s">' % area)
         # Verweise auf Bereiche der Startseite zeigen auf die Startseite.
         local = {"inhalt", "anfrage", "bestellung", "kategorie"}
         page_head = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), page_head)
-        body = '    <main id="inhalt">\n' + CATEGORY_SECTION + steps + "\n" + contact + "    </main>" + tail[len("    </main>"):]
+        label, lead = LABELS[area]
+        category = CATEGORY_SECTION.format(label=html.escape(label), lead=html.escape(lead), cards=static_cards(items), info=info_block(area))
+        body = '    <main id="inhalt">\n' + category + steps + "\n" + contact + "    </main>" + tail[len("    </main>"):]
         body = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), body)
         out = ROOT / slug
         out.mkdir(exist_ok=True)
@@ -73,7 +261,7 @@ def main():
         print("geschrieben:", slug + "/index.html")
 
 
-LEGACY = {"shirts-gestalten": "kleidung-gestalten"}
+LEGACY = {"shirts-gestalten": "kleidung-gestalten", "textilien": "vorlagen"}
 
 
 def legacy_pages():
