@@ -47,6 +47,19 @@
   status = 301
   force = true
 
+# Bereich „Vorlagen von Kunden“ hat eine passende Adresse bekommen.
+[[redirects]]
+  from = "/textilien"
+  to = "/vorlagen/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/textilien/*"
+  to = "/vorlagen/"
+  status = 301
+  force = true
+
 # Sicherheits-Header für alle Seiten (die Meta-CSP in den HTML-Dateien bleibt zusätzlich bestehen).
 [[headers]]
   for = "/*"

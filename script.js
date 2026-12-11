@@ -283,8 +283,11 @@ function productAlt(product, index) {
   return product.name || "";
 }
 
+// Bereich-ID -> Adresse, wo sie abweicht (z. B. /vorlagen/ für „Vorlagen von Kunden“)
+const CATEGORY_PATHS = { textilien: "vorlagen" };
+
 function categoryUrl(id) {
-  return "/" + id + "/";
+  return "/" + (CATEGORY_PATHS[id] || id) + "/";
 }
 
 function renderCategoryBar() {
