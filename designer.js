@@ -1977,16 +1977,13 @@ function renderItems() {
 function syncPlaceTools() {
   const item = placementItem(placement.selectedId);
   const size = document.getElementById("designerElementSize");
-  const rotate = document.getElementById("designerElementRotate");
   const remove = document.getElementById("designerRemove");
   const enabled = !!(placement.active && item);
   size.disabled = !enabled;
-  rotate.disabled = !enabled;
   remove.disabled = !enabled;
   size.min = shirtArea(placement.side).full ? "6" : "18";
   if (!item) return;
   size.value = String(Math.round(item.nw * 100));
-  rotate.value = String(Math.round(item.rotate || 0));
 }
 
 function updateSizeCm() {
@@ -1996,6 +1993,14 @@ function updateSizeCm() {
   const cm = item && placement.active ? itemSizeCm(item, placement.side) : null;
   out.hidden = !cm;
   out.textContent = cm ? "Dein Text: etwa " + cm.w + " × " + cm.h + " cm" : "";
+  // Unter der Vorschau: Größe in cm, sobald es einen Text gibt.
+  const note = document.querySelector("#designerDialog .designer-side-wrap .designer-note");
+  if (note && placement.active) {
+    const base = displayNoteText(activeProfile(), placement.side);
+    const full = shirtArea(placement.side).full;
+    note.textContent = cm ? (full ? out.textContent : out.textContent + " · " + base) : base;
+    note.classList.toggle("is-size", !!cm);
+  }
 }
 
 function syncShirtFromField(value) {
@@ -2109,7 +2114,7 @@ function onPlacePointerUp(event) {
   refreshInquiry();
 }
 
-/* Zwei Finger auf der Vorschau: auseinanderziehen = größer, zusammen = kleiner, drehen = drehen. */
+/* Zwei Finger auf der Vorschau: auseinanderziehen = größer, zusammen = kleiner. */
 const pinchPointers = new Map();
 let pinch = null;
 let lastPinchEnd = 0;
@@ -2152,11 +2157,6 @@ function onPinchMove(event) {
   if (!item) return;
   const geo = pinchGeometry();
   item.nw = pinch.nw * (geo.dist / pinch.dist);
-  let turn = pinch.rotate + (geo.angle - pinch.angle);
-  if (turn > 180) turn -= 360;
-  if (turn < -180) turn += 360;
-  // Nahe an gerade rastet ein, damit der Name leicht wieder waagerecht wird.
-  item.rotate = Math.abs(turn) < 4 ? 0 : Math.round(turn);
   clampItem(item, shirtArea(pinch.side));
   paintItem(ensureGroup(item), item);
   syncPlaceTools();
@@ -2782,17 +2782,6 @@ function buildShirtExtras() {
   const sizeLabel = element("label", "designer-range-label", "Größe");
   sizeLabel.setAttribute("for", "designerElementSize");
   sizeLabel.append(size);
-  const rotate = document.createElement("input");
-  rotate.type = "range";
-  rotate.id = "designerElementRotate";
-  rotate.className = "designer-range";
-  rotate.min = "-180";
-  rotate.max = "180";
-  rotate.value = "0";
-  rotate.disabled = true;
-  const rotateLabel = element("label", "designer-range-label", "Drehen");
-  rotateLabel.setAttribute("for", "designerElementRotate");
-  rotateLabel.append(rotate);
   const remove = element("button", "designer-secondary", "Entfernen");
   remove.type = "button";
   remove.id = "designerRemove";
@@ -2801,15 +2790,6 @@ function buildShirtExtras() {
     const item = placementItem(placement.selectedId);
     if (!item) return;
     item.nw = Number(size.value) / 100;
-    clampItem(item, shirtArea(placement.side));
-    paintItem(ensureGroup(item), item);
-    updateSizeCm();
-    refreshInquiry();
-  });
-  rotate.addEventListener("input", function () {
-    const item = placementItem(placement.selectedId);
-    if (!item) return;
-    item.rotate = Number(rotate.value);
     clampItem(item, shirtArea(placement.side));
     paintItem(ensureGroup(item), item);
     updateSizeCm();
@@ -2825,12 +2805,12 @@ function buildShirtExtras() {
     refreshInquiry();
     setStatus("");
   });
-  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben, auch auf das ganze Kleidungsstück. Zum Vergrößern den Kreis ziehen, zwei Finger auseinanderziehen oder den Regler nutzen.");
+  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Größer oder kleiner: Kreis ziehen, zwei Finger oder Regler.");
   hint.id = "designerPlaceHint";
   const cm = element("p", "designer-size-cm");
   cm.id = "designerSizeCm";
   cm.hidden = true;
-  tools.append(hint, cm, sizeLabel, rotateLabel, remove);
+  tools.append(hint, cm, sizeLabel, remove);
   return { colors: colors, block: block, tools: tools };
 }
 
@@ -2953,7 +2933,7 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   });
   controls.before(tabs);
 
-  const fine = element("button", "designer-secondary designer-fine-toggle", "Größe und Drehung fein einstellen");
+  const fine = element("button", "designer-secondary designer-fine-toggle", "Größe fein einstellen");
   fine.type = "button";
   fine.id = "designerFine";
   fine.setAttribute("data-pane", "text");
