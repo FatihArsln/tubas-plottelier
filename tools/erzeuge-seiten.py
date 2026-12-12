@@ -112,7 +112,7 @@ CATEGORY_SECTION = """      <section id="kategorie" class="category-view">
         <h1 id="categoryTitle">{label}</h1>
         <p class="lede" id="categoryLead">{lead}</p>
         <div class="category-offer" id="categoryOffer" hidden></div>
-        <p class="grid-tax-note">Alle Preise sind Endpreise, keine USt. gem. § 19 UStG, <a href="/#versand">zzgl. Versand</a>.</p>
+        <p class="grid-tax-note">Alle Preise sind Endpreise, keine USt. gem. § 19 UStG, <a href="/#versand">zzgl. Versand</a>, ab 50 € versandkostenfrei.</p>
         <div class="products-grid" id="productsGrid">
 {cards}
         </div>

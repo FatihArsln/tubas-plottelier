@@ -2,6 +2,7 @@ let cart = [];
 let currentCategory = null;
 const CONTACT_EMAIL = "info@plottelier.de";
 const WHATSAPP_NUMBER = "491715222727";
+const FREE_SHIPPING_FROM = 50;
 const ORDER_HINT = "Die Bestellung erfolgt individuell per WhatsApp oder E\u2011Mail. Vor der Fertigung erhältst du einen Entwurf und ein verbindliches Angebot.";
 
 const CATEGORIES = [
@@ -246,7 +247,7 @@ function taxNoteElement() {
   const link = document.createElement("a");
   link.href = shippingHref();
   link.textContent = "zzgl. Versand";
-  note.append(link);
+  note.append(link, document.createTextNode(", ab " + FREE_SHIPPING_FROM + " € versandkostenfrei"));
   return note;
 }
 
@@ -615,7 +616,7 @@ function buildStickerPanel() {
   const shippingLink = document.createElement("a");
   shippingLink.href = shippingHref();
   shippingLink.textContent = "zzgl. Versand";
-  intro.append(shippingLink, document.createTextNode("."));
+  intro.append(shippingLink, document.createTextNode(", ab " + FREE_SHIPPING_FROM + " € versandkostenfrei."));
   panel.append(intro);
 
   const tables = element("div", "sticker-tables");
@@ -1430,8 +1431,21 @@ function renderCart() {
   items.replaceChildren();
   cart.forEach(item => items.append(renderCartItem(item)));
   if (footer) footer.hidden = false;
+  renderCartShipping();
   const shotBox = document.getElementById("cartPreviewSave");
   if (shotBox) shotBox.hidden = !cartPreviews().length;
+}
+
+/* Hinweis in der Auswahl: wie viel noch bis zur kostenlosen Lieferung fehlt. Grundlage sind die Ab-Preise. */
+function renderCartShipping() {
+  const box = document.getElementById("cartShipping");
+  if (!box) return;
+  const cents = cart.reduce((sum, item) => sum + (typeof item.price === "number" ? Math.round(item.price * 100) * cartQuantity(item) : 0), 0);
+  const limit = FREE_SHIPPING_FROM * 100;
+  box.classList.toggle("is-free", cents >= limit);
+  box.textContent = cents >= limit
+    ? "Kostenlose Lieferung: Deine Auswahl liegt über " + FREE_SHIPPING_FROM + " €."
+    : "Noch " + (cents > 0 ? "etwa " : "") + formatEuro(limit - cents) + " bis zur kostenlosen Lieferung (ab " + FREE_SHIPPING_FROM + " € Warenwert).";
 }
 
 function openCart() {

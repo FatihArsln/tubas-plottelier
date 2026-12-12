@@ -2985,7 +2985,7 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   const price = element("div", "designer-bar-price");
   const amount = element("strong");
   amount.id = "designerBarPrice";
-  const tax = element("span", null, "zzgl. Versand, keine USt. gem. § 19 UStG");
+  const tax = element("span", null, "zzgl. Versand (ab 50 € frei), keine USt. gem. § 19 UStG");
   tax.id = "designerBarTax";
   price.append(amount, tax);
   const next = element("button", "add-to-cart-btn designer-next", "In die Auswahl");
