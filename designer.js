@@ -1692,11 +1692,13 @@ function paintShirt() {
   guide.setAttribute("height", String(area.h));
   guide.setAttribute("stroke", dark ? "#ffffff" : "#3d3d3d");
   guide.setAttribute("opacity", dark ? "0.9" : "0.5");
+  // Der Text bleibt per clampItem im Druckbereich; der Rand hier hält nur Rahmen und Griff greifbar.
   const clip = document.getElementById("shirtClipRect");
-  clip.setAttribute("x", String(area.x));
-  clip.setAttribute("y", String(area.y));
-  clip.setAttribute("width", String(area.w));
-  clip.setAttribute("height", String(area.h));
+  const clipPad = 30 * svgUnitsPerPixel();
+  clip.setAttribute("x", String(area.x - clipPad));
+  clip.setAttribute("y", String(area.y - clipPad));
+  clip.setAttribute("width", String(area.w + clipPad * 2));
+  clip.setAttribute("height", String(area.h + clipPad * 2));
   const labels = profile.aria;
   document.getElementById("designerShirt").setAttribute("aria-label", placement.side === "hinten" ? labels.hinten : labels.vorne);
 }
@@ -1708,8 +1710,9 @@ function ensureGroup(item) {
   group = svgNode("g", { class: "place-item", "data-id": item.id, "data-kind": "text" });
   group.append(svgNode("rect", { class: "place-hit", fill: "transparent" }));
   group.append(svgNode("text", { class: "place-text", "text-anchor": "middle", "dominant-baseline": "middle" }));
-  group.append(svgNode("rect", { class: "place-frame" }));
-  group.append(svgNode("circle", { class: "place-scale", r: "12" }));
+  group.append(svgNode("rect", { class: "place-frame", "vector-effect": "non-scaling-stroke" }));
+  group.append(svgNode("circle", { class: "place-scale-hit", r: "24", fill: "transparent" }));
+  group.append(svgNode("circle", { class: "place-scale", r: "12", "vector-effect": "non-scaling-stroke" }));
   group.addEventListener("pointerdown", onPlacePointerDown);
   group.addEventListener("pointermove", onPlacePointerMove);
   group.addEventListener("pointerup", onPlacePointerUp);
@@ -1756,9 +1759,31 @@ function paintItem(group, item) {
   frame.setAttribute("width", String(box.w));
   frame.setAttribute("height", String(box.h));
   frame.setAttribute("rx", "4");
+  // Griff und Trefferfläche bleiben auf dem Bildschirm gleich groß, egal wie klein die Vorschau ist.
+  const unit = svgUnitsPerPixel();
   const handle = group.querySelector(".place-scale");
   handle.setAttribute("cx", String(box.w / 2));
   handle.setAttribute("cy", String(box.h / 2));
+  handle.setAttribute("r", String(Math.round(11 * unit * 10) / 10));
+  const handleHit = group.querySelector(".place-scale-hit");
+  handleHit.setAttribute("cx", String(box.w / 2));
+  handleHit.setAttribute("cy", String(box.h / 2));
+  handleHit.setAttribute("r", String(Math.round(24 * unit * 10) / 10));
+  // Kleine Texte bekommen eine größere Fläche zum Anfassen.
+  const minHit = 44 * unit;
+  hit.setAttribute("x", String(-Math.max(box.w, minHit) / 2));
+  hit.setAttribute("y", String(-Math.max(box.h, minHit) / 2));
+  hit.setAttribute("width", String(Math.max(box.w, minHit)));
+  hit.setAttribute("height", String(Math.max(box.h, minHit)));
+}
+
+function svgUnitsPerPixel() {
+  const svg = document.getElementById("designerShirt");
+  if (!svg) return 1;
+  const width = svg.getBoundingClientRect().width;
+  const box = svg.viewBox && svg.viewBox.baseVal;
+  if (!width || !box || !box.width) return 1;
+  return box.width / width;
 }
 
 function renderItems() {
@@ -1849,7 +1874,7 @@ function onPlacePointerDown(event) {
   placeDrag = {
     id: id,
     pointerId: event.pointerId,
-    mode: event.target.closest(".place-scale") ? "scale" : "move",
+    mode: event.target.closest(".place-scale, .place-scale-hit") ? "scale" : "move",
     x: event.clientX,
     y: event.clientY,
     nx: item.nx,
@@ -1861,7 +1886,7 @@ function onPlacePointerDown(event) {
   paintItem(group, item);
   syncPlaceTools();
   const shirt = document.getElementById("designerShirt");
-  if (shirt && document.activeElement !== shirt) shirt.focus({ preventScroll: true });
+  if (shirt && document.activeElement !== shirt) shirt.focus({ preventScroll: true, focusVisible: false });
 }
 
 function onPlacePointerMove(event) {
@@ -1892,6 +1917,85 @@ function onPlacePointerMove(event) {
 function onPlacePointerUp(event) {
   if (!placeDrag || event.pointerId !== placeDrag.pointerId) return;
   placeDrag = null;
+  refreshInquiry();
+}
+
+/* Zwei Finger auf der Vorschau: auseinanderziehen = größer, zusammen = kleiner, drehen = drehen. */
+const pinchPointers = new Map();
+let pinch = null;
+let lastPinchEnd = 0;
+
+function pinchGeometry() {
+  const points = Array.from(pinchPointers.values());
+  const dx = points[1].x - points[0].x;
+  const dy = points[1].y - points[0].y;
+  return { dist: Math.max(8, Math.hypot(dx, dy)), angle: Math.atan2(dy, dx) * 180 / Math.PI };
+}
+
+function pinchTarget() {
+  const selected = placementItem(placement.selectedId);
+  if (selected) return selected;
+  return currentItems().find(function (entry) { return entry.kind === "text"; }) || null;
+}
+
+function onPinchDown(event) {
+  if (!placement.active || event.pointerType === "mouse") return;
+  pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (pinchPointers.size !== 2) return;
+  const item = pinchTarget();
+  if (!item) return;
+  placement.selectedId = item.id;
+  placeDrag = null;
+  const geo = pinchGeometry();
+  pinch = { id: item.id, side: placement.side, dist: geo.dist, angle: geo.angle, nw: item.nw, rotate: item.rotate || 0 };
+  event.preventDefault();
+  event.stopPropagation();
+  renderItems();
+}
+
+function onPinchMove(event) {
+  if (!pinchPointers.has(event.pointerId)) return;
+  pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (!pinch || pinchPointers.size < 2) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const item = placementItem(pinch.id);
+  if (!item) return;
+  const geo = pinchGeometry();
+  item.nw = pinch.nw * (geo.dist / pinch.dist);
+  let turn = pinch.rotate + (geo.angle - pinch.angle);
+  if (turn > 180) turn -= 360;
+  if (turn < -180) turn += 360;
+  // Nahe an gerade rastet ein, damit der Name leicht wieder waagerecht wird.
+  item.rotate = Math.abs(turn) < 4 ? 0 : Math.round(turn);
+  clampItem(item, shirtArea(pinch.side));
+  paintItem(ensureGroup(item), item);
+  syncPlaceTools();
+  refreshInquiry();
+}
+
+function onPinchUp(event) {
+  if (!pinchPointers.delete(event.pointerId)) return;
+  if (pinch && pinchPointers.size < 2) {
+    pinch = null;
+    lastPinchEnd = Date.now();
+    refreshInquiry();
+  }
+}
+
+function pinchRecentlyEnded() {
+  return !!pinch || Date.now() - lastPinchEnd < 450;
+}
+
+function onShirtWheel(event) {
+  if (!placement.active || !event.target.closest(".place-item")) return;
+  const item = placementItem(event.target.closest(".place-item").getAttribute("data-id"));
+  if (!item) return;
+  event.preventDefault();
+  placement.selectedId = item.id;
+  item.nw *= event.deltaY < 0 ? 1.06 : 1 / 1.06;
+  clampItem(item, shirtArea(placement.side));
+  renderItems();
   refreshInquiry();
 }
 
@@ -2298,6 +2402,11 @@ function buildShirtSvg() {
   svg.append(defs);
   svg.append(svgNode("g", { id: "shirtItems", "clip-path": "url(#shirtClip)" }));
   svg.addEventListener("pointerdown", onShirtBackground);
+  svg.addEventListener("pointerdown", onPinchDown, true);
+  svg.addEventListener("pointermove", onPinchMove, true);
+  svg.addEventListener("pointerup", onPinchUp, true);
+  svg.addEventListener("pointercancel", onPinchUp, true);
+  svg.addEventListener("wheel", onShirtWheel, { passive: false });
   svg.addEventListener("touchmove", function (event) {
     if (placeDrag) event.preventDefault();
   }, { passive: false });
@@ -2508,7 +2617,9 @@ function buildShirtExtras() {
     refreshInquiry();
     setStatus("");
   });
-  tools.append(sizeLabel, rotateLabel, remove);
+  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Zum Vergrößern den Kreis ziehen, zwei Finger auseinanderziehen oder den Regler nutzen.");
+  hint.id = "designerPlaceHint";
+  tools.append(hint, sizeLabel, rotateLabel, remove);
   return { colors: colors, block: block, tools: tools };
 }
 
@@ -2618,7 +2729,7 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   dialog.querySelector(".designer-stage").append(buildZoomButton());
   // Antippen neben dem Text vergrößert oder verkleinert, der Text selbst bleibt zum Ziehen.
   shirtSvg.addEventListener("click", function (event) {
-    if (!designerIsMobile() || event.target.closest(".place-item")) return;
+    if (!designerIsMobile() || event.target.closest(".place-item") || pinchRecentlyEnded()) return;
     setDesignerZoom(!dialog.classList.contains("is-zoomed"));
   });
   const tabs = element("div", "designer-tabs");
@@ -2795,8 +2906,8 @@ function buildDialog() {
     sizeChoice,
     shirtExtras.colors,
     garmentSizeChoice,
-    shirtExtras.block,
-    shirtExtras.tools
+    shirtExtras.tools,
+    shirtExtras.block
   );
   const actions = element("div", "designer-actions");
   const hint = element("p", "designer-hint", DESIGN_HINT);
