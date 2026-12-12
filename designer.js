@@ -1253,8 +1253,73 @@ MOCKUPS["baby-shirt"].photos = photoSet("baby-shirt", 320, [0.5, 0.42], null);
 MOCKUPS["baby-body"].photos = photoSet("baby-body", 320, [0.5, 0.4], null);
 MOCKUPS.laetzchen.photos = photoSet("laetzchen", 250, [0.5, 0.62], null);
 MOCKUPS.anglerhut.photos = photoSet("anglerhut", 330, [0.5, 0.36], null);
+// Kappen und Hut: nur vorne bedruckbar, daher bleibt dort der kleine Bereich.
+MOCKUPS.kappe.fullArea = false;
+MOCKUPS["kappe-kinder"].fullArea = false;
+MOCKUPS.anglerhut.fullArea = false;
+// Knopfleiste bzw. Reißverschluss vorne: dort bleibt der Brustbereich, hinten ist alles frei.
+["polo", "kinder-polo", "jacke", "fleece"].forEach(function (id) {
+  if (MOCKUPS[id]) MOCKUPS[id].fullArea = { vorne: false };
+});
+
+function fullAreaAllowed(profile, side) {
+  if (!profile || !profile.photos) return false;
+  const rule = profile.fullArea;
+  if (rule === false) return false;
+  if (rule && rule[side] === false) return false;
+  return true;
+}
 
 
+
+function alphaBounds(data, width, height) {
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      if (data[(y * width + x) * 4 + 3] < 40) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return null;
+  // Breite des Rumpfs (ohne Ärmel): Zeile im unteren Teil des Kleidungsstücks.
+  // Von der Mitte aus bis zur ersten Lücke messen, damit anliegende Ärmel nicht mitzählen.
+  const row = Math.round(y0 + (y1 - y0) * 0.78);
+  const mid = Math.round((x0 + x1) / 2);
+  const solid = function (x) { return data[(row * width + x) * 4 + 3] >= 40; };
+  // Kleine durchsichtige Stellen im Foto (Nähte, Tasche) zählen nicht als Lücke.
+  const gap = Math.max(4, Math.round(width * 0.012));
+  const walk = function (from, step, limit) {
+    let edge = from;
+    let miss = 0;
+    for (let x = from; step < 0 ? x >= limit : x <= limit; x += step) {
+      if (solid(x)) { edge = x; miss = 0; } else if (++miss > gap) break;
+    }
+    return edge;
+  };
+  const bx0 = walk(mid, -1, x0);
+  const bx1 = walk(mid, 1, x1);
+  const narrow = bx1 - bx0 < (x1 - x0) * 0.2;
+  // Schulterlinie: erste Zeile von oben, die fast so breit ist wie der Rumpf (unter Kragen bzw. Kapuze).
+  let top = y0;
+  for (let y = y0; y < y1; y += 2) {
+    let rx0 = -1, rx1 = -1;
+    for (let x = x0; x <= x1; x += 2) {
+      if (data[(y * width + x) * 4 + 3] < 40) continue;
+      if (rx0 < 0) rx0 = x;
+      rx1 = x;
+    }
+    if (rx0 >= 0 && rx1 - rx0 >= (narrow ? x1 - x0 : bx1 - bx0) * 0.9) { top = y; break; }
+  }
+  return {
+    topY: top / height,
+    x0: x0 / width, y0: y0 / height, x1: (x1 + 1) / width, y1: (y1 + 1) / height,
+    bodyX: (narrow ? x0 : bx0) / width,
+    bodyW: ((narrow ? x1 - x0 : bx1 - bx0) + 1) / width
+  };
+}
 
 function photoFor(profile, side) {
   return profile && profile.photos ? (profile.photos[side] || profile.photos.vorne) : null;
@@ -1289,6 +1354,7 @@ function loadPhoto(src) {
       entry.pixels = data;
       entry.width = probe.width;
       entry.height = probe.height;
+      entry.bbox = alphaBounds(data, probe.width, probe.height);
       if (typeof entry.onready === "function") entry.onready();
     };
     entry.img.onerror = function () {
@@ -1443,12 +1509,71 @@ function garmentColor() {
   return selectedChoice("designerShirt", activeProfile().colors);
 }
 
-function shirtArea(side) {
+function printArea(side) {
   const profile = activeProfile();
   const areas = profile.areas;
   const base = areas[side] || areas.vorne;
   const photo = photoFor(profile, side);
   return photo ? photoArea(photo, base) : base;
+}
+
+/* Ganzes Kleidungsstück als Fläche (aus dem Umriss des Fotos). Kappen/Hut und gezeichnete Artikel behalten printArea. */
+function garmentArea(side) {
+  const profile = activeProfile();
+  if (!fullAreaAllowed(profile, side)) return null;
+  const photo = photoFor(profile, side);
+  const entry = photo && photoCache[photo.src];
+  if (!entry || !entry.ready || entry.failed || !entry.bbox) return null;
+  const b = entry.bbox;
+  const inset = photo.w * 0.015;
+  // Realistische Druckbreite: höchstens Rumpfbreite und höchstens 1,6 × der bisherige Bereich.
+  const print = printArea(side);
+  const maxW = Math.min(b.bodyW * photo.w - inset * 4, print.w * 1.6);
+  const center = print.x + print.w / 2;
+  const bodyLeft = photo.x + b.bodyX * photo.w + inset * 2;
+  const bodyRight = bodyLeft + b.bodyW * photo.w - inset * 4;
+  const left = Math.max(bodyLeft, Math.min(center - maxW / 2, bodyRight - maxW));
+  return {
+    x: photo.x + b.x0 * photo.w + inset,
+    y: photo.y + b.y0 * photo.h + inset,
+    w: (b.x1 - b.x0) * photo.w - inset * 2,
+    h: (b.y1 - b.y0) * photo.h - inset * 2,
+    maxW: maxW,
+    bodyX: left,
+    minTop: Math.min(photo.y + (b.topY || b.y0) * photo.h + photo.h * 0.03, print.y),
+    full: true
+  };
+}
+
+function shirtArea(side) {
+  return garmentArea(side) || printArea(side);
+}
+
+/* Startplatz und -größe wie bisher (Brust), umgerechnet auf die ganze Fläche. */
+function defaultSpot(side) {
+  const area = shirtArea(side);
+  const print = printArea(side);
+  return {
+    nx: (print.x + print.w * 0.5 - area.x) / area.w,
+    ny: (print.y + print.h * 0.42 - area.y) / area.h,
+    nw: (print.w * 0.78) / area.w
+  };
+}
+
+/* Zentimeter je SVG-Einheit, aus der Angabe „etwa A × B cm“ des bisherigen Bereichs. */
+function cmPerUnit(side) {
+  const note = areaNoteText(activeProfile(), side);
+  const match = /(\d+)\s*×\s*(\d+)\s*cm/.exec(note || "");
+  if (!match) return null;
+  return Number(match[1]) / printArea(side).w;
+}
+
+function itemSizeCm(item, side) {
+  const factor = cmPerUnit(side);
+  if (!factor) return null;
+  const box = itemMetrics(item, shirtArea(side));
+  const b = rotatedBounds(box, item.rotate);
+  return { w: Math.max(1, Math.round(b.w * factor)), h: Math.max(1, Math.round(b.h * factor)) };
 }
 
 function currentItems() {
@@ -1472,8 +1597,12 @@ function sideLabel(side) {
 function roughPosition(item, side) {
   const places = activeProfile().places;
   const place = places[side] || places.vorne;
-  const horizontal = item.nx < 0.4 ? "links" : item.nx > 0.6 ? "rechts" : "mittig";
-  const vertical = item.ny < 0.38 ? "oben" : item.ny > 0.62 ? "unten" : "";
+  const area = shirtArea(side);
+  const print = printArea(side);
+  const px = (area.x + item.nx * area.w - print.x) / print.w;
+  const py = (area.y + item.ny * area.h - print.y) / print.h;
+  const horizontal = px < 0.4 ? "links" : px > 0.6 ? "rechts" : "mittig";
+  const vertical = py < 0.38 ? "oben" : py > 0.62 ? "unten" : "";
   if (horizontal === "mittig" && !vertical) return place + " mittig";
   const bits = [];
   if (horizontal !== "mittig") bits.push(horizontal);
@@ -1513,12 +1642,13 @@ function rotatedBounds(box, rotate) {
 }
 
 function clampItem(item, area) {
-  item.nw = Math.min(1, Math.max(0.18, item.nw || 0.7));
+  item.nw = Math.min(1, Math.max(area.full ? 0.06 : 0.18, item.nw || 0.7));
   item.rotate = Math.max(-180, Math.min(180, item.rotate || 0));
   let guard = 0;
   let box = itemMetrics(item, area);
   let bounds = rotatedBounds(box, item.rotate);
-  while (guard < 14 && (bounds.w > area.w || bounds.h > area.h)) {
+  const maxW = Math.min(area.w, area.maxW || area.w);
+  while (guard < 30 && (bounds.w > maxW || bounds.h > area.h)) {
     item.nw *= 0.9;
     box = itemMetrics(item, area);
     bounds = rotatedBounds(box, item.rotate);
@@ -1526,10 +1656,20 @@ function clampItem(item, area) {
   }
   const minX = bounds.w / 2 / area.w;
   const minY = bounds.h / 2 / area.h;
-  if (minX >= 0.5) item.nx = 0.5;
+  if (area.bodyX != null && area.maxW) {
+    // Seitlich im Rumpf bleiben (nicht auf die Ärmel oder daneben).
+    const left = (area.bodyX + bounds.w / 2 - area.x) / area.w;
+    const right = (area.bodyX + area.maxW - bounds.w / 2 - area.x) / area.w;
+    item.nx = right <= left ? (left + right) / 2 : Math.min(right, Math.max(left, item.nx));
+  } else if (minX >= 0.5) item.nx = 0.5;
   else item.nx = Math.min(1 - minX, Math.max(minX, item.nx));
   if (minY >= 0.5) item.ny = 0.5;
   else item.ny = Math.min(1 - minY, Math.max(minY, item.ny));
+  if (area.minTop != null) {
+    // Nicht über Kragen oder Kapuze.
+    const topLimit = (area.minTop + bounds.h / 2 - area.y) / area.h;
+    if (item.ny < topLimit) item.ny = Math.min(topLimit, 1 - minY);
+  }
 }
 
 function clientToSvg(svg, x, y) {
@@ -1692,6 +1832,25 @@ function paintShirt() {
   guide.setAttribute("height", String(area.h));
   guide.setAttribute("stroke", dark ? "#ffffff" : "#3d3d3d");
   guide.setAttribute("opacity", dark ? "0.9" : "0.5");
+  if (area.full) guide.setAttribute("visibility", "hidden");
+  else guide.removeAttribute("visibility");
+  const itemsLayer = document.getElementById("shirtItems");
+  if (area.full) {
+    const maskEl = document.getElementById("garmentMask");
+    const maskImage = document.getElementById("garmentMaskImage");
+    [maskEl, maskImage].forEach(function (node) {
+      node.setAttribute("x", String(photo.x));
+      node.setAttribute("y", String(photo.y));
+      node.setAttribute("width", String(photo.w));
+      node.setAttribute("height", String(photo.h));
+    });
+    if (maskImage.getAttribute("href") !== photo.src) maskImage.setAttribute("href", photo.src);
+    itemsLayer.removeAttribute("clip-path");
+    itemsLayer.setAttribute("mask", "url(#garmentMask)");
+  } else {
+    itemsLayer.removeAttribute("mask");
+    itemsLayer.setAttribute("clip-path", "url(#shirtClip)");
+  }
   // Der Text bleibt per clampItem im Druckbereich; der Rand hier hält nur Rahmen und Griff greifbar.
   const clip = document.getElementById("shirtClipRect");
   const clipPad = 30 * svgUnitsPerPixel();
@@ -1710,22 +1869,38 @@ function ensureGroup(item) {
   group = svgNode("g", { class: "place-item", "data-id": item.id, "data-kind": "text" });
   group.append(svgNode("rect", { class: "place-hit", fill: "transparent" }));
   group.append(svgNode("text", { class: "place-text", "text-anchor": "middle", "dominant-baseline": "middle" }));
-  group.append(svgNode("rect", { class: "place-frame", "vector-effect": "non-scaling-stroke" }));
-  group.append(svgNode("circle", { class: "place-scale-hit", r: "24", fill: "transparent" }));
-  group.append(svgNode("circle", { class: "place-scale", r: "12", "vector-effect": "non-scaling-stroke" }));
-  group.addEventListener("pointerdown", onPlacePointerDown);
-  group.addEventListener("pointermove", onPlacePointerMove);
-  group.addEventListener("pointerup", onPlacePointerUp);
-  group.addEventListener("pointercancel", onPlacePointerUp);
+  // Rahmen und Griff liegen in einer eigenen Ebene, damit sie am Rand des Shirts nicht mit ausgeblendet werden.
+  const overlay = svgNode("g", { class: "place-item place-overlay", "data-id": item.id });
+  overlay.append(svgNode("rect", { class: "place-frame", "vector-effect": "non-scaling-stroke" }));
+  overlay.append(svgNode("circle", { class: "place-scale-hit", r: "24", fill: "transparent" }));
+  overlay.append(svgNode("circle", { class: "place-scale", r: "12", "vector-effect": "non-scaling-stroke" }));
+  [group, overlay].forEach(function (node) {
+    node.addEventListener("pointerdown", onPlacePointerDown);
+    node.addEventListener("pointermove", onPlacePointerMove);
+    node.addEventListener("pointerup", onPlacePointerUp);
+    node.addEventListener("pointercancel", onPlacePointerUp);
+  });
   layer.append(group);
+  document.getElementById("shirtHandles").append(overlay);
   return group;
+}
+
+function overlayFor(item) {
+  return document.querySelector('#shirtHandles [data-id="' + item.id + '"]');
 }
 
 function paintItem(group, item) {
   const area = shirtArea(placement.side);
   const box = itemMetrics(item, area);
-  group.setAttribute("transform", "translate(" + box.cx + " " + box.cy + ") rotate(" + (item.rotate || 0) + ")");
-  group.setAttribute("class", "place-item" + (item.id === placement.selectedId ? " is-selected" : ""));
+  const overlay = overlayFor(item) || group;
+  const transform = "translate(" + box.cx + " " + box.cy + ") rotate(" + (item.rotate || 0) + ")";
+  const selected = item.id === placement.selectedId ? " is-selected" : "";
+  group.setAttribute("transform", transform);
+  group.setAttribute("class", "place-item" + selected);
+  if (overlay !== group) {
+    overlay.setAttribute("transform", transform);
+    overlay.setAttribute("class", "place-item place-overlay" + selected);
+  }
   group.setAttribute("data-nx", String(Math.round(item.nx * 1000) / 1000));
   group.setAttribute("data-ny", String(Math.round(item.ny * 1000) / 1000));
   group.setAttribute("data-nw", String(Math.round(item.nw * 1000) / 1000));
@@ -1753,7 +1928,7 @@ function paintItem(group, item) {
       text.append(span);
     });
   }
-  const frame = group.querySelector(".place-frame");
+  const frame = overlay.querySelector(".place-frame");
   frame.setAttribute("x", String(-box.w / 2));
   frame.setAttribute("y", String(-box.h / 2));
   frame.setAttribute("width", String(box.w));
@@ -1761,11 +1936,11 @@ function paintItem(group, item) {
   frame.setAttribute("rx", "4");
   // Griff und Trefferfläche bleiben auf dem Bildschirm gleich groß, egal wie klein die Vorschau ist.
   const unit = svgUnitsPerPixel();
-  const handle = group.querySelector(".place-scale");
+  const handle = overlay.querySelector(".place-scale");
   handle.setAttribute("cx", String(box.w / 2));
   handle.setAttribute("cy", String(box.h / 2));
   handle.setAttribute("r", String(Math.round(11 * unit * 10) / 10));
-  const handleHit = group.querySelector(".place-scale-hit");
+  const handleHit = overlay.querySelector(".place-scale-hit");
   handleHit.setAttribute("cx", String(box.w / 2));
   handleHit.setAttribute("cy", String(box.h / 2));
   handleHit.setAttribute("r", String(Math.round(24 * unit * 10) / 10));
@@ -1790,10 +1965,12 @@ function renderItems() {
   const layer = document.getElementById("shirtItems");
   const items = currentItems();
   const ids = items.map(function (item) { return item.id; });
-  Array.from(layer.children).forEach(function (node) {
+  const handles = document.getElementById("shirtHandles");
+  Array.from(layer.children).concat(Array.from(handles.children)).forEach(function (node) {
     if (ids.indexOf(node.getAttribute("data-id")) === -1) node.remove();
   });
   items.forEach(function (item) { paintItem(ensureGroup(item), item); });
+  updateSizeCm();
   syncPlaceTools();
 }
 
@@ -1806,9 +1983,19 @@ function syncPlaceTools() {
   size.disabled = !enabled;
   rotate.disabled = !enabled;
   remove.disabled = !enabled;
+  size.min = shirtArea(placement.side).full ? "6" : "18";
   if (!item) return;
   size.value = String(Math.round(item.nw * 100));
   rotate.value = String(Math.round(item.rotate || 0));
+}
+
+function updateSizeCm() {
+  const out = document.getElementById("designerSizeCm");
+  if (!out) return;
+  const item = placementItem(placement.selectedId) || currentItems()[0];
+  const cm = item && placement.active ? itemSizeCm(item, placement.side) : null;
+  out.hidden = !cm;
+  out.textContent = cm ? "Dein Text: etwa " + cm.w + " × " + cm.h + " cm" : "";
 }
 
 function syncShirtFromField(value) {
@@ -1828,12 +2015,13 @@ function syncShirtFromField(value) {
     return;
   }
   if (!item) {
+    const spot = defaultSpot(placement.side);
     item = {
       id: "p" + placement.seq,
       kind: "text",
-      nx: 0.5,
-      ny: 0.42,
-      nw: 0.78,
+      nx: spot.nx,
+      ny: spot.ny,
+      nw: spot.nw,
       rotate: 0,
       text: value,
       fontId: font.id,
@@ -1883,7 +2071,7 @@ function onPlacePointerDown(event) {
     side: placement.side
   };
   try { group.setPointerCapture(event.pointerId); } catch (error) { /* synthetische Events */ }
-  paintItem(group, item);
+  paintItem(ensureGroup(item), item);
   syncPlaceTools();
   const shirt = document.getElementById("designerShirt");
   if (shirt && document.activeElement !== shirt) shirt.focus({ preventScroll: true, focusVisible: false });
@@ -1911,6 +2099,7 @@ function onPlacePointerMove(event) {
   clampItem(item, area);
   paintItem(ensureGroup(item), item);
   syncPlaceTools();
+  updateSizeCm();
   refreshInquiry();
 }
 
@@ -1971,6 +2160,7 @@ function onPinchMove(event) {
   clampItem(item, shirtArea(pinch.side));
   paintItem(ensureGroup(item), item);
   syncPlaceTools();
+  updateSizeCm();
   refreshInquiry();
 }
 
@@ -2034,7 +2224,7 @@ function setShirtSide(side, keepField) {
   paintShirt();
   setDesignerZoom(document.getElementById("designerDialog").classList.contains("is-zoomed"));
   const note = document.getElementById("designerAreaNote");
-  if (note) note.textContent = areaNoteText(activeProfile(), side);
+  if (note) note.textContent = displayNoteText(activeProfile(), side);
   renderItems();
   const counter = document.getElementById("designerCount");
   const config = designConfig(designState.product);
@@ -2081,11 +2271,12 @@ function startShirt() {
   placement.foilManual = false;
   placement.shirtId = profile.defaultColor;
   const note = document.getElementById("designerAreaNote");
-  if (note) note.textContent = areaNoteText(profile, "vorne");
+  if (note) note.textContent = displayNoteText(profile, "vorne");
   setStageMode("shirt");
   const sideRow = document.querySelector("#designerSides .designer-sides");
   if (sideRow) sideRow.style.display = profile.frontOnly ? "none" : "";
   document.getElementById("shirtItems").replaceChildren();
+  document.getElementById("shirtHandles").replaceChildren();
   ensureFontCss().then(function () { setShirtSide("vorne", true); });
 }
 
@@ -2121,6 +2312,8 @@ function shirtInquiryBody() {
       lines.push("Schrift: " + fontById(item.fontId).label);
       lines.push("Folienfarbe: " + colorById(item.colorId).label);
       lines.push("Position: " + roughPosition(item, side));
+      const cm = itemSizeCm(item, side);
+      if (cm) lines.push("Größe ca.: " + cm.w + " × " + cm.h + " cm");
     });
   });
   return lines.join("\n");
@@ -2399,8 +2592,13 @@ function buildShirtSvg() {
   const clip = svgNode("clipPath", { id: "shirtClip" });
   clip.append(svgNode("rect", { id: "shirtClipRect" }));
   defs.append(clip);
+  // Maske aus dem Umriss des Fotos: Text, der über das Shirt hinausragt, wird ausgeblendet.
+  const mask = svgNode("mask", { id: "garmentMask", maskUnits: "userSpaceOnUse" });
+  mask.append(svgNode("image", { id: "garmentMaskImage", preserveAspectRatio: "none" }));
+  defs.append(mask);
   svg.append(defs);
   svg.append(svgNode("g", { id: "shirtItems", "clip-path": "url(#shirtClip)" }));
+  svg.append(svgNode("g", { id: "shirtHandles" }));
   svg.addEventListener("pointerdown", onShirtBackground);
   svg.addEventListener("pointerdown", onPinchDown, true);
   svg.addEventListener("pointermove", onPinchMove, true);
@@ -2431,6 +2629,14 @@ function createTotePreview() {
   svg.append(svgNode("path", { d: art.rim, fill: shade }));
   svg.append(svgNode("path", { d: art.stitch, fill: "none", stroke: stitchStroke(hex), "stroke-width": "1.05", "stroke-linecap": "round" }));
   return svg;
+}
+
+function displayNoteText(profile, side) {
+  if (fullAreaAllowed(profile, side)) {
+    const ki = /KI-Visualisierung/.test(areaNoteText(profile, side)) ? " Foto: KI-Visualisierung." : "";
+    return "Du kannst den Text überall auf dem Kleidungsstück platzieren." + ki;
+  }
+  return areaNoteText(profile, side);
 }
 
 function areaNoteText(profile, side) {
@@ -2597,6 +2803,7 @@ function buildShirtExtras() {
     item.nw = Number(size.value) / 100;
     clampItem(item, shirtArea(placement.side));
     paintItem(ensureGroup(item), item);
+    updateSizeCm();
     refreshInquiry();
   });
   rotate.addEventListener("input", function () {
@@ -2605,6 +2812,7 @@ function buildShirtExtras() {
     item.rotate = Number(rotate.value);
     clampItem(item, shirtArea(placement.side));
     paintItem(ensureGroup(item), item);
+    updateSizeCm();
     refreshInquiry();
   });
   remove.addEventListener("click", function () {
@@ -2617,9 +2825,12 @@ function buildShirtExtras() {
     refreshInquiry();
     setStatus("");
   });
-  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Zum Vergrößern den Kreis ziehen, zwei Finger auseinanderziehen oder den Regler nutzen.");
+  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben, auch auf das ganze Kleidungsstück. Zum Vergrößern den Kreis ziehen, zwei Finger auseinanderziehen oder den Regler nutzen.");
   hint.id = "designerPlaceHint";
-  tools.append(hint, sizeLabel, rotateLabel, remove);
+  const cm = element("p", "designer-size-cm");
+  cm.id = "designerSizeCm";
+  cm.hidden = true;
+  tools.append(hint, cm, sizeLabel, rotateLabel, remove);
   return { colors: colors, block: block, tools: tools };
 }
 

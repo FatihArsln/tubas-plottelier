@@ -5689,3 +5689,14 @@ a.back-link::before {
   outline: 2px solid var(--altrosa-ink);
   outline-offset: 2px;
 }
+
+/* Ganzes Kleidungsstück nutzbar: Maske arbeitet mit dem Umriss (Alpha) des Fotos. */
+#garmentMask {
+  mask-type: alpha;
+}
+.designer-size-cm {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  color: var(--altrosa-ink);
+  font-size: 0.95rem;
+}
