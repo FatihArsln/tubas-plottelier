@@ -5724,3 +5724,30 @@ a.back-link::before {
     display: none;
   }
 }
+
+/* Dreh-Griff oben rechts am Rahmen */
+.place-rotate,
+.place-rotate-hit {
+  visibility: hidden;
+}
+.place-item.is-selected .place-rotate,
+.place-item.is-selected .place-rotate-hit {
+  visibility: visible;
+  cursor: grab;
+}
+.place-item.is-selected .place-rotate-hit {
+  fill: transparent;
+}
+.place-rotate circle {
+  fill: #fff;
+  stroke: var(--altrosa-ink);
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgba(61, 45, 50, 0.35));
+}
+.place-rotate-icon {
+  fill: none;
+  stroke: var(--altrosa-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

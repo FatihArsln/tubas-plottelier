@@ -1874,6 +1874,12 @@ function ensureGroup(item) {
   overlay.append(svgNode("rect", { class: "place-frame", "vector-effect": "non-scaling-stroke" }));
   overlay.append(svgNode("circle", { class: "place-scale-hit", r: "24", fill: "transparent" }));
   overlay.append(svgNode("circle", { class: "place-scale", r: "12", "vector-effect": "non-scaling-stroke" }));
+  // Dreh-Griff oben rechts: funktioniert mit Maus und Finger.
+  overlay.append(svgNode("circle", { class: "place-rotate-hit", r: "24", fill: "transparent" }));
+  const turn = svgNode("g", { class: "place-rotate" });
+  turn.append(svgNode("circle", { r: "13", "vector-effect": "non-scaling-stroke" }));
+  turn.append(svgNode("path", { class: "place-rotate-icon", d: "M5.6 -3.6 A6.4 6.4 0 1 0 6.3 1.8 M6.6 -7.6 L5.6 -3.6 L1.6 -4.6", "vector-effect": "non-scaling-stroke" }));
+  overlay.append(turn);
   [group, overlay].forEach(function (node) {
     node.addEventListener("pointerdown", onPlacePointerDown);
     node.addEventListener("pointermove", onPlacePointerMove);
@@ -1940,6 +1946,17 @@ function paintItem(group, item) {
   handle.setAttribute("cx", String(box.w / 2));
   handle.setAttribute("cy", String(box.h / 2));
   handle.setAttribute("r", String(Math.round(11 * unit * 10) / 10));
+  const turnHandle = overlay.querySelector(".place-rotate");
+  if (turnHandle) {
+    // Etwas schräg außerhalb der Ecke, damit er auch bei kleinem Text nicht am Größen-Griff klebt.
+    const tx = box.w / 2 + 14 * unit;
+    const ty = -box.h / 2 - 14 * unit;
+    turnHandle.setAttribute("transform", "translate(" + tx + " " + ty + ") scale(" + unit + ")");
+    const turnHit = overlay.querySelector(".place-rotate-hit");
+    turnHit.setAttribute("cx", String(tx));
+    turnHit.setAttribute("cy", String(ty));
+    turnHit.setAttribute("r", String(Math.round(24 * unit * 10) / 10));
+  }
   const handleHit = overlay.querySelector(".place-scale-hit");
   handleHit.setAttribute("cx", String(box.w / 2));
   handleHit.setAttribute("cy", String(box.h / 2));
@@ -2067,7 +2084,9 @@ function onPlacePointerDown(event) {
   placeDrag = {
     id: id,
     pointerId: event.pointerId,
-    mode: event.target.closest(".place-scale, .place-scale-hit") ? "scale" : "move",
+    mode: event.target.closest(".place-rotate, .place-rotate-hit") ? "rotate"
+      : event.target.closest(".place-scale, .place-scale-hit") ? "scale" : "move",
+    rotate: item.rotate || 0,
     x: event.clientX,
     y: event.clientY,
     nx: item.nx,
@@ -2094,6 +2113,17 @@ function onPlacePointerMove(event) {
   if (placeDrag.mode === "move") {
     item.nx = placeDrag.nx + (now.x - start.x) / area.w;
     item.ny = placeDrag.ny + (now.y - start.y) / area.h;
+  } else if (placeDrag.mode === "rotate") {
+    const cx = area.x + placeDrag.nx * area.w;
+    const cy = area.y + placeDrag.ny * area.h;
+    const a0 = Math.atan2(start.y - cy, start.x - cx);
+    const a1 = Math.atan2(now.y - cy, now.x - cx);
+    let turn = placeDrag.rotate + (a1 - a0) * 180 / Math.PI;
+    while (turn > 180) turn -= 360;
+    while (turn < -180) turn += 360;
+    // Rastet bei gerade, senkrecht und Kopfstand ein.
+    const snap = Math.round(turn / 90) * 90;
+    item.rotate = Math.abs(turn - snap) < 5 ? (snap === -180 ? 180 : snap) : Math.round(turn);
   } else {
     const cx = area.x + placeDrag.nx * area.w;
     const cy = area.y + placeDrag.ny * area.h;
@@ -2314,6 +2344,7 @@ function shirtInquiryBody() {
       lines.push("Position: " + roughPosition(item, side));
       const cm = itemSizeCm(item, side);
       if (cm) lines.push("Größe ca.: " + cm.w + " × " + cm.h + " cm");
+      if (item.rotate) lines.push("Gedreht: " + Math.round(item.rotate) + "°");
     });
   });
   return lines.join("\n");
@@ -2805,7 +2836,7 @@ function buildShirtExtras() {
     refreshInquiry();
     setStatus("");
   });
-  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Größer oder kleiner: Kreis ziehen, zwei Finger oder Regler.");
+  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Kreis unten rechts = Größe, Pfeil oben rechts = drehen. Am Handy geht die Größe auch mit zwei Fingern.");
   hint.id = "designerPlaceHint";
   const cm = element("p", "designer-size-cm");
   cm.id = "designerSizeCm";
