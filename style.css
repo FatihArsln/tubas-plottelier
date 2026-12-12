@@ -5751,3 +5751,19 @@ a.back-link::before {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Auswahl: Hinweis zur kostenlosen Lieferung */
+.cart-shipping {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: #F3E6E8;
+  color: var(--altrosa-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.cart-shipping.is-free {
+  background: #E5F1E6;
+  color: #2F5E36;
+}
