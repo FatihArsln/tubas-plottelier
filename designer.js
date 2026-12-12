@@ -1257,8 +1257,8 @@ MOCKUPS.anglerhut.photos = photoSet("anglerhut", 330, [0.5, 0.36], null);
 MOCKUPS.kappe.fullArea = false;
 MOCKUPS["kappe-kinder"].fullArea = false;
 MOCKUPS.anglerhut.fullArea = false;
-// Knopfleiste bzw. Reißverschluss vorne: dort bleibt der Brustbereich, hinten ist alles frei.
-["polo", "kinder-polo", "jacke", "fleece"].forEach(function (id) {
+// Reißverschluss vorne: dort bleibt der Brustbereich, hinten ist alles frei.
+["jacke", "fleece"].forEach(function (id) {
   if (MOCKUPS[id]) MOCKUPS[id].fullArea = { vorne: false };
 });
 
@@ -1518,6 +1518,8 @@ function printArea(side) {
 }
 
 /* Ganzes Kleidungsstück als Fläche (aus dem Umriss des Fotos). Kappen/Hut und gezeichnete Artikel behalten printArea. */
+const MAX_PRINT_CM = 48;
+
 function garmentArea(side) {
   const profile = activeProfile();
   if (!fullAreaAllowed(profile, side)) return null;
@@ -1526,12 +1528,14 @@ function garmentArea(side) {
   if (!entry || !entry.ready || entry.failed || !entry.bbox) return null;
   const b = entry.bbox;
   const inset = photo.w * 0.015;
-  // Realistische Druckbreite: höchstens Rumpfbreite und höchstens 1,6 × der bisherige Bereich.
+  // Realistische Druckbreite: höchstens Rumpfbreite und höchstens MAX_PRINT_CM.
   const print = printArea(side);
-  const maxW = Math.min(b.bodyW * photo.w - inset * 4, print.w * 1.6);
-  const center = print.x + print.w / 2;
   const bodyLeft = photo.x + b.bodyX * photo.w + inset * 2;
   const bodyRight = bodyLeft + b.bodyW * photo.w - inset * 4;
+  const factor = cmPerUnit(side);
+  const cap = factor ? MAX_PRINT_CM / factor : print.w * 1.6;
+  const maxW = Math.min(bodyRight - bodyLeft, cap);
+  const center = (bodyLeft + bodyRight) / 2;
   const left = Math.max(bodyLeft, Math.min(center - maxW / 2, bodyRight - maxW));
   return {
     x: photo.x + b.x0 * photo.w + inset,
