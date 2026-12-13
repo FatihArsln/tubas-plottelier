@@ -189,15 +189,6 @@ def info_block(area):
 FREE_SHIPPING_FROM = 50.0
 SHIPPING_FROM = 4.19
 
-# Rückgabe laut Widerrufsbelehrung: 14 Tage, Kunde trägt die Rücksendekosten.
-# Personalisierte Ware ist nach § 312g Abs. 2 Nr. 1 BGB ausgeschlossen (steht auf den Seiten).
-RETURN_POLICY = {"@type": "MerchantReturnPolicy", "applicableCountry": "DE",
-                 "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-                 "merchantReturnDays": 14,
-                 "returnMethod": "https://schema.org/ReturnByMail",
-                 "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility"}
-
-
 def shipping_details(price):
     rate = 0 if price >= FREE_SHIPPING_FROM else SHIPPING_FROM
     return {"@type": "OfferShippingDetails",
@@ -246,13 +237,13 @@ def structured_data(area, url, items):
         if img:
             product["image"] = "%s/%s" % (SITE, img)
         # Google-Händlereinträge: nur "Offer" (kein AggregateOffer), gültige availability,
-        # Versand und Rückgabe nach AGB/Widerrufsbelehrung. Bei "ab"-Preisen gilt der kleinste Preis.
+        # Versand nach AGB. Bei "ab"-Preisen gilt der kleinste Preis. Keine Rückgabe-Angabe:
+        # personalisierte Ware ist vom Widerruf ausgenommen (§ 312g Abs. 2 Nr. 1 BGB).
         product["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "EUR",
                              "availability": "https://schema.org/InStock",
                              "itemCondition": "https://schema.org/NewCondition",
                              "url": url,
-                             "shippingDetails": shipping_details(p["price"]),
-                             "hasMerchantReturnPolicy": RETURN_POLICY}
+                             "shippingDetails": shipping_details(p["price"])}
         offers.append(product)
     graph = []
     if offers:
