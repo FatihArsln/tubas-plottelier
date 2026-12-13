@@ -183,6 +183,30 @@ def info_block(area):
     return "\n".join(parts)
 
 
+# Versand laut AGB: DHL innerhalb Deutschlands, 3–10 Werktage nach Freigabe,
+# ab 50 € Warenwert kostenlos, sonst ab 4,19 € (DHL Päckchen S).
+FREE_SHIPPING_FROM = 50.0
+SHIPPING_FROM = 4.19
+
+# Rückgabe laut Widerrufsbelehrung: 14 Tage, Kunde trägt die Rücksendekosten.
+# Personalisierte Ware ist nach § 312g Abs. 2 Nr. 1 BGB ausgeschlossen (steht auf den Seiten).
+RETURN_POLICY = {"@type": "MerchantReturnPolicy", "applicableCountry": "DE",
+                 "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                 "merchantReturnDays": 14,
+                 "returnMethod": "https://schema.org/ReturnByMail",
+                 "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility"}
+
+
+def shipping_details(price):
+    rate = 0 if price >= FREE_SHIPPING_FROM else SHIPPING_FROM
+    return {"@type": "OfferShippingDetails",
+            "shippingRate": {"@type": "MonetaryAmount", "value": "%.2f" % rate, "currency": "EUR"},
+            "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "DE"},
+            "deliveryTime": {"@type": "ShippingDeliveryTime",
+                             "handlingTime": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 7, "unitCode": "DAY"},
+                             "transitTime": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "DAY"}}}
+
+
 def structured_data(area, url, items):
     offers = []
     for p in items:
@@ -194,12 +218,14 @@ def structured_data(area, url, items):
         img = first_image(p)
         if img:
             product["image"] = "%s/%s" % (SITE, img)
-        if p.get("priceFrom"):
-            product["offers"] = {"@type": "AggregateOffer", "lowPrice": price, "priceCurrency": "EUR", "offerCount": 1,
-                                 "availability": "https://schema.org/MadeToOrder", "url": url}
-        else:
-            product["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "EUR",
-                                 "availability": "https://schema.org/MadeToOrder", "url": url}
+        # Google-Händlereinträge: nur "Offer" (kein AggregateOffer), gültige availability,
+        # Versand und Rückgabe nach AGB/Widerrufsbelehrung. Bei "ab"-Preisen gilt der kleinste Preis.
+        product["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "EUR",
+                             "availability": "https://schema.org/InStock",
+                             "itemCondition": "https://schema.org/NewCondition",
+                             "url": url,
+                             "shippingDetails": shipping_details(p["price"]),
+                             "hasMerchantReturnPolicy": RETURN_POLICY}
         offers.append(product)
     graph = []
     if offers:
