@@ -184,19 +184,36 @@ def info_block(area):
     return "\n".join(parts)
 
 
-# Versand laut AGB: DHL innerhalb Deutschlands, 3–10 Werktage nach Freigabe,
-# ab 50 € Warenwert kostenlos, sonst ab 4,19 € (DHL Päckchen S).
+# Versand laut Seite: ab 50 € Warenwert kostenlos. Darunter keine feste Rate,
+# sondern die DHL-Staffel (Päckchen S 4,19 / Päckchen M 5,19 / Paket 7,69).
+# Schema.org kennt keinen Preisbereich in einem MonetaryAmount, deshalb je Stufe
+# ein eigenes OfferShippingDetails.
 FREE_SHIPPING_FROM = 50.0
-SHIPPING_FROM = 4.19
+SHIPPING_TIERS = (
+    ("DHL Päckchen S", "bis 2 kg, bis 35 × 25 × 10 cm", 4.19),
+    ("DHL Päckchen M", "bis 2 kg, bis 60 × 30 × 15 cm", 5.19),
+    ("DHL Paket", "bis 5 kg, bis 120 × 60 × 60 cm", 7.69),
+)
 
-def shipping_details(price):
-    rate = 0 if price >= FREE_SHIPPING_FROM else SHIPPING_FROM
+def shipping_option(name, description, rate):
     return {"@type": "OfferShippingDetails",
+            "name": name,
+            "description": description,
             "shippingRate": {"@type": "MonetaryAmount", "value": "%.2f" % rate, "currency": "EUR"},
             "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "DE"},
             "deliveryTime": {"@type": "ShippingDeliveryTime",
                              "handlingTime": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 7, "unitCode": "DAY"},
                              "transitTime": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "DAY"}}}
+
+def shipping_details(price):
+    if price >= FREE_SHIPPING_FROM:
+        return {"@type": "OfferShippingDetails",
+                "shippingRate": {"@type": "MonetaryAmount", "value": "0.00", "currency": "EUR"},
+                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "DE"},
+                "deliveryTime": {"@type": "ShippingDeliveryTime",
+                                 "handlingTime": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 7, "unitCode": "DAY"},
+                                 "transitTime": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "DAY"}}}
+    return [shipping_option(name, description, rate) for name, description, rate in SHIPPING_TIERS]
 
 
 # Gestalter-Artikel haben statt Foto nur einen Mockup-Schlüssel (z. B. "shirt").
