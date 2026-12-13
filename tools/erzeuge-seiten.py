@@ -207,6 +207,32 @@ def shipping_details(price):
                              "transitTime": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 3, "unitCode": "DAY"}}}
 
 
+# Gestalter-Artikel haben statt Foto nur einen Mockup-Schlüssel (z. B. "shirt").
+# Google-Händlereinträge brauchen ein Bild: dann das freigestellte Gestalter-Foto nehmen.
+MOCKUP_FALLBACK = {"tasche": "img/jutetasche-klein.jpg",
+                   "sticker": "img/aufkleber-waschmaschine.jpg",
+                   # nutzen im Gestalter dieselben Fotos wie diese Artikel (designer.js)
+                   "heavy": "img/kleidung/hoodie-vorne.webp",
+                   "kappe-kinder": "img/kleidung/kappe-vorne.webp",
+                   "kinder-shirt": "img/kleidung/shirt-vorne.webp",
+                   "kinder-polo": "img/kleidung/polo-vorne.webp",
+                   "baby-langarm": "img/kleidung/langarm-vorne.webp",
+                   "kinder-langarm": "img/kleidung/langarm-vorne.webp"}
+
+
+def schema_image(p):
+    img = first_image(p)
+    if img:
+        return img
+    key = p.get("image") if isinstance(p.get("image"), str) else (p.get("designer") or {}).get("mockup")
+    if not key:
+        return None
+    if key in MOCKUP_FALLBACK:
+        return MOCKUP_FALLBACK[key]
+    candidate = "img/kleidung/%s-vorne.webp" % key
+    return candidate if (ROOT / candidate).exists() else None
+
+
 def structured_data(area, url, items):
     offers = []
     for p in items:
@@ -215,7 +241,7 @@ def structured_data(area, url, items):
         price = "%.2f" % p["price"]
         product = {"@type": "Product", "name": p["name"], "description": p.get("description", ""),
                    "brand": {"@type": "Brand", "name": "Plottelier"}}
-        img = first_image(p)
+        img = schema_image(p)
         if img:
             product["image"] = "%s/%s" % (SITE, img)
         # Google-Händlereinträge: nur "Offer" (kein AggregateOffer), gültige availability,
