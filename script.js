@@ -746,7 +746,8 @@ function renderOffer(category) {
     return;
   }
   const panel = buildStickerPanel();
-  box.append(panel);
+  // Überschriften-Struktur: h1 → h2 → h3 (die Zwischenüberschrift ist nur für Screenreader)
+  box.append(element("h2", "visually-hidden", "Preise und Anfrage nach Maß"), panel);
   box.hidden = false;
   bindStickerForm(panel.querySelector("#stickerForm"));
 }
@@ -885,7 +886,7 @@ function renderProducts(list) {
     if (photos.length) {
       container.tabIndex = 0;
       container.setAttribute("role", "button");
-      container.setAttribute("aria-label", "Großansicht: " + product.name);
+      container.setAttribute("aria-label", "Großansicht: " + product.name + (photos.length > 1 ? ", " + photos.length + " Fotos" : "") + (product.designerLead ? ", Selbst gestalten" : ""));
       const open = () => openLightbox({
         images: photos.map(photo => photo.src),
         alts: photos.map(photo => photo.alt),
@@ -1461,6 +1462,20 @@ function closeCart() {
   document.getElementById("cartHeaderBtn")?.focus();
 }
 
+function keepFocusInside(event, box) {
+  if (!box) return;
+  const nodes = Array.from(box.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')).filter(node =>
+    !node.disabled && !node.closest("[hidden]") && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden"
+  );
+  if (!nodes.length) { event.preventDefault(); return; }
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  const active = document.activeElement;
+  if (!box.contains(active)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); return; }
+  if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+}
+
 function setupEventListeners() {
   document.getElementById("cartHeaderBtn")?.addEventListener("click", openCart);
   document.getElementById("closeCartBtn")?.addEventListener("click", closeCart);
@@ -1481,6 +1496,12 @@ function setupEventListeners() {
   document.getElementById("prevImageBtn")?.addEventListener("click", () => stepLightbox(-1));
   document.getElementById("nextImageBtn")?.addEventListener("click", () => stepLightbox(1));
   document.addEventListener("keydown", event => {
+    // Tastatur: Solange ein Dialog offen ist, bleibt der Fokus mit Tab und Umschalt+Tab darin.
+    if (event.key === "Tab") {
+      if (lightboxOpen()) keepFocusInside(event, document.querySelector("#imagePopup .popup-content"));
+      else if (document.getElementById("cartPopup")?.classList.contains("active")) keepFocusInside(event, document.querySelector("#cartPopup .cart-popup-content"));
+      return;
+    }
     if (lightboxOpen()) {
       if (event.key === "Escape") closeLightbox();
       else if (event.key === "ArrowRight") { event.preventDefault(); stepLightbox(1); }
