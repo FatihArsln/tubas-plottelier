@@ -21,11 +21,12 @@ document.addEventListener("DOMContentLoaded", () => {
   step2.hidden = true;
 
   next.addEventListener("click", () => {
-    const required = step1.querySelectorAll("[required]");
-    for (const input of required) {
-      if (!input.checkValidity()) {
-        input.reportValidity();
-        return;
+    // Fehler als Text unter dem Feld (formular-fehler.js); ohne dieses Skript die Browser-Meldung.
+    if (typeof window.plottelierPruefeFelder === "function") {
+      if (!window.plottelierPruefeFelder(step1)) return;
+    } else {
+      for (const input of step1.querySelectorAll("[required]")) {
+        if (!input.checkValidity()) { input.reportValidity(); return; }
       }
     }
     summary.replaceChildren();

@@ -370,7 +370,7 @@ header nav a:hover {
 }
 
 header nav a.active {
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
   background: var(--altrosa-soft);
 }
 
@@ -404,7 +404,7 @@ header .btn:hover,
 
 .cart-count {
   background: white;
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-weight: 700;
@@ -534,7 +534,7 @@ main {
 /* ---------- Typography ---------- */
 h1 {
   font-family: 'Allura', 'Allura Fallback', cursive;
-  color: var(--altrosa);
+  color: var(--altrosa-ink); /* BFSG: var(--altrosa) hatte nur 2,1:1 Kontrast auf Creme */
   font-size: clamp(2.4rem, 5vw, 3.4rem);
   margin-bottom: 0.75rem;
   text-align: center;
@@ -1114,7 +1114,7 @@ body.popup-open {
 
 .close-lightbox-btn:hover {
   background: var(--altrosa-soft);
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
 }
 
 .product-image-container[role="button"],
@@ -1215,6 +1215,12 @@ body.popup-open {
 .card-whatsapp:focus-visible {
   background: var(--whatsapp-hover);
   outline: none;
+}
+
+/* BFSG: sichtbarer Tastaturfokus */
+.card-whatsapp:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 3px;
 }
 
 .card-whatsapp svg {
@@ -1407,7 +1413,7 @@ body.popup-open {
 
 .close-cart-btn:hover {
   background: var(--altrosa-soft);
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
 }
 
 .cart-items {
@@ -1495,6 +1501,12 @@ body.popup-open {
   outline: none;
 }
 
+/* BFSG: sichtbarer Tastaturfokus */
+.cart-qty-btn:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
+}
+
 .cart-item-quantity {
   font-weight: 600;
   min-width: 1.25rem;
@@ -1522,6 +1534,12 @@ body.popup-open {
   background: var(--altrosa-soft);
   color: var(--altrosa-ink);
   outline: none;
+}
+
+/* BFSG: sichtbarer Tastaturfokus */
+.cart-item-remove:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
 }
 
 .cart-total {
@@ -1615,6 +1633,12 @@ body.popup-open {
   outline: none;
 }
 
+/* BFSG: sichtbarer Tastaturfokus */
+.clear-cart-btn:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 2px;
+}
+
 /* ---------- Footer ---------- */
 footer {
   background: var(--white);
@@ -1658,7 +1682,7 @@ footer {
 }
 
 .footer-content a:hover {
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
 }
 
 .footer-copyright .footer-credit {
@@ -1678,7 +1702,7 @@ footer {
   text-underline-offset: 2px;
 }
 .footer-copyright .footer-credit a:hover {
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
 }
 
 .footer-links .instagram-logo-link {
@@ -1941,7 +1965,7 @@ footer {
 
 .selection-link:hover {
   background: var(--altrosa-soft);
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
   transform: none;
   box-shadow: none;
 }
@@ -2073,7 +2097,7 @@ footer {
 .hero-nav:hover,
 .hero-pause:hover,
 .hero-dot:hover {
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
 }
 
 .hero-dots {
@@ -2373,8 +2397,12 @@ footer {
   background: var(--creme);
 }
 
+.sticker-form select:focus-visible {
+  outline: 2px solid var(--altrosa-ink);
+  outline-offset: 3px;
+}
+
 .sticker-form select:focus {
-  outline: none;
   border-color: var(--altrosa);
   background: var(--white);
   box-shadow: 0 0 0 3px var(--altrosa-soft);
@@ -2433,7 +2461,7 @@ footer {
 }
 
 .sticker-type-options label:has(input:focus-visible) {
-  outline: 2px solid var(--altrosa-dark);
+  outline: 2px solid var(--altrosa-ink);
   outline-offset: 3px;
 }
 
@@ -2574,7 +2602,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--altrosa-dark);
+  outline: 2px solid var(--altrosa-ink);
   outline-offset: 3px;
 }
 
@@ -2967,9 +2995,18 @@ select:focus-visible {
   color: #3d2e00;
 }
 
+.legal-page .important-notice h2,
 .legal-page .important-notice h3 {
   color: #3d2e00;
   margin-top: 0;
+}
+
+/* Gleiche Optik wie vorher als h3, nur die Überschriften-Ebene ist jetzt korrekt */
+.legal-page .important-notice h2 {
+  font-size: 1.17em;
+  margin-bottom: 0.5rem;
+  text-align: inherit;
+  letter-spacing: normal;
 }
 
 .hero-points {
@@ -3248,7 +3285,7 @@ select:focus-visible {
 
 .instagram-logo-link:hover,
 .instagram-logo-link:focus-visible {
-  color: var(--altrosa-dark);
+  color: var(--altrosa-ink);
   background: var(--altrosa-soft);
 }
 
@@ -3302,12 +3339,14 @@ select:focus-visible {
     opacity: 0;
     pointer-events: none;
     transform: translateY(8px);
+    visibility: hidden; /* BFSG: unsichtbar = auch nicht per Tab erreichbar */
   }
 
   .wa-float.is-visible {
     opacity: 1;
     pointer-events: auto;
     transform: none;
+    visibility: visible;
   }
 
   .shop-home footer {
@@ -5766,4 +5805,40 @@ a.back-link::before {
 .cart-shipping.is-free {
   background: #E5F1E6;
   color: #2F5E36;
+}
+
+/* BFSG: Fehlermeldungen in Formularen als Text (formular-fehler.js) */
+.field-error {
+  margin: -0.35rem 0 0.75rem;
+  color: #A1262E;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.field-error::before {
+  content: "⚠ ";
+}
+[aria-invalid="true"] {
+  border-color: #A1262E !important;
+}
+
+/* Nur für Screenreader sichtbar (Überschriften-Struktur) */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Gut sichtbare Platzhalter, die vor dem Livegang ersetzt werden müssen */
+.placeholder-note {
+  background: #FFF3CD;
+  border: 2px dashed #8A5A00;
+  color: #3d2e00;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
 }

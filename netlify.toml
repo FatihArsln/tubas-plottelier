@@ -81,3 +81,36 @@
   for = "/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+# Kostenschutz: CSS und JavaScript haben keine Versionsnummer im Dateinamen.
+# Deshalb nur 1 Stunde fest zwischenspeichern, danach fragt der Browser kurz nach (304, fast ohne Bandbreite).
+# So kommen Änderungen nach spätestens einer Stunde an, und wiederkehrende Besucher laden die Dateien nicht bei jedem Klick neu.
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/favicon.*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# HTML bleibt bewusst ohne festen Cache (Netlify-Standard), damit Preise und Texte sofort aktuell sind.
+
+# Interne Werkzeuge und Notizen gehören nicht auf die öffentliche Seite.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/SCHRIFTEN.md"
+  to = "/404"
+  status = 404
+  force = true
