@@ -5833,3 +5833,14 @@ a.back-link::before {
   white-space: nowrap;
   border: 0;
 }
+
+/* iOS Safari zoomt beim Antippen in jedes Eingabefeld mit Schrift unter 16 px hinein
+   und bleibt danach vergrößert. Nur auf iOS-Geräten mindestens 16 px erzwingen –
+   Zoomen mit zwei Fingern bleibt erlaubt (Barrierefreiheit). */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
