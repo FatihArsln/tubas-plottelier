@@ -247,9 +247,8 @@
 }
 
 @media (min-width: 640px) {
-  .plot-fields {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+  .startseite .plot-input {
+    max-width: 26rem;
   }
 }
 
@@ -286,14 +285,11 @@
   margin: 0;
   padding: 0;
   border: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  min-width: 0;
 }
 
 .plot-fonts legend {
-  float: left;
-  width: 100%;
+  padding: 0;
 }
 
 .plot-fonts label {
@@ -311,8 +307,8 @@
 .plot-font {
   display: inline-flex;
   align-items: center;
-  min-height: 52px;
-  padding: 0 0.95rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
   border: 1.5px solid #C9B8BF;
   border-radius: 6px;
   background: var(--white);
@@ -321,20 +317,56 @@
   white-space: nowrap;
 }
 
-.plot-font-script {
-  font-family: 'Great Vibes', cursive;
-  font-size: 1.45rem;
+.plot-font-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
-.plot-font-serif {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.05rem;
+.plot-font-more {
+  margin-top: 0.4rem;
 }
 
-.plot-font-bold {
-  font-family: 'Bebas Neue', Impact, sans-serif;
+.plot-font-more[hidden] {
+  display: none;
+}
+
+/* Schreibschriften wirken bei gleicher Größe kleiner, daher etwas größer setzen */
+.plot-font {
+  font-size: 1.1rem;
+}
+
+.plot-font.gfont-great-vibes,
+.plot-font.gfont-allura,
+.plot-font.gfont-sacramento,
+.plot-font.gfont-parisienne {
+  font-size: 1.5rem;
+}
+
+.plot-font.gfont-dancing-script,
+.plot-font.gfont-pacifico,
+.plot-font.gfont-amatic-sc {
   font-size: 1.3rem;
+}
+
+.plot-font.gfont-bebas-neue,
+.plot-font.gfont-anton {
+  font-size: 1.25rem;
   letter-spacing: 0.02em;
+}
+
+.plot-font-toggle {
+  margin-top: 0.6rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--pflaume);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .plot-fonts input:checked + .plot-font {
@@ -725,4 +757,9 @@
     max-width: calc(1180px - 4rem);
     margin-inline: auto;
   }
+}
+
+.startseite a.plot-go,
+.startseite a.plot-go:visited {
+  color: #FFF;
 }

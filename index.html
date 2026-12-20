@@ -168,7 +168,7 @@
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="fonts/gestalter/fonts.css" />
-    <link rel="stylesheet" href="start.css?v=3" />
+    <link rel="stylesheet" href="start.css?v=4" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
   </head>
@@ -219,16 +219,32 @@
                 </div>
                 <fieldset class="plot-fonts">
                   <legend>Schrift</legend>
-                  <label><input type="radio" name="schrift" value="great-vibes" checked /><span class="plot-font plot-font-script">Geschwungen</span></label>
-                  <label><input type="radio" name="schrift" value="playfair-display" /><span class="plot-font plot-font-serif">Klassisch</span></label>
-                  <label><input type="radio" name="schrift" value="bebas-neue" /><span class="plot-font plot-font-bold">Kräftig</span></label>
+                  <div class="plot-font-list">
+                    <label><input type="radio" name="schrift" value="great-vibes" checked /><span class="plot-font gfont-great-vibes">Great Vibes</span></label>
+                    <label><input type="radio" name="schrift" value="dancing-script" /><span class="plot-font gfont-dancing-script">Dancing Script</span></label>
+                    <label><input type="radio" name="schrift" value="playfair-display" /><span class="plot-font gfont-playfair-display">Playfair Display</span></label>
+                    <label><input type="radio" name="schrift" value="bebas-neue" /><span class="plot-font gfont-bebas-neue">Bebas Neue</span></label>
+                    <label><input type="radio" name="schrift" value="amatic-sc" /><span class="plot-font gfont-amatic-sc">Amatic SC</span></label>
+                  </div>
+                  <div class="plot-font-list plot-font-more" id="plotFontMore">
+                    <label><input type="radio" name="schrift" value="allura" /><span class="plot-font gfont-allura">Allura</span></label>
+                    <label><input type="radio" name="schrift" value="pacifico" /><span class="plot-font gfont-pacifico">Pacifico</span></label>
+                    <label><input type="radio" name="schrift" value="sacramento" /><span class="plot-font gfont-sacramento">Sacramento</span></label>
+                    <label><input type="radio" name="schrift" value="parisienne" /><span class="plot-font gfont-parisienne">Parisienne</span></label>
+                    <label><input type="radio" name="schrift" value="montserrat" /><span class="plot-font gfont-montserrat">Montserrat</span></label>
+                    <label><input type="radio" name="schrift" value="lora" /><span class="plot-font gfont-lora">Lora</span></label>
+                    <label><input type="radio" name="schrift" value="anton" /><span class="plot-font gfont-anton">Anton</span></label>
+                    <label><input type="radio" name="schrift" value="oswald" /><span class="plot-font gfont-oswald">Oswald</span></label>
+                    <label><input type="radio" name="schrift" value="baloo-2" /><span class="plot-font gfont-baloo-2">Baloo 2</span></label>
+                  </div>
+                  <button class="plot-font-toggle" type="button" id="plotFontToggle" aria-controls="plotFontMore" aria-expanded="true" hidden>Alle 14 Schriften zeigen</button>
                 </fieldset>
               </div>
               <div class="plot-actions">
-                <button class="plot-go" type="submit" id="plotGo" name="worauf" value="tasche">Auf der Jutetasche ansehen</button>
-                <button class="plot-go" type="submit" id="plotGoShirt" name="worauf" value="shirt" formaction="/kleidung-gestalten/">Auf dem T-Shirt ansehen</button>
+                <button class="plot-go" type="submit" id="plotGo">Auf der Jutetasche ansehen</button>
+                <a class="plot-go" href="/kleidung-gestalten/">Kleidung gestalten</a>
               </div>
-              <p class="plot-more">Hoodie, Polo, Babybody oder Kappe? <a href="/kleidung-gestalten/">Kleidung gestalten</a>. Oder schick uns deine Idee <a class="js-whatsapp" href="https://wa.me/491715222727" target="_blank" rel="noopener">per WhatsApp</a>.</p>
+              <p class="plot-more">Shirt, Hoodie, Polo, Babybody oder Kappe findest du unter Kleidung. Eigene Idee? Schick sie uns <a class="js-whatsapp" href="https://wa.me/491715222727" target="_blank" rel="noopener">per WhatsApp</a>.</p>
             </form>
           </div>
 
@@ -522,6 +538,6 @@
     <script src="products-data.js"></script>
     <script src="script.js"></script>
     <script src="designer.js"></script>
-    <script src="start.js?v=3"></script>
+    <script src="start.js?v=4"></script>
   </body>
 </html>

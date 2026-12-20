@@ -1,35 +1,38 @@
 /* Startseite: Namensvorschau auf der Schneidematte.
-   Der eingegebene Name erscheint als Schneidelinie. „Auf der Jutetasche ansehen“
-   öffnet den vorhandenen Gestalter (designer.js) mit Name und Schrift.
-   Ohne JavaScript schickt das Formular zur Taschen-Seite. */
+   Der eingegebene Name erscheint als Schneidelinie in der gewählten Schrift.
+   Die Schriften sind dieselben wie im Gestalter (designer.js, DESIGN_FONTS).
+   „Auf der Jutetasche ansehen“ öffnet den Gestalter mit Name und Schrift.
+   Ohne JavaScript schickt das Formular zur Taschen-Seite und alle Schriften sind sichtbar. */
 (function () {
   "use strict";
 
   var form = document.getElementById("plotForm");
   var input = document.getElementById("plotName");
   var cut = document.getElementById("plotCut");
-  var svg = document.getElementById("plotMatSvg");
-  if (!form || !input || !cut || !svg) return;
+  if (!form || !input || !cut) return;
 
   var PLACEHOLDER = "Dein Name";
   var MAX_CHARS = 24;
   var BOX_W = 540;
   var BOX_H = 120;
-  var FAMILIES = {
-    "great-vibes": "'Great Vibes', cursive",
-    "playfair-display": "'Playfair Display', Georgia, serif",
-    "bebas-neue": "'Bebas Neue', Impact, sans-serif"
-  };
   var cutTimer = 0;
-  // Merkt sich, welcher Knopf gedrückt wurde (falls der Browser event.submitter nicht kennt)
-  var lastButton = null;
-  form.querySelectorAll('button[type="submit"]').forEach(function (button) {
-    button.addEventListener("click", function () { lastButton = button; });
-  });
+
+  // Schriftfamilie und Stärke je Schrift, aus der Liste des Gestalters
+  var FONTS = {};
+  if (typeof DESIGN_FONTS !== "undefined") {
+    DESIGN_FONTS.forEach(function (font) {
+      FONTS[font.id] = { family: "'" + font.family + "'", weight: font.weight || 400 };
+    });
+  }
+  var FALLBACK = { family: "'Great Vibes', cursive", weight: 400 };
 
   function selectedFont() {
     var checked = form.querySelector('input[name="schrift"]:checked');
     return checked ? checked.value : "great-vibes";
+  }
+
+  function fontFor(id) {
+    return FONTS[id] || FALLBACK;
   }
 
   // Schrift so groß wie möglich, ohne die Matte zu verlassen.
@@ -44,38 +47,64 @@
 
   function render(animate) {
     var text = input.value.replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
+    var font = fontFor(selectedFont());
     cut.textContent = text || PLACEHOLDER;
     cut.classList.toggle("is-empty", !text);
-    cut.style.fontFamily = FAMILIES[selectedFont()] || FAMILIES["great-vibes"];
+    cut.style.fontFamily = font.family;
+    cut.style.fontWeight = String(font.weight);
     fit();
     if (animate) {
       cut.classList.remove("is-cutting");
       window.clearTimeout(cutTimer);
-      // kurz neu ansetzen, damit die Linie bei jeder Eingabe neu „geschnitten“ wird
       void cut.getBBox();
       cut.classList.add("is-cutting");
       cutTimer = window.setTimeout(function () { cut.classList.remove("is-cutting"); }, 950);
     }
   }
 
+  function loadAndRender(id) {
+    var font = fontFor(id);
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load(font.weight + " 120px " + font.family).then(function () {
+        if (selectedFont() === id) render(false);
+      });
+    }
+  }
+
   input.addEventListener("input", function () { render(true); });
   form.querySelectorAll('input[name="schrift"]').forEach(function (radio) {
-    radio.addEventListener("change", function () { render(true); });
+    radio.addEventListener("change", function () {
+      render(true);
+      loadAndRender(radio.value);
+    });
   });
+
+  // Weitere Schriften auf- und zuklappen (deren Schriftdateien laden erst beim Aufklappen)
+  var more = document.getElementById("plotFontMore");
+  var toggle = document.getElementById("plotFontToggle");
+  if (more && toggle) {
+    if (!more.querySelector("input:checked")) {
+      more.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    toggle.hidden = false;
+    var syncLabel = function () {
+      toggle.textContent = more.hidden ? "Alle 14 Schriften zeigen" : "Weniger Schriften zeigen";
+    };
+    syncLabel();
+    toggle.addEventListener("click", function () {
+      more.hidden = !more.hidden;
+      toggle.setAttribute("aria-expanded", String(!more.hidden));
+      syncLabel();
+    });
+  }
 
   form.addEventListener("submit", function (event) {
     if (typeof openDesigner !== "function" || typeof products === "undefined") return;
-    // Welcher Knopf gedrückt wurde: Jutetasche oder T-Shirt
-    var button = event.submitter || lastButton || document.getElementById("plotGo");
-    lastButton = null;
-    var shirt = button && button.value === "shirt";
-    var target = products.find(function (product) {
-      if (shirt) return product.category === "kleidung-gestalten" && product.designer && product.designer.type === "shirt";
-      return product.category === "taschen" && product.designerLead;
-    });
-    if (!target) return;
+    var bag = products.find(function (product) { return product.category === "taschen" && product.designerLead; });
+    if (!bag) return;
     event.preventDefault();
-    openDesigner(target, button);
+    openDesigner(bag, document.getElementById("plotGo"));
     var field = document.getElementById("designerText");
     if (field) {
       field.value = input.value.trim().slice(0, field.maxLength > 0 ? field.maxLength : MAX_CHARS);
@@ -89,13 +118,8 @@
   });
 
   render(false);
+  loadAndRender(selectedFont());
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { render(false); });
-    // Die Schriften der Vorschau laden erst, wenn sie gebraucht werden.
-    Object.keys(FAMILIES).forEach(function (id) {
-      document.fonts.load("120px " + FAMILIES[id].split(",")[0]).then(function () {
-        if (selectedFont() === id) render(false);
-      });
-    });
   }
 })();
