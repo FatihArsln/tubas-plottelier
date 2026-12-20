@@ -393,12 +393,13 @@
 }
 
 .plot-more {
-  margin: 1rem 0 0;
+  margin: 0.9rem 0 0;
   color: var(--text-leise);
   font-size: 0.9375rem;
 }
 
-.plot-more a {
+.plot-more a,
+.plot-more a:visited {
   color: var(--pflaume);
   font-weight: 700;
 }

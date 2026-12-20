@@ -33,7 +33,7 @@
     var box;
     try { box = cut.getBBox(); } catch (e) { return; }
     if (!box.width || !box.height) return;
-    var scale = Math.min(BOX_W / box.width, BOX_H / box.height, 1.6);
+    var scale = Math.min(BOX_W / box.width, BOX_H / box.height, 2.2);
     cut.style.fontSize = Math.round(120 * scale) + "px";
   }
 
@@ -60,11 +60,16 @@
 
   form.addEventListener("submit", function (event) {
     if (typeof openDesigner !== "function" || typeof products === "undefined") return;
-    var bag = products.find(function (product) { return product.category === "taschen" && product.designerLead; });
-    if (!bag) return;
+    // Welcher Knopf gedrückt wurde: Jutetasche oder T-Shirt
+    var button = event.submitter || document.getElementById("plotGo");
+    var shirt = button && button.value === "shirt";
+    var target = products.find(function (product) {
+      if (shirt) return product.category === "kleidung-gestalten" && product.designer && product.designer.type === "shirt";
+      return product.category === "taschen" && product.designerLead;
+    });
+    if (!target) return;
     event.preventDefault();
-    var button = document.getElementById("plotGo");
-    openDesigner(bag, button);
+    openDesigner(target, button);
     var field = document.getElementById("designerText");
     if (field) {
       field.value = input.value.trim().slice(0, field.maxLength > 0 ? field.maxLength : MAX_CHARS);
