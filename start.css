@@ -355,6 +355,18 @@
   letter-spacing: 0.02em;
 }
 
+.plot-font-note {
+  margin: 0.5rem 0 0;
+  color: var(--text-leise);
+  font-size: 0.9375rem;
+}
+
+.plot-font-note a,
+.plot-font-note a:visited {
+  color: var(--pflaume);
+  font-weight: 700;
+}
+
 .plot-font-toggle {
   margin-top: 0.6rem;
   padding: 0.35rem 0;
