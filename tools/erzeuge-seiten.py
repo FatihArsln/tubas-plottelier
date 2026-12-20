@@ -107,6 +107,20 @@ FAQS = {
     ],
 }
 
+# Die Seitenleiste mit den Bereichen gibt es nur auf den Bereichsseiten.
+# Die Startseite zeigt die Bereiche als Fotoraster und braucht sie nicht.
+SIDEBAR = """      <aside class="category-sidebar">
+        <p class="sidebar-label" id="sidebarLabel">Bereiche</p>
+        <nav class="category-bar" id="kategorien" aria-labelledby="sidebarLabel"></nav>
+        <div class="sidebar-foot">
+          <a href="https://wa.me/491715222727" class="whatsapp-direct-btn sidebar-whatsapp" target="_blank" rel="noopener">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
+            <span>Per WhatsApp anfragen</span>
+          </a>
+        </div>
+      </aside>
+"""
+
 CATEGORY_SECTION = """      <section id="kategorie" class="category-view">
         <a class="back-link" id="backToOverview" href="/">Alle Bereiche</a>
         <h1 id="categoryTitle">{label}</h1>
@@ -308,7 +322,10 @@ def main():
         # Die FAQ-Daten gehören nur auf die Startseite.
         page_head = re.sub(r',\s*\{\s*"@type": "FAQPage".*?\]\s*\}\s*(?=\]\s*\})', "", page_head, flags=re.S)
         page_head = page_head.replace("  </head>", structured_data(area, url, items) + "  </head>", 1)
-        page_head = page_head.replace('<body class="shop-home">', '<body class="shop-home" data-category="%s">' % area)
+        page_head = page_head.replace('<body class="shop-home startseite">', '<body class="shop-home" data-category="%s">' % area)
+        # Nur für die Startseite: eigenes Stylesheet und Namensvorschau.
+        page_head = page_head.replace('    <link rel="stylesheet" href="fonts/gestalter/fonts.css" />\n    <link rel="stylesheet" href="start.css" />\n', "")
+        page_head = page_head.replace("      </header>\n    </div>", "      </header>\n" + SIDEBAR + "    </div>", 1)
         # Verweise auf Bereiche der Startseite zeigen auf die Startseite.
         local = {"inhalt", "anfrage", "bestellung", "kategorie"}
         page_head = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), page_head)
@@ -316,6 +333,7 @@ def main():
         category = CATEGORY_SECTION.format(label=html.escape(label), lead=html.escape(lead), cards=static_cards(items), info=info_block(area))
         body = '    <main id="inhalt">\n' + category + steps + "\n" + contact + "    </main>" + tail[len("    </main>"):]
         body = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), body)
+        body = body.replace('    <script src="start.js"></script>\n', "")
         out = ROOT / slug
         out.mkdir(exist_ok=True)
         (out / "index.html").write_text(page_head + body, encoding="utf-8")

@@ -163,14 +163,16 @@
         ]
       }
     </script>
-    <link rel="preload" href="fonts/open-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/allura-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fonts/gestalter/fonts.css" />
+    <link rel="stylesheet" href="start.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
   </head>
-  <body class="shop-home">
+  <body class="shop-home startseite">
     <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
       <symbol id="icon-whatsapp" viewBox="0 0 24 24">
         <path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
@@ -195,63 +197,60 @@
           </nav>
         </div>
       </header>
-      <aside class="category-sidebar">
-        <p class="sidebar-label" id="sidebarLabel">Bereiche</p>
-        <nav class="category-bar" id="kategorien" aria-labelledby="sidebarLabel"></nav>
-        <div class="sidebar-foot">
-          <a href="https://wa.me/491715222727" class="whatsapp-direct-btn sidebar-whatsapp" target="_blank" rel="noopener">
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
-            <span>Per WhatsApp anfragen</span>
-          </a>
-        </div>
-      </aside>
     </div>
 
     <main id="inhalt">
       <section id="uebersicht">
-        <div class="hero">
-          <div class="hero-intro">
-            <div class="hero-photo">
-              <picture>
-                <source type="image/webp" srcset="img/jutetasche-mit-grosser-initiale-640.webp 640w, img/jutetasche-mit-grosser-initiale-1280.webp 1280w" sizes="(max-width: 599px) 60vw, (max-width: 959px) 220px, 400px" />
-                <img src="img/jutetasche-mit-grosser-initiale.jpg" width="960" height="1280" alt="Jutetasche mit großer Initiale Y und dem Namen Sümeyye in Gold" decoding="async" fetchpriority="high" />
-              </picture>
-              <a class="hero-garment" href="/kleidung-gestalten/" aria-label="Vorschau: Dein Name auf dem Hoodie. Kleidung gestalten">
-                <span class="hero-garment-badge" aria-hidden="true">Vorschau</span>
-                <img src="img/kleidung/hoodie-vorne.webp" width="601" height="760" alt="" decoding="async" />
-                <span class="hero-garment-name" aria-hidden="true">Dein Name</span>
-              </a>
-            </div>
-            <div class="hero-copy">
-              <h1><span class="hero-hello">Hallo!</span> Persönliche Geschenke, mit Liebe geplottet in Bielefeld.</h1>
-              <p class="hero-lede">Jutetaschen, Shirts, Tassen, Hochzeitsdeko und Aufkleber mit deinem Namen. Du siehst vorher einen Entwurf.</p>
-              <div class="hero-cta">
-                <a class="hero-cta-main" href="/taschen/">Jutetasche gestalten</a>
-                <a class="hero-cta-alt" href="/kleidung-gestalten/">Kleidung gestalten</a>
+        <div class="start-hero">
+          <div class="start-hero-copy">
+            <h1>Dein Name, von Hand geplottet in Bielefeld.</h1>
+            <p class="start-hero-lede">Jutetaschen, Shirts, Tassen, Hochzeitsdeko und Aufkleber mit deinem Namen. Bevor wir plotten, siehst du einen Entwurf.</p>
+
+            <form class="plot-form" id="plotForm" action="/taschen/" method="get">
+              <div class="plot-mat" aria-hidden="true">
+                <svg class="plot-mat-svg" id="plotMatSvg" viewBox="0 0 600 170" preserveAspectRatio="xMidYMid meet" focusable="false">
+                  <text class="plot-cut" id="plotCut" x="300" y="97" text-anchor="middle" dominant-baseline="middle">Sümeyye</text>
+                </svg>
               </div>
-            </div>
+              <div class="plot-fields">
+                <div class="plot-name">
+                  <label class="plot-label" for="plotName">Dein Name oder Spruch</label>
+                  <input class="plot-input" type="text" id="plotName" name="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="z. B. Sümeyye" />
+                </div>
+                <fieldset class="plot-fonts">
+                  <legend>Schrift</legend>
+                  <label><input type="radio" name="schrift" value="great-vibes" checked /><span class="plot-font plot-font-script">Geschwungen</span></label>
+                  <label><input type="radio" name="schrift" value="playfair-display" /><span class="plot-font plot-font-serif">Klassisch</span></label>
+                  <label><input type="radio" name="schrift" value="bebas-neue" /><span class="plot-font plot-font-bold">Kräftig</span></label>
+                </fieldset>
+              </div>
+              <div class="plot-actions">
+                <button class="plot-go" type="submit" id="plotGo">Auf der Jutetasche ansehen</button>
+                <a class="plot-wa js-whatsapp" href="https://wa.me/491715222727" target="_blank" rel="noopener">
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
+                  <span>Per WhatsApp anfragen</span>
+                </a>
+              </div>
+              <p class="plot-more">Lieber auf Shirt, Hoodie oder Babybody? <a href="/kleidung-gestalten/">Kleidung gestalten</a></p>
+            </form>
           </div>
-          <ul class="hero-points">
-            <li>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 12.2 12 4h7.2v7.2L11 19.4a1.5 1.5 0 0 1-2.1 0L3.8 14.3a1.5 1.5 0 0 1 0-2.1Z"/><circle cx="16.2" cy="7.8" r="1.15"/></svg>
-              <span>Mit deinem Wunschnamen</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 5.2 18.8 9.8"/><path d="M4 20.2 8.2 19 19.4 7.8a1.6 1.6 0 0 0 0-2.3L18.5 4.6a1.6 1.6 0 0 0-2.3 0L5.1 15.8 4 20.2Z"/></svg>
-              <span>Entwurf vorab, kostenlos</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 6.5h10.4v9.3H2.8z"/><path d="M13.2 9.5h4.1l3 3.3v3h-7.1z"/><circle cx="6.6" cy="17.3" r="1.7"/><circle cx="16.8" cy="17.3" r="1.7"/></svg>
-              <span>Ab 50 € kostenlose Lieferung</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-              <span>Von Hand gefertigt in Bielefeld</span>
-            </li>
+
+          <figure class="start-hero-photo">
+            <picture>
+              <source type="image/webp" srcset="img/jutetasche-mit-grosser-initiale-640.webp 640w, img/jutetasche-mit-grosser-initiale-1280.webp 1280w" sizes="(max-width: 899px) 92vw, 40vw" />
+              <img src="img/jutetasche-mit-grosser-initiale.jpg" width="960" height="1280" alt="Jutetasche mit großer Initiale Y und dem Namen Sümeyye in Gold" decoding="async" fetchpriority="high" />
+            </picture>
+            <figcaption>Jutetasche mit Initiale und Namen, ab 14,90 €</figcaption>
+          </figure>
+
+          <ul class="start-facts">
+            <li>Entwurf vorab, kostenlos</li>
+            <li>Ab 50 € Warenwert versandkostenfrei</li>
+            <li>Von Hand gefertigt in Bielefeld</li>
           </ul>
         </div>
 
-        <section class="area-section" aria-labelledby="areasTitle">
+        <section class="area-section" id="bereiche" aria-labelledby="areasTitle">
           <h2 id="areasTitle">Wonach suchst du?</h2>
           <p class="lede">Such dir einen Bereich aus und stöbere durch Beispiele mit Preisen. Alles gibt es mit deinem Namen, Datum oder Spruch.</p>
           <nav class="area-tiles" id="areaTiles" aria-label="Bereiche in der Übersicht"></nav>
@@ -269,22 +268,6 @@
             <a href="/kleidung-gestalten/">Firma &amp; Verein</a>
             <a href="/aufkleber/">Auto &amp; Zuhause</a>
           </nav>
-        </section>
-
-        <section class="design-band" aria-labelledby="designBandTitle">
-          <h2 id="designBandTitle">Selbst gestalten</h2>
-          <p class="lede">Text, Schrift und Farbe wählst du selbst, die Vorschau siehst du sofort.</p>
-          <div class="design-band-grid">
-            <a class="design-band-card" href="/taschen/">
-              <strong>Jutetasche</strong>
-              <span>Name oder Spruch auf Klein, Mittel oder Groß, ab 14,90 €</span>
-            </a>
-            <a class="design-band-card" href="/kleidung-gestalten/">
-              <strong>Kleidung</strong>
-              <span>T-Shirt, Polo, Hoodie, Softshell oder Fleece, vorne und hinten, ab 19,90 €</span>
-            </a>
-          </div>
-          <p class="price-example"><strong>Rechenbeispiel:</strong> Jutetasche klein mit Namen 14,90 € + Versand als Päckchen ab 4,19 € = <strong>ab 19,09 € gesamt</strong>. Ab 50 € Warenwert entfällt der Versand. Endpreise, keine USt. gem. § 19 UStG.</p>
         </section>
       </section>
 
@@ -360,6 +343,7 @@
             <p><a href="widerruf.html">Zur Widerrufsbelehrung</a></p>
           </article>
         </div>
+        <p class="price-example"><strong>Rechenbeispiel:</strong> Jutetasche klein mit Namen 14,90 € + Versand als Päckchen ab 4,19 € = <strong>ab 19,09 € gesamt</strong>. Ab 50 € Warenwert entfällt der Versand. Endpreise, keine USt. gem. § 19 UStG.</p>
         <details class="shipping-details">
           <summary>Versandkosten im Einzelnen</summary>
           <p>Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe des Entwurfs und Zahlungseingang, innerhalb Deutschlands. Ab 50 € Warenwert ist der Versand kostenlos. Darunter richtet sich der Preis nach Größe und Gewicht, feste Versandkosten gibt es nicht. Das sind die aktuellen DHL-Privatkundenpreise, Endpreise, abgerufen am 13. November 2026:</p>
@@ -491,6 +475,7 @@
           <a href="datenschutz.html">Datenschutz</a>
           <a href="agb.html">AGB</a>
           <a href="widerruf.html">Widerrufsrecht</a>
+          <a href="barrierefreiheit.html">Barrierefreiheit</a>
           <a class="footer-withdraw" href="vertrag-widerrufen.html">Vertrag widerrufen</a>
         </div>
       </div>
@@ -540,5 +525,6 @@
     <script src="products-data.js"></script>
     <script src="script.js"></script>
     <script src="designer.js"></script>
+    <script src="start.js"></script>
   </body>
 </html>
