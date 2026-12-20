@@ -21,6 +21,11 @@
     "bebas-neue": "'Bebas Neue', Impact, sans-serif"
   };
   var cutTimer = 0;
+  // Merkt sich, welcher Knopf gedrückt wurde (falls der Browser event.submitter nicht kennt)
+  var lastButton = null;
+  form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+    button.addEventListener("click", function () { lastButton = button; });
+  });
 
   function selectedFont() {
     var checked = form.querySelector('input[name="schrift"]:checked');
@@ -61,7 +66,8 @@
   form.addEventListener("submit", function (event) {
     if (typeof openDesigner !== "function" || typeof products === "undefined") return;
     // Welcher Knopf gedrückt wurde: Jutetasche oder T-Shirt
-    var button = event.submitter || document.getElementById("plotGo");
+    var button = event.submitter || lastButton || document.getElementById("plotGo");
+    lastButton = null;
     var shirt = button && button.value === "shirt";
     var target = products.find(function (product) {
       if (shirt) return product.category === "kleidung-gestalten" && product.designer && product.designer.type === "shirt";

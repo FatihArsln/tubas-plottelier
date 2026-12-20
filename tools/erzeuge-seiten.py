@@ -324,7 +324,7 @@ def main():
         page_head = page_head.replace("  </head>", structured_data(area, url, items) + "  </head>", 1)
         page_head = page_head.replace('<body class="shop-home startseite">', '<body class="shop-home" data-category="%s">' % area)
         # Nur für die Startseite: eigenes Stylesheet und Namensvorschau.
-        page_head = page_head.replace('    <link rel="stylesheet" href="fonts/gestalter/fonts.css" />\n    <link rel="stylesheet" href="start.css" />\n', "")
+        page_head = re.sub(r'    <link rel="stylesheet" href="fonts/gestalter/fonts\.css" />\n    <link rel="stylesheet" href="start\.css(\?v=\d+)?" />\n', "", page_head)
         page_head = page_head.replace("      </header>\n    </div>", "      </header>\n" + SIDEBAR + "    </div>", 1)
         # Verweise auf Bereiche der Startseite zeigen auf die Startseite.
         local = {"inhalt", "anfrage", "bestellung", "kategorie"}
@@ -333,7 +333,7 @@ def main():
         category = CATEGORY_SECTION.format(label=html.escape(label), lead=html.escape(lead), cards=static_cards(items), info=info_block(area))
         body = '    <main id="inhalt">\n' + category + steps + "\n" + contact + "    </main>" + tail[len("    </main>"):]
         body = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), body)
-        body = body.replace('    <script src="start.js"></script>\n', "")
+        body = re.sub(r'    <script src="start\.js(\?v=\d+)?"></script>\n', "", body)
         out = ROOT / slug
         out.mkdir(exist_ok=True)
         (out / "index.html").write_text(page_head + body, encoding="utf-8")
