@@ -5847,18 +5847,3 @@ a.back-link::before {
   }
 }
 
-/* ---------- Platzhalter für noch fehlende Angaben (gut sichtbar, bis sie ersetzt sind) ---------- */
-.platzhalter {
-  padding: 0.05em 0.3em;
-  background: #FFE58A;
-  color: #3A2A00;
-  font-weight: 700;
-  border-radius: 3px;
-}
-
-.platzhalter-hinweis {
-  padding: 0.75rem 1rem;
-  border-left: 4px solid #C99A00;
-  background: #FFF7D6;
-  color: #3A2A00;
-}
