@@ -6,13 +6,13 @@ const FREE_SHIPPING_FROM = 50;
 const ORDER_HINT = "Die Bestellung erfolgt individuell per WhatsApp oder E\u2011Mail. Vor der Fertigung erhältst du einen Entwurf und ein verbindliches Angebot.";
 
 const CATEGORIES = [
-  { id: "taschen", label: "Taschen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
+  { id: "taschen", label: "Taschen", heading: "Jutetaschen mit Namen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
   { id: "kleidung-gestalten", label: "Kleidung selbst gestalten", exampleId: 19, blurb: "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
   { id: "baby-kind", label: "Baby & Kind", exampleId: 81, blurb: "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau." },
   { id: "textilien", label: "Vorlagen von Kunden", exampleId: 18, blurb: "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst." },
-  { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
-  { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
-  { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
+  { id: "geschenke", label: "Geschenke", heading: "Geschenke mit Namen", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
+  { id: "events", label: "Events", heading: "Deko für Hochzeit & Verlobung", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
+  { id: "aufkleber", label: "Aufkleber", heading: "Aufkleber nach Maß", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
 ];
 const CART_KEY = "plottelier-auswahl";
 const INQUIRY_FIELDS = "Name/Text: \nFarbe/Schrift: \nAnlass & Wunschtermin: \nPLZ für den Versand: ";
@@ -200,8 +200,12 @@ function mountHeroSlides() {
   });
 }
 
+// Bildmaße aus den fertigen Produktkarten im HTML, damit neu gebaute Karten sie behalten.
+const IMAGE_SIZES = new Map([...document.querySelectorAll("#productsGrid img[width][height]")]
+  .map(img => [img.getAttribute("src"), { width: Number(img.getAttribute("width")), height: Number(img.getAttribute("height")) }]));
+
 function photoElement(src, alt, options) {
-  const opts = options || {};
+  const opts = { ...IMAGE_SIZES.get(src), ...options };
   const picture = document.createElement("picture");
   const source = document.createElement("source");
   source.type = "image/webp";
@@ -1180,6 +1184,13 @@ function pageHasOwnUrl() {
   return Boolean(document.body.dataset.category);
 }
 
+// Einleitung plus Kleinstpreis und Lieferzeit, gleicher Wortlaut wie lead_text() in tools/erzeuge-seiten.py.
+function leadText(category) {
+  const from = categoryFromPrice(category.id);
+  if (!from) return category.blurb;
+  return category.blurb + " " + from.replace(/^ab/, "Ab") + ", Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung.";
+}
+
 function openCategory(id, options) {
   const settings = options || {};
   const category = CATEGORIES.find(item => item.id === id);
@@ -1189,9 +1200,8 @@ function openCategory(id, options) {
   const overviewBox = document.getElementById("uebersicht");
   if (overviewBox) overviewBox.hidden = true;
   document.getElementById("kategorie").hidden = false;
-  document.getElementById("categoryTitle").textContent = category.label;
-  const countText = list.length === 1 ? "1 Beispiel" : list.length + " Beispiele";
-  document.getElementById("categoryLead").textContent = category.blurb || ("Alle " + countText + " aus diesem Bereich.");
+  document.getElementById("categoryTitle").textContent = category.heading || category.label;
+  document.getElementById("categoryLead").textContent = leadText(category);
   renderOffer(category);
   renderProducts(list);
   markCategory(id);

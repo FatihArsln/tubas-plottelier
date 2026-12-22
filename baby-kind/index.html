@@ -40,12 +40,14 @@
             "areaServed": "DE",
             "priceRange": "8,90–69,90 €",
             "image": "https://plottelier.de/img/standspiegel-hochzeit.jpg",
+            "logo": "https://plottelier.de/img/pusteblume-kopf.png",
             "founder": {
               "@type": "Person",
               "name": "Fatih Arslan"
             },
             "sameAs": [
-              "https://www.instagram.com/plottelier.bielefeld2026"
+              "https://www.instagram.com/plottelier.bielefeld2026",
+              "https://www.facebook.com/plottelier"
             ],
             "@id": "https://plottelier.de/#organization"
           }]
@@ -61,6 +63,23 @@
 {
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Startseite",
+          "item": "https://plottelier.de/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Baby & Kind",
+          "item": "https://plottelier.de/baby-kind/"
+        }
+      ]
+    },
     {
       "@type": "ItemList",
       "name": "Baby & Kind",
@@ -1140,7 +1159,7 @@
       <section id="kategorie" class="category-view">
         <a class="back-link" id="backToOverview" href="/">Alle Bereiche</a>
         <h1 id="categoryTitle">Baby &amp; Kind</h1>
-        <p class="lede" id="categoryLead">Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau.</p>
+        <p class="lede" id="categoryLead">Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau. Ab 12,90 €, Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung.</p>
         <div class="category-offer" id="categoryOffer" hidden></div>
         <p class="grid-tax-note">Alle Preise sind Endpreise, keine USt. gem. § 19 UStG, <a href="/#versand">zzgl. Versand</a>, ab 50 € versandkostenfrei.</p>
         <h2 class="visually-hidden">Produkte</h2>
