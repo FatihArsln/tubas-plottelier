@@ -1,8 +1,8 @@
 /* ============================================
    Startseite (nur index.html)
-   Idee: Die Seite ist ruhig, das Besondere ist die Schneidematte im Hero.
-   Dort erscheint der eingegebene Name als Schneidelinie, wie ihn der Plotter schneidet.
-   Die gestrichelte Schneidelinie taucht nur noch einmal auf: als Verbindung der Bestellschritte.
+   Idee: Die Seite ist ruhig, das Besondere ist die Kleiderstange vor der Schneidematte.
+   Der eingegebene Name steht auf jedem Teil, beim Tippen als gestrichelte Schneidelinie.
+   Dieselbe Schneidelinie markiert das gewählte Teil und verbindet die Bestellschritte.
    ============================================ */
 
 .startseite {
@@ -10,6 +10,7 @@
   --tinte: #2E2328;
   --text-leise: #5E5258;
   --schnitt: #8E4D63;
+  --wand: #EBCDD2;
   --matte: #F4E9E5;
   --raster-fein: rgba(142, 77, 99, 0.10);
   --raster-grob: rgba(142, 77, 99, 0.22);
@@ -88,84 +89,380 @@
   outline-offset: 3px;
 }
 
-/* ---------- Hero ---------- */
-.start-hero {
-  display: grid;
-  gap: 1.75rem;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "copy"
-    "photo"
-    "facts";
+/* ---------- Einstieg: Kleiderstange vor der Schneidematte ---------- */
+.startseite {
+  overflow-x: clip;
 }
 
-.start-hero-copy {
-  grid-area: copy;
-  min-width: 0;
+.startseite main {
+  padding-top: 0;
 }
 
-.start-hero-photo {
-  grid-area: photo;
+.startseite .start-stage {
+  display: block;
   margin: 0;
 }
 
-.start-facts {
-  grid-area: facts;
+.start-wall {
+  /* über die ganze Fensterbreite, Inhalt bleibt in der Spalte */
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(1.5rem, 3vw, 2.25rem) calc(50vw - 50%) 1rem;
+  background-color: var(--wand);
+  /* Raster wie auf einer Schneidematte: feine Felder, jede fünfte Linie kräftiger */
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.75) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.75) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.32) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
 }
 
-@media (min-width: 900px) {
-  .start-hero {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-    grid-template-areas:
-      "copy photo"
-      "facts photo";
-    column-gap: 3.5rem;
-    row-gap: 1.5rem;
-    align-items: start;
-  }
+.start-head {
+  display: grid;
+  gap: 0.75rem 3rem;
 }
 
-.start-hero h1 {
-  margin: 0 0 0.9rem;
-  max-width: 14ch;
-  font-size: clamp(2.4rem, 1.6rem + 3vw, 3.5rem);
+.start-head h1 {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(2.25rem, 1.5rem + 2.9vw, 3.5rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-.start-hero-lede {
-  margin: 0 0 1.5rem;
-  max-width: 46ch;
-  color: var(--text-leise);
-  font-size: 1.1875rem;
+.start-head p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--tinte);
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
-.start-hero-photo picture,
-.start-hero-photo img {
-  display: block;
-  width: 100%;
-}
-
-.start-hero-photo img {
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-@media (max-width: 899px) {
-  .start-hero-photo img {
-    aspect-ratio: 4 / 3;
-    object-position: center 60%;
+@media (min-width: 900px) {
+  .start-head {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: end;
   }
 }
 
-.start-hero-photo figcaption {
-  margin-top: 0.5rem;
+/* ---------- Die Stange ----------
+   Maße je Teil stehen hier und nicht im HTML, weil die CSP style-Attribute blockt.
+   --n Breite des Teils, --ax/--ay Mitte des Aufdrucks, --aw Breite des Aufdrucks (Anteile am Foto) */
+.rack-shirt { --n: 205; --ax: 50%; --ay: 45%; --aw: 50%; --folie: #1C1C1C; }
+.rack-hoodie { --n: 190; --ax: 50%; --ay: 52%; --aw: 46%; --folie: #FFF; }
+.rack-baby-shirt { --n: 140; --ax: 48%; --ay: 56%; --aw: 48%; --folie: #1C1C1C; }
+.rack-polo { --n: 178; --ax: 50%; --ay: 55%; --aw: 56%; --folie: #FFF; }
+.rack-baby-body { --n: 152; --ax: 48%; --ay: 46%; --aw: 38%; --folie: #1C1C1C; }
+.rack-fleece { --n: 186; --ax: 69%; --ay: 38%; --aw: 28%; --folie: #FFF; }
+
+.rack {
+  --einheit: 0.76px;
+  position: relative;
+  min-width: 0;
+  /* am Handy bis an den Rand, damit man sieht, dass die Stange weitergeht */
+  margin: 1.25rem -1.25rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.rack-list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 1.1rem;
+  padding: 14px 1.25rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+/* Die Stange läuft über die ganze Fensterbreite und bleibt beim Wischen stehen */
+.rack::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: 7px;
+  background: var(--pflaume);
+}
+
+.rack-list::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  .rack {
+    --einheit: min(0.96px, calc((100vw - 5rem) / 1116));
+    margin-inline: 0;
+  }
+
+  .rack-list {
+    justify-content: space-between;
+    gap: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+.rack-item {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--n) * var(--einheit));
+  cursor: pointer;
+}
+
+.rack-item input {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.rack-swing {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-origin: 50% 4px;
+}
+
+.rack-hanger {
+  display: block;
+  width: calc(60 * var(--einheit));
+  height: auto;
+  margin: calc(-6 * var(--einheit)) auto calc(-9 * var(--einheit));
+  fill: none;
+  stroke: #6E5443;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rack-swing img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 5px 6px rgba(70, 30, 45, 0.22));
+}
+
+/* Aufdruck: beim Tippen Schneidelinie, danach gefüllte Folie */
+.rack-print {
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  width: var(--aw);
+  height: auto;
+  color: var(--folie);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.rack-print text {
+  font-family: 'Great Vibes', cursive;
+  font-size: 48px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-dasharray: 6 4;
+  stroke-opacity: 0;
+}
+
+.rack-list.is-cutting .rack-print text {
+  fill-opacity: 0;
+  stroke-opacity: 1;
+}
+
+.rack-title {
+  margin-top: auto;
+  padding: 1.6rem 0.2rem 0.3rem;
+  color: var(--pflaume);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Gewähltes Teil: hängt größer und bekommt die Schneidelinie unter den Namen */
+.rack-item input:checked ~ .rack-swing {
+  z-index: 2;
+  transform: scale(1.09);
+}
+
+.rack-item input:checked ~ .rack-title {
+  font-weight: 800;
+  background: linear-gradient(to right, var(--schnitt) 60%, transparent 60%) 0 100% / 11px 2px repeat-x;
+}
+
+.rack-item:hover .rack-title {
+  color: var(--tinte);
+}
+
+.rack-item input:focus-visible ~ .rack-swing img {
+  outline: 3px solid var(--pflaume);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rack-swing {
+    transition: transform 0.25s ease-out;
+  }
+
+  .rack-print text {
+    transition: fill-opacity 0.35s ease-out, stroke-opacity 0.35s ease-out;
+  }
+
+  /* Schwingt einmal aus, wenn man ein Teil wählt. Läuft nie von allein. */
+  .rack-item.is-swinging .rack-swing {
+    animation: rack-schwung 1.3s ease-in-out;
+  }
+}
+
+@keyframes rack-schwung {
+  0% { transform: scale(1.02) rotate(0); }
+  20% { transform: scale(1.09) rotate(6deg); }
+  42% { transform: scale(1.09) rotate(-4deg); }
+  62% { transform: scale(1.09) rotate(2.2deg); }
+  82% { transform: scale(1.09) rotate(-1deg); }
+  100% { transform: scale(1.09) rotate(0); }
+}
+
+/* ---------- Einstellen: Name, Schrift, Farbe ---------- */
+.start-bench {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  padding: 1.25rem 0 1.75rem;
+}
+
+@media (min-width: 760px) {
+  .start-bench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .start-bench .plot-fonts {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1040px) {
+  .start-bench {
+    grid-template-columns: 17.5rem minmax(0, 1fr) 17.5rem;
+  }
+
+  .start-bench .plot-fonts {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
+.start-item {
+  margin: 0 0 0.6rem;
+  color: var(--tinte);
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+
+.start-item strong {
+  font-weight: 800;
+}
+
+.start-colors {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.start-colors legend {
+  padding: 0;
+  margin-bottom: 0.45rem;
   color: var(--text-leise);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.start-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.start-swatches label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.start-swatches input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.start-swatches span {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #8C7A82;
+  border-radius: 50%;
+}
+
+.start-swatches input:checked + span {
+  box-shadow: 0 0 0 2px var(--creme), 0 0 0 4.5px var(--pflaume);
+}
+
+.start-swatches input:focus-visible + span {
+  outline: 3px solid var(--schnitt);
+  outline-offset: 6px;
+}
+
+.plot-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--pflaume);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.startseite .plot-go,
+.startseite a.plot-go:visited {
+  color: #FFF;
+}
+
+.plot-go:hover {
+  background: #4A2836;
+}
+
+.start-pick .plot-go {
+  width: 100%;
+}
+
+.startseite .start-all {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--pflaume);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 .start-facts {
@@ -181,81 +478,45 @@
   font-weight: 500;
 }
 
-/* ---------- Schneidematte mit Namensvorschau ---------- */
-.plot-form {
-  margin: 0;
+/* ---------- Jutetasche ---------- */
+.bag-band {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 4rem;
 }
 
-.plot-mat {
-  position: relative;
-  border: 1px solid var(--linie);
-  border-radius: 6px;
-  background-color: var(--matte);
-  /* grobes Raster alle 5 Felder, feines Raster dazwischen, wie auf einer Schneidematte */
-  background-image:
-    linear-gradient(to right, var(--raster-grob) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--raster-grob) 1px, transparent 1px),
-    linear-gradient(to right, var(--raster-fein) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--raster-fein) 1px, transparent 1px);
-  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-  background-position: -1px -1px;
-  overflow: hidden;
-}
-
-.plot-mat-svg {
+.bag-photo img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 60 / 17;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 60%;
+  border-radius: 4px;
 }
 
-.plot-cut {
-  font-family: 'Great Vibes', cursive;
-  font-size: 120px;
-  fill: rgba(92, 51, 68, 0.07);
-  stroke: var(--schnitt);
-  stroke-width: 1.4;
-  stroke-dasharray: 7 4;
-  stroke-linejoin: round;
-  paint-order: stroke;
+.bag-text p {
+  margin: 0 0 1.5rem;
+  max-width: 36ch;
+  color: var(--text-leise);
+  font-size: 1.1875rem;
 }
 
-.plot-cut.is-empty {
-  stroke: rgba(142, 77, 99, 0.45);
-}
-
-.plot-cut.is-cutting {
-  animation: plot-schnitt 0.9s linear;
-}
-
-@keyframes plot-schnitt {
-  from { stroke-dashoffset: 44; }
-  to { stroke-dashoffset: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plot-cut.is-cutting {
-    animation: none;
+@media (min-width: 760px) {
+  .bag-band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: center;
+    margin-top: 5rem;
   }
 }
 
-.plot-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem 1.25rem;
-  margin-top: 1.1rem;
-}
-
-@media (min-width: 640px) {
-  .startseite .plot-input {
-    max-width: 26rem;
-  }
-}
-
+/* ---------- Namensfeld und Schriftauswahl ---------- */
 .plot-label,
 .plot-fonts legend {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
+  padding: 0;
   color: var(--tinte);
   font-size: 0.9375rem;
   font-weight: 700;
@@ -266,7 +527,7 @@
   min-height: 52px;
   margin: 0;
   padding: 0.7rem 0.9rem;
-  border: 1.5px solid #9C8A92;
+  border: 1.5px solid #8C7A82;
   border-radius: 6px;
   background: var(--white);
   color: var(--tinte);
@@ -288,10 +549,6 @@
   min-width: 0;
 }
 
-.plot-fonts legend {
-  padding: 0;
-}
-
 .plot-fonts label {
   position: relative;
   display: inline-flex;
@@ -304,19 +561,6 @@
   height: 1px;
 }
 
-.plot-font {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 0.9rem;
-  border: 1.5px solid #C9B8BF;
-  border-radius: 6px;
-  background: var(--white);
-  color: var(--tinte);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
 .plot-font-list {
   display: flex;
   flex-wrap: wrap;
@@ -327,15 +571,36 @@
   margin-top: 0.4rem;
 }
 
+/* Am Handy eine Zeile zum Wischen, damit Farbe und Knopf nicht weit nach unten rutschen */
+@media (max-width: 639px) {
+  .plot-font-list:not(.plot-font-more) {
+    flex-wrap: nowrap;
+    margin-inline: -1.25rem;
+    padding: 5px 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
 .plot-font-more[hidden] {
   display: none;
 }
 
-/* Schreibschriften wirken bei gleicher Größe kleiner, daher etwas größer setzen */
 .plot-font {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1.5px solid #C9B8BF;
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--tinte);
   font-size: 1.1rem;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
+/* Schreibschriften wirken bei gleicher Größe kleiner, daher etwas größer setzen */
 .plot-font.gfont-great-vibes,
 .plot-font.gfont-allura,
 .plot-font.gfont-sacramento,
@@ -355,16 +620,15 @@
   letter-spacing: 0.02em;
 }
 
-.plot-font-note {
-  margin: 0.5rem 0 0;
-  color: var(--text-leise);
-  font-size: 0.9375rem;
+.plot-fonts input:checked + .plot-font {
+  border-color: var(--pflaume);
+  box-shadow: inset 0 0 0 1.5px var(--pflaume);
+  color: var(--pflaume);
 }
 
-.plot-font-note a,
-.plot-font-note a:visited {
-  color: var(--pflaume);
-  font-weight: 700;
+.plot-fonts input:focus-visible + .plot-font {
+  outline: 3px solid var(--schnitt);
+  outline-offset: 2px;
 }
 
 .plot-font-toggle {
@@ -381,69 +645,14 @@
   cursor: pointer;
 }
 
-.plot-fonts input:checked + .plot-font {
-  border-color: var(--pflaume);
-  box-shadow: inset 0 0 0 1.5px var(--pflaume);
-  background: #FFF;
-  color: var(--pflaume);
-}
-
-.plot-fonts input:focus-visible + .plot-font {
-  outline: 3px solid var(--schnitt);
-  outline-offset: 2px;
-}
-
-.plot-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-
-.plot-go,
-.plot-wa {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding: 0 1.4rem;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.plot-go {
-  border: 0;
-  background: var(--pflaume);
-  color: #FFF;
-}
-
-.plot-go:hover {
-  background: #4A2836;
-}
-
-.plot-wa {
-  border: 1.5px solid var(--whatsapp);
-  background: transparent;
-  color: var(--whatsapp);
-}
-
-.plot-wa:hover {
-  background: rgba(14, 122, 76, 0.06);
-}
-
-.plot-more {
-  margin: 0.9rem 0 0;
+.plot-font-note {
+  margin: 0.35rem 0 0;
   color: var(--text-leise);
   font-size: 0.9375rem;
 }
 
-.plot-more a,
-.plot-more a:visited {
+.plot-font-note a,
+.plot-font-note a:visited {
   color: var(--pflaume);
   font-weight: 700;
 }
@@ -771,7 +980,3 @@
   }
 }
 
-.startseite a.plot-go,
-.startseite a.plot-go:visited {
-  color: #FFF;
-}
