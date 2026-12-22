@@ -168,7 +168,7 @@
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="fonts/gestalter/fonts.css" />
-    <link rel="stylesheet" href="start.css?v=5" />
+    <link rel="stylesheet" href="start.css?v=7" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon.png" type="image/png" sizes="32x32" />
   </head>
@@ -201,68 +201,130 @@
 
     <main id="inhalt">
       <section id="uebersicht">
-        <div class="start-hero">
-          <div class="start-hero-copy">
-            <h1>Dein Name, von Hand geplottet in Bielefeld.</h1>
-            <p class="start-hero-lede">Jutetaschen, Shirts, Tassen, Hochzeitsdeko und Aufkleber mit deinem Namen. Bevor wir plotten, siehst du einen Entwurf.</p>
-
-            <form class="plot-form" id="plotForm" action="/taschen/" method="get">
-              <div class="plot-mat" aria-hidden="true">
-                <svg class="plot-mat-svg" id="plotMatSvg" viewBox="0 0 600 170" preserveAspectRatio="xMidYMid meet" focusable="false">
-                  <text class="plot-cut" id="plotCut" x="300" y="97" text-anchor="middle" dominant-baseline="middle">Sümeyye</text>
-                </svg>
+        <form class="start-stage" id="plotForm" action="/kleidung-gestalten/" method="get">
+          <div class="start-wall">
+            <div class="start-head">
+              <h1>Dein Name, von Hand geplottet in Bielefeld.</h1>
+              <p>Such dir ein Teil von der Stange und tipp deinen Namen ein. Bevor wir plotten, bekommst du einen Entwurf.</p>
+            </div>
+            <fieldset class="rack">
+              <legend class="visually-hidden">Kleidungsstück</legend>
+              <div class="rack-list" id="rackList">
+                <label class="rack-item rack-shirt">
+                  <input type="radio" name="teil" value="19" checked />
+                  <span class="rack-swing">
+                    <svg class="rack-hanger" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path d="M30 22 V17 a7.5 7.5 0 1 0 -7.5 -7.5 M30 22 L6 33 M30 22 L54 33" /></svg>
+                    <img src="img/stange/shirt.webp" width="400" height="422" alt="" decoding="async" />
+                    <svg class="rack-print" viewBox="0 0 200 100" aria-hidden="true" focusable="false"><text x="100" y="54" text-anchor="middle" dominant-baseline="middle">Dein Name</text></svg>
+                  </span>
+                  <span class="rack-title">T-Shirt</span>
+                </label>
+                <label class="rack-item rack-hoodie">
+                  <input type="radio" name="teil" value="72" />
+                  <span class="rack-swing">
+                    <svg class="rack-hanger" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path d="M30 22 V17 a7.5 7.5 0 1 0 -7.5 -7.5 M30 22 L6 33 M30 22 L54 33" /></svg>
+                    <img src="img/stange/hoodie.webp" width="400" height="506" alt="" decoding="async" />
+                    <svg class="rack-print" viewBox="0 0 200 100" aria-hidden="true" focusable="false"><text x="100" y="54" text-anchor="middle" dominant-baseline="middle">Dein Name</text></svg>
+                  </span>
+                  <span class="rack-title">Hoodie</span>
+                </label>
+                <label class="rack-item rack-baby-shirt">
+                  <input type="radio" name="teil" value="80" />
+                  <span class="rack-swing">
+                    <svg class="rack-hanger" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path d="M30 22 V17 a7.5 7.5 0 1 0 -7.5 -7.5 M30 22 L6 33 M30 22 L54 33" /></svg>
+                    <img src="img/stange/baby-shirt.webp" width="320" height="269" alt="" decoding="async" />
+                    <svg class="rack-print" viewBox="0 0 200 100" aria-hidden="true" focusable="false"><text x="100" y="54" text-anchor="middle" dominant-baseline="middle">Dein Name</text></svg>
+                  </span>
+                  <span class="rack-title">Baby-T-Shirt</span>
+                </label>
+                <label class="rack-item rack-polo">
+                  <input type="radio" name="teil" value="74" />
+                  <span class="rack-swing">
+                    <svg class="rack-hanger" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path d="M30 22 V17 a7.5 7.5 0 1 0 -7.5 -7.5 M30 22 L6 33 M30 22 L54 33" /></svg>
+                    <img src="img/stange/polo.webp" width="400" height="533" alt="" decoding="async" />
+                    <svg class="rack-print" viewBox="0 0 200 100" aria-hidden="true" focusable="false"><text x="100" y="54" text-anchor="middle" dominant-baseline="middle">Dein Name</text></svg>
+                  </span>
+                  <span class="rack-title">Polo</span>
+                </label>
+                <label class="rack-item rack-baby-body">
+                  <input type="radio" name="teil" value="81" />
+                  <span class="rack-swing">
+                    <svg class="rack-hanger" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path d="M30 22 V17 a7.5 7.5 0 1 0 -7.5 -7.5 M30 22 L6 33 M30 22 L54 33" /></svg>
+                    <img src="img/stange/baby-body.webp" width="320" height="283" alt="" decoding="async" />
+                    <svg class="rack-print" viewBox="0 0 200 100" aria-hidden="true" focusable="false"><text x="100" y="54" text-anchor="middle" dominant-baseline="middle">Dein Name</text></svg>
+                  </span>
+                  <span class="rack-title">Babybody</span>
+                </label>
+                <label class="rack-item rack-fleece">
+                  <input type="radio" name="teil" value="77" />
+                  <span class="rack-swing">
+                    <svg class="rack-hanger" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path d="M30 22 V17 a7.5 7.5 0 1 0 -7.5 -7.5 M30 22 L6 33 M30 22 L54 33" /></svg>
+                    <img src="img/stange/fleece.webp" width="400" height="513" alt="" decoding="async" />
+                    <svg class="rack-print" viewBox="0 0 200 100" aria-hidden="true" focusable="false"><text x="100" y="54" text-anchor="middle" dominant-baseline="middle">Dein Name</text></svg>
+                  </span>
+                  <span class="rack-title">Fleecejacke</span>
+                </label>
               </div>
-              <div class="plot-fields">
-                <div class="plot-name">
-                  <label class="plot-label" for="plotName">Dein Name oder Spruch</label>
-                  <input class="plot-input" type="text" id="plotName" name="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="z. B. Sümeyye" />
-                </div>
-                <fieldset class="plot-fonts">
-                  <legend>Schrift</legend>
-                  <div class="plot-font-list">
-                    <label><input type="radio" name="schrift" value="great-vibes" checked /><span class="plot-font gfont-great-vibes">Great Vibes</span></label>
-                    <label><input type="radio" name="schrift" value="dancing-script" /><span class="plot-font gfont-dancing-script">Dancing Script</span></label>
-                    <label><input type="radio" name="schrift" value="playfair-display" /><span class="plot-font gfont-playfair-display">Playfair Display</span></label>
-                    <label><input type="radio" name="schrift" value="bebas-neue" /><span class="plot-font gfont-bebas-neue">Bebas Neue</span></label>
-                    <label><input type="radio" name="schrift" value="amatic-sc" /><span class="plot-font gfont-amatic-sc">Amatic SC</span></label>
-                  </div>
-                  <div class="plot-font-list plot-font-more" id="plotFontMore">
-                    <label><input type="radio" name="schrift" value="allura" /><span class="plot-font gfont-allura">Allura</span></label>
-                    <label><input type="radio" name="schrift" value="pacifico" /><span class="plot-font gfont-pacifico">Pacifico</span></label>
-                    <label><input type="radio" name="schrift" value="sacramento" /><span class="plot-font gfont-sacramento">Sacramento</span></label>
-                    <label><input type="radio" name="schrift" value="parisienne" /><span class="plot-font gfont-parisienne">Parisienne</span></label>
-                    <label><input type="radio" name="schrift" value="montserrat" /><span class="plot-font gfont-montserrat">Montserrat</span></label>
-                    <label><input type="radio" name="schrift" value="lora" /><span class="plot-font gfont-lora">Lora</span></label>
-                    <label><input type="radio" name="schrift" value="anton" /><span class="plot-font gfont-anton">Anton</span></label>
-                    <label><input type="radio" name="schrift" value="oswald" /><span class="plot-font gfont-oswald">Oswald</span></label>
-                    <label><input type="radio" name="schrift" value="baloo-2" /><span class="plot-font gfont-baloo-2">Baloo 2</span></label>
-                  </div>
-                  <button class="plot-font-toggle" type="button" id="plotFontToggle" aria-controls="plotFontMore" aria-expanded="true" hidden>Alle 14 Schriften zeigen</button>
-                  <p class="plot-font-note">Weitere Schriften auf Anfrage: <a class="js-whatsapp" href="https://wa.me/491715222727" target="_blank" rel="noopener">schreib uns per WhatsApp</a>.</p>
-                </fieldset>
-              </div>
-              <div class="plot-actions">
-                <button class="plot-go" type="submit" id="plotGo">Auf der Jutetasche ansehen</button>
-                <a class="plot-go" href="/kleidung-gestalten/">Kleidung gestalten</a>
-              </div>
-              <p class="plot-more">Shirt, Hoodie, Polo, Babybody oder Kappe findest du unter Kleidung. Eigene Idee? Schick sie uns <a class="js-whatsapp" href="https://wa.me/491715222727" target="_blank" rel="noopener">per WhatsApp</a>.</p>
-            </form>
+            </fieldset>
           </div>
 
-          <figure class="start-hero-photo">
-            <picture>
-              <source type="image/webp" srcset="img/jutetasche-mit-grosser-initiale-640.webp 640w, img/jutetasche-mit-grosser-initiale-1280.webp 1280w" sizes="(max-width: 899px) 92vw, 40vw" />
-              <img src="img/jutetasche-mit-grosser-initiale.jpg" width="960" height="1280" alt="Jutetasche mit großer Initiale Y und dem Namen Sümeyye in Gold" decoding="async" fetchpriority="high" />
-            </picture>
-            <figcaption>Jutetasche mit Initiale und Namen, ab 14,90 €</figcaption>
-          </figure>
+          <div class="start-bench">
+            <div class="plot-name">
+              <label class="plot-label" for="plotName">Dein Name oder Spruch</label>
+              <input class="plot-input" type="text" id="plotName" name="name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="z. B. Sümeyye" />
+            </div>
+            <fieldset class="plot-fonts">
+              <legend>Schrift</legend>
+              <div class="plot-font-list">
+                <label><input type="radio" name="schrift" value="great-vibes" checked /><span class="plot-font gfont-great-vibes">Great Vibes</span></label>
+                <label><input type="radio" name="schrift" value="dancing-script" /><span class="plot-font gfont-dancing-script">Dancing Script</span></label>
+                <label><input type="radio" name="schrift" value="playfair-display" /><span class="plot-font gfont-playfair-display">Playfair Display</span></label>
+                <label><input type="radio" name="schrift" value="bebas-neue" /><span class="plot-font gfont-bebas-neue">Bebas Neue</span></label>
+                <label><input type="radio" name="schrift" value="amatic-sc" /><span class="plot-font gfont-amatic-sc">Amatic SC</span></label>
+              </div>
+              <div class="plot-font-list plot-font-more" id="plotFontMore">
+                <label><input type="radio" name="schrift" value="allura" /><span class="plot-font gfont-allura">Allura</span></label>
+                <label><input type="radio" name="schrift" value="pacifico" /><span class="plot-font gfont-pacifico">Pacifico</span></label>
+                <label><input type="radio" name="schrift" value="sacramento" /><span class="plot-font gfont-sacramento">Sacramento</span></label>
+                <label><input type="radio" name="schrift" value="parisienne" /><span class="plot-font gfont-parisienne">Parisienne</span></label>
+                <label><input type="radio" name="schrift" value="montserrat" /><span class="plot-font gfont-montserrat">Montserrat</span></label>
+                <label><input type="radio" name="schrift" value="lora" /><span class="plot-font gfont-lora">Lora</span></label>
+                <label><input type="radio" name="schrift" value="anton" /><span class="plot-font gfont-anton">Anton</span></label>
+                <label><input type="radio" name="schrift" value="oswald" /><span class="plot-font gfont-oswald">Oswald</span></label>
+                <label><input type="radio" name="schrift" value="baloo-2" /><span class="plot-font gfont-baloo-2">Baloo 2</span></label>
+              </div>
+              <button class="plot-font-toggle" type="button" id="plotFontToggle" aria-controls="plotFontMore" aria-expanded="true" hidden>Alle 14 Schriften zeigen</button>
+              <p class="plot-font-note">Weitere Schriften auf Anfrage: <a class="js-whatsapp" href="https://wa.me/491715222727" target="_blank" rel="noopener">schreib uns per WhatsApp</a>.</p>
+            </fieldset>
+            <div class="start-pick">
+              <p class="start-item" id="stageItem" aria-live="polite"><strong>T-Shirt</strong> ab 19,90 €</p>
+              <fieldset class="start-colors" id="stageColors" hidden>
+                <legend>Farbe: <span id="stageColorName">Taxi Yellow</span></legend>
+                <div class="start-swatches" id="stageSwatches"></div>
+              </fieldset>
+              <button class="plot-go" type="submit" id="plotGo">T-Shirt gestalten</button>
+              <a class="start-all" href="/kleidung-gestalten/">Alle Kleidung ansehen</a>
+            </div>
+          </div>
+        </form>
 
-          <ul class="start-facts">
-            <li>Entwurf vorab, kostenlos</li>
-            <li>Ab 50 € Warenwert versandkostenfrei</li>
-            <li>Von Hand gefertigt in Bielefeld</li>
-          </ul>
-        </div>
+        <ul class="start-facts">
+          <li>Entwurf vorab, kostenlos</li>
+          <li>Ab 50 € Warenwert versandkostenfrei</li>
+          <li>Von Hand gefertigt in Bielefeld</li>
+        </ul>
+
+        <section class="bag-band" aria-labelledby="bagTitle">
+          <picture class="bag-photo">
+            <source type="image/webp" srcset="img/jutetasche-mit-grosser-initiale-640.webp 640w, img/jutetasche-mit-grosser-initiale-1280.webp 1280w" sizes="(max-width: 759px) 92vw, 540px" />
+            <img src="img/jutetasche-mit-grosser-initiale.jpg" width="960" height="1280" alt="Jutetasche mit großer Initiale Y und dem Namen Sümeyye in Gold" loading="lazy" decoding="async" />
+          </picture>
+          <div class="bag-text">
+            <h2 id="bagTitle">Oder auf die Jutetasche</h2>
+            <p>Klein, Mittel oder Groß, mit Initiale, Name oder Spruch. Ab 14,90 €.</p>
+            <a class="plot-go" id="bagGo" href="/taschen/">Jutetasche gestalten</a>
+          </div>
+        </section>
 
         <section class="area-section" id="bereiche" aria-labelledby="areasTitle">
           <h2 id="areasTitle">Wonach suchst du?</h2>
@@ -538,6 +600,6 @@
     <script src="products-data.js"></script>
     <script src="script.js"></script>
     <script src="designer.js"></script>
-    <script src="start.js?v=4"></script>
+    <script src="start.js?v=7"></script>
   </body>
 </html>
