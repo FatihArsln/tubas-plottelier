@@ -152,6 +152,7 @@
    Maße je Teil stehen hier und nicht im HTML, weil die CSP style-Attribute blockt.
    --n Breite des Teils, --ax/--ay Mitte des Aufdrucks, --aw Breite des Aufdrucks (Anteile am Foto) */
 .rack-shirt { --n: 205; --ax: 50%; --ay: 45%; --aw: 50%; --folie: #1C1C1C; }
+.rack-tasche { --n: 164; --ax: 51%; --ay: 71%; --aw: 68%; --folie: #1C1C1C; }
 .rack-hoodie { --n: 190; --ax: 50%; --ay: 52%; --aw: 46%; --folie: #FFF; }
 .rack-baby-shirt { --n: 140; --ax: 48%; --ay: 56%; --aw: 48%; --folie: #1C1C1C; }
 .rack-polo { --n: 178; --ax: 50%; --ay: 55%; --aw: 56%; --folie: #FFF; }
@@ -196,7 +197,7 @@
 
 @media (min-width: 760px) {
   .rack {
-    --einheit: min(0.96px, calc((100vw - 5rem) / 1116));
+    --einheit: min(0.86px, calc((100vw - 5rem) / 1300));
     margin-inline: 0;
   }
 
@@ -244,6 +245,11 @@
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Die Tasche hängt mit dem Henkel direkt über der Stange */
+.rack-tasche .rack-swing {
+  margin-top: calc(-5 * var(--einheit));
 }
 
 .rack-swing img {

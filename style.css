@@ -1023,10 +1023,12 @@ button.submit:hover {
   justify-content: center;
 }
 
-.bag-glyph {
-  width: auto;
-  height: 92%;
-  max-width: 86%;
+.product-bag-mark .bag-glyph {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
 }
 
 .product-garment-mark {

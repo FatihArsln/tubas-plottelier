@@ -1035,6 +1035,22 @@ MOCKUPS.jacke.photos = photoSet("jacke", 310, [0.64, 0.3], [0.5, 0.36]);
 MOCKUPS.heavy.photos = MOCKUPS.hoodie.photos;
 MOCKUPS.fleece.photos = photoSet("fleece", 305, [0.64, 0.3], [0.5, 0.36]);
 
+/* Jutetasche: eigene Fotos, einmal mit hellem Leinenfeld und einmal aus reiner Jute.
+   „raw“ = in dieser Farbe das Foto unverändert zeigen, sonst wird es eingefärbt. */
+const BAG_NATURAL = "#c6a56a";
+
+function bagPhoto(name) {
+  return { src: "img/kleidung/" + name + ".webp", x: 50, y: 54, w: 300, h: 368, raw: BAG_NATURAL, area: { x: 82, y: 232, w: 238, h: 164 } };
+}
+
+MOCKUPS.tasche.photos = { vorne: bagPhoto("tasche-leinenfeld"), hinten: bagPhoto("tasche-jute") };
+MOCKUPS.tasche.fullArea = false;
+
+// Naturjute hat in allen Größen vorne ein helles Leinenfeld (siehe Größenübersicht), Schwarz und Weiß sind durchgehend gefärbt.
+function bagHasPanel() {
+  return selectedChoice("designerShirt", BAG_COLORS).id === "natur";
+}
+
 /* Baby & Kind */
 const BZ_COLORS = [
   { id: "bz-white", label: "White", hex: "#FFFFFF" },
@@ -1322,6 +1338,7 @@ function alphaBounds(data, width, height) {
 }
 
 function photoFor(profile, side) {
+  if (profile === MOCKUPS.tasche && side !== "hinten" && !bagHasPanel()) return profile.photos.hinten;
   return profile && profile.photos ? (profile.photos[side] || profile.photos.vorne) : null;
 }
 
@@ -1373,6 +1390,14 @@ function tintedPhoto(photo, hex) {
     return null;
   }
   if (entry.tints[hex]) return entry.tints[hex];
+  if (photo.raw === hex) {
+    const plain = document.createElement("canvas");
+    plain.width = entry.width;
+    plain.height = entry.height;
+    plain.getContext("2d").drawImage(entry.img, 0, 0);
+    entry.tints[hex] = plain;
+    return plain;
+  }
   const base = hexRgb(hex);
   const lum = (base.r * 0.299 + base.g * 0.587 + base.b * 0.114) / 255;
   const dark = Math.pow(1 - lum, 1.5);
@@ -1389,6 +1414,7 @@ function tintedPhoto(photo, hex) {
     const l = (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114) / 255;
     let d = l / entry.ref - 1;
     if (d > 0.08) d = 0.08;
+    if (photo.raw) d *= 0.35 + 0.65 * dark; // grobes Jutegewebe auf hellen Farben ruhiger zeigen
     const k = 1 + d * gain;
     const extra = lift * Math.max(0, 1 + d * 4);
     const wash = 1 - dark;
@@ -1417,6 +1443,7 @@ function tintedUrl(photo, hex) {
 }
 
 function photoArea(photo, base) {
+  if (photo.area) return photo.area;
   const w = Math.round(base.w * photo.k);
   const h = Math.round(base.h * photo.k);
   return {
@@ -2647,23 +2674,14 @@ function buildShirtSvg() {
 }
 
 function createTotePreview() {
-  const art = BAG_ART.vorne;
-  const hex = "#c6a56a";
-  const shade = mixHex(hex, "#000000", 0.16);
-  const svg = svgNode("svg", { class: "bag-glyph", viewBox: "96 86 208 368" });
-  const defs = svgNode("defs", {});
-  const pattern = svgNode("pattern", { id: "toteWeaveCard", width: "6", height: "6", patternUnits: "userSpaceOnUse" });
-  pattern.append(svgNode("path", { d: WEAVE_TILE, fill: "none", stroke: weaveStroke(hex), "stroke-width": "0.4" }));
-  defs.append(pattern);
-  svg.append(defs);
-  svg.append(svgNode("ellipse", { cx: "200", cy: "440", rx: "74", ry: "4.5", fill: "#000", opacity: "0.055" }));
-  svg.append(svgNode("path", { d: art.handleL, fill: shade }));
-  svg.append(svgNode("path", { d: art.handleR, fill: shade }));
-  svg.append(svgNode("path", { d: art.body, fill: hex, stroke: shade, "stroke-width": "1.4" }));
-  svg.append(svgNode("path", { d: art.weave, fill: "url(#toteWeaveCard)" }));
-  svg.append(svgNode("path", { d: art.rim, fill: shade }));
-  svg.append(svgNode("path", { d: art.stitch, fill: "none", stroke: stitchStroke(hex), "stroke-width": "1.05", "stroke-linecap": "round" }));
-  return svg;
+  const img = document.createElement("img");
+  img.className = "bag-glyph";
+  img.src = "img/stange/jutetasche.webp";
+  img.width = 400;
+  img.height = 490;
+  img.alt = "";
+  img.decoding = "async";
+  return img;
 }
 
 function displayNoteText(profile, side) {

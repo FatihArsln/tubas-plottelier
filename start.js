@@ -18,6 +18,10 @@
   var FOILS = { weiss: "#ffffff", schwarz: "#1c1c1c" };
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  // Bei der Jutetasche wird die Folienfarbe gewählt, die Tasche selbst ist aus Naturjute.
+  var BAG_ID = 71;
+  var BAG_FOILS = ["schwarz", "gold", "altrosa", "rosa", "silber", "weiss"];
+
   // Kleine Auswahl je Teil, die erste Farbe hängt schon an der Stange. Alle weiteren Farben zeigt der Gestalter.
   var PICKS = {
     19: ["bb-taxi-yellow", "bb-white", "bb-black", "bb-ocean-blue", "bb-burgundy", "bb-navy"],
@@ -41,14 +45,17 @@
     var product = products.find(function (entry) { return entry.id === id; });
     var profile = product && product.designer ? MOCKUPS[product.designer.mockup] : null;
     if (!profile) { node.hidden = true; return; }
-    var colors = (PICKS[id] || []).map(function (colorId) {
-      return profile.colors.find(function (color) { return color.id === colorId; });
+    var isBag = id === BAG_ID;
+    var palette = isBag ? DESIGN_COLORS : profile.colors;
+    var colors = ((isBag ? BAG_FOILS : PICKS[id]) || []).map(function (colorId) {
+      return palette.find(function (color) { return color.id === colorId; });
     }).filter(Boolean);
     pieces.push({
       node: node,
       radio: radio,
       product: product,
-      photo: photoFor(profile, "vorne"),
+      isBag: isBag,
+      photo: isBag ? null : photoFor(profile, "vorne"),
       title: node.querySelector(".rack-title").textContent,
       image: node.querySelector("img"),
       print: node.querySelector(".rack-print"),
@@ -126,9 +133,18 @@
   var colorName = document.getElementById("stageColorName");
   var swatches = document.getElementById("stageSwatches");
 
+  // Foto in voller Größe, wird nur zum Einfärben gebraucht
+  function preload(piece) {
+    if (piece.photo) loadPhoto(piece.photo.src);
+  }
+
   // Gleiche Einfärbung wie im Gestalter (tintedPhoto)
   function paint(piece) {
     var color = piece.color;
+    if (piece.isBag) {
+      piece.print.style.color = color.hex;
+      return;
+    }
     var entry = loadPhoto(piece.photo.src);
     var show = function () {
       if (piece.color !== color) return;
@@ -153,6 +169,7 @@
   }
 
   function renderColors(piece) {
+    document.getElementById("stageColorKind").textContent = piece.isBag ? "Folie" : "Farbe";
     colorName.textContent = piece.color.label;
     swatches.replaceChildren();
     piece.colors.forEach(function (color) {
@@ -180,20 +197,23 @@
   /* ---------- Teil wählen ---------- */
   var itemLine = document.getElementById("stageItem");
   var goButton = document.getElementById("plotGo");
+  var allLink = document.getElementById("stageAll");
 
   function renderPiece(piece) {
     var strong = document.createElement("strong");
     strong.textContent = piece.title;
     itemLine.replaceChildren(strong, " ab " + piece.product.price.toFixed(2).replace(".", ",") + " €");
     goButton.textContent = piece.title + " gestalten";
+    allLink.textContent = piece.isBag ? "Alle Taschen ansehen" : "Alle Kleidung ansehen";
+    allLink.href = piece.isBag ? "/taschen/" : "/kleidung-gestalten/";
     renderColors(piece);
   }
 
   pieces.forEach(function (piece) {
     // Foto zum Einfärben schon holen, wenn jemand auf das Teil zeigt oder es wählt
-    piece.node.addEventListener("pointerenter", function () { loadPhoto(piece.photo.src); }, { once: true });
+    piece.node.addEventListener("pointerenter", function () { preload(piece); }, { once: true });
     piece.radio.addEventListener("change", function () {
-      loadPhoto(piece.photo.src);
+      preload(piece);
       renderPiece(piece);
       pieces.forEach(function (other) { other.node.classList.remove("is-swinging"); });
       piece.node.classList.add("is-swinging");
@@ -216,7 +236,7 @@
     radio.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  function openWithName(product, opener, color) {
+  function openWithName(product, opener, piece) {
     openDesigner(product, opener);
     var field = document.getElementById("designerText");
     if (field) {
@@ -224,25 +244,28 @@
       field.dispatchEvent(new Event("input", { bubbles: true }));
     }
     choose("designerFont", selectedFont());
-    if (color) {
-      choose("designerShirt", color.id);
-      choose("designerColor", foilFor(color));
+    if (!piece) return;
+    if (piece.isBag) {
+      choose("designerColor", piece.color.id);
+    } else {
+      choose("designerShirt", piece.color.id);
+      choose("designerColor", foilFor(piece.color));
     }
   }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var piece = current();
-    openWithName(piece.product, goButton, piece.color);
+    openWithName(piece.product, goButton, piece);
   });
 
   var bagLink = document.getElementById("bagGo");
-  var bag = products.find(function (product) { return product.category === "taschen" && product.designerLead; });
+  var bag = pieces.find(function (piece) { return piece.isBag; });
   if (bagLink && bag) {
     bagLink.addEventListener("click", function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      openWithName(bag, bagLink);
+      openWithName(bag.product, bagLink, bag);
     });
   }
 
@@ -267,6 +290,6 @@
   renderName();
   loadFont();
   // Das schon gewählte Teil erst holen, wenn die Farbfelder gebraucht werden könnten
-  form.addEventListener("pointermove", function () { loadPhoto(current().photo.src); }, { once: true, passive: true });
-  form.addEventListener("focusin", function () { loadPhoto(current().photo.src); }, { once: true });
+  form.addEventListener("pointermove", function () { preload(current()); }, { once: true, passive: true });
+  form.addEventListener("focusin", function () { preload(current()); }, { once: true });
 })();
