@@ -14,6 +14,7 @@
 
   var PLACEHOLDER = "Dein Name";
   var MAX_CHARS = 24;
+  var SHOWN_WIDTH = 420;
   var FOILS = { weiss: "#ffffff", schwarz: "#1c1c1c" };
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -131,8 +132,13 @@
     var entry = loadPhoto(piece.photo.src);
     var show = function () {
       if (piece.color !== color) return;
-      var canvas = tintedPhoto(piece.photo, color.hex);
-      if (!canvas) return;
+      var full = tintedPhoto(piece.photo, color.hex);
+      if (!full) return;
+      // Für die Stange reicht eine kleine Fassung, die ist deutlich schneller gespeichert
+      var canvas = document.createElement("canvas");
+      canvas.width = SHOWN_WIDTH;
+      canvas.height = Math.round(SHOWN_WIDTH * full.height / full.width);
+      canvas.getContext("2d").drawImage(full, 0, 0, canvas.width, canvas.height);
       canvas.toBlob(function (blob) {
         if (!blob || piece.color !== color) return;
         var old = piece.blobUrl;
@@ -140,7 +146,7 @@
         piece.image.src = piece.blobUrl;
         piece.print.style.color = FOILS[foilFor(color)];
         if (old) URL.revokeObjectURL(old);
-      }, "image/png");
+      }, "image/webp", 0.9);
     };
     if (entry.ready) show();
     else entry.img.addEventListener("load", show, { once: true });
@@ -184,7 +190,10 @@
   }
 
   pieces.forEach(function (piece) {
+    // Foto zum Einfärben schon holen, wenn jemand auf das Teil zeigt oder es wählt
+    piece.node.addEventListener("pointerenter", function () { loadPhoto(piece.photo.src); }, { once: true });
     piece.radio.addEventListener("change", function () {
+      loadPhoto(piece.photo.src);
       renderPiece(piece);
       pieces.forEach(function (other) { other.node.classList.remove("is-swinging"); });
       piece.node.classList.add("is-swinging");
@@ -257,4 +266,7 @@
   renderPiece(current());
   renderName();
   loadFont();
+  // Das schon gewählte Teil erst holen, wenn die Farbfelder gebraucht werden könnten
+  form.addEventListener("pointermove", function () { loadPhoto(current().photo.src); }, { once: true, passive: true });
+  form.addEventListener("focusin", function () { loadPhoto(current().photo.src); }, { once: true });
 })();
