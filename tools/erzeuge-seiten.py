@@ -39,6 +39,10 @@ LABELS = {
     "aufkleber": ("Aufkleber nach Maß", "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner."),
 }
 
+# Eigene Preisangabe für die Einleitung, wo der Kleinstpreis allein irreführend wäre
+# (9,90 € gilt nur für den Beutel). Gleich wie priceText in script.js.
+PRICE_TEXTS = {"taschen": "Beutel ab 9,90 €, Jutetaschen ab 14,90 €"}
+
 # Eigener Text je Bereich (unter den Produkten): (Überschrift, Absätze)
 INTROS = {
     "taschen": ("Jutetaschen mit Namen – von Hand geplottet in Bielefeld", [
@@ -183,7 +187,9 @@ def lead_text(area, items):
     lead = LABELS[area][1]
     if not prices:
         return lead
-    return lead + " Ab %s €, Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung." % ("%.2f" % min(prices)).replace(".", ",")
+    price = PRICE_TEXTS.get(area) or "Ab %s €" % ("%.2f" % min(prices)).replace(".", ",")
+    # Geschütztes Leerzeichen, damit das €-Zeichen nicht allein in die nächste Zeile rutscht.
+    return lead + " " + price.replace(" €", "\u00a0€") + ", Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung."
 
 
 def static_cards(items):
