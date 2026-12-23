@@ -246,7 +246,7 @@ function fitSvgText(textEl, box, lines, font, color, placeholder, scale) {
     textEl.setAttribute("font-size", String(size));
     textEl.setAttribute("fill", placeholder ? "#8d847c" : color.hex);
     textEl.setAttribute("opacity", placeholder ? "0.45" : "0.94");
-    textEl.setAttribute("y", String(box.y + box.h / 2 - ((lines.length - 1) * size * 1.08) / 2));
+    textEl.setAttribute("y", String(box.y + box.h / 2 - ((lines.length - 1) * size * 1.08) / 2 + textMiddle(font, size)));
     textEl.replaceChildren();
     lines.forEach(function (line, index) {
       const span = svgNode("tspan", {
@@ -1648,6 +1648,13 @@ function textWidth(line, font, size) {
   return measureCtx.measureText(line || " ").width;
 }
 
+/* Abstand Zeilenmitte → Grundlinie (halbe x-Höhe). Safari und Chrome rechnen „middle“ verschieden,
+   deshalb überall selbst bestimmen: Vorschau, gespeichertes Bild und Auswahl sehen dann gleich aus. */
+function textMiddle(font, size) {
+  textWidth("x", font, 100);
+  return measureCtx.measureText("x").actualBoundingBoxAscent / 200 * size;
+}
+
 function itemMetrics(item, area) {
   const cx = area.x + item.nx * area.w;
   const cy = area.y + item.ny * area.h;
@@ -1899,7 +1906,7 @@ function ensureGroup(item) {
   if (group) return group;
   group = svgNode("g", { class: "place-item", "data-id": item.id, "data-kind": "text" });
   group.append(svgNode("rect", { class: "place-hit", fill: "transparent" }));
-  group.append(svgNode("text", { class: "place-text", "text-anchor": "middle", "dominant-baseline": "middle" }));
+  group.append(svgNode("text", { class: "place-text", "text-anchor": "middle" }));
   // Rahmen und Griff liegen in einer eigenen Ebene, damit sie am Rand des Shirts nicht mit ausgeblendet werden.
   const overlay = svgNode("g", { class: "place-item place-overlay", "data-id": item.id });
   overlay.append(svgNode("rect", { class: "place-frame", "vector-effect": "non-scaling-stroke" }));
@@ -1959,7 +1966,7 @@ function paintItem(group, item) {
     box.lines.forEach(function (line, index) {
       const span = svgNode("tspan", {
         x: "0",
-        y: String((index - (box.lines.length - 1) / 2) * box.fontSize * 1.12)
+        y: String((index - (box.lines.length - 1) / 2) * box.fontSize * 1.12 + textMiddle(font, box.fontSize))
       });
       span.textContent = line || " ";
       text.append(span);
@@ -2178,7 +2185,6 @@ function onPlacePointerUp(event) {
 /* Zwei Finger auf der Vorschau: auseinanderziehen = größer, zusammen = kleiner. */
 const pinchPointers = new Map();
 let pinch = null;
-let lastPinchEnd = 0;
 
 function pinchGeometry() {
   const points = Array.from(pinchPointers.values());
@@ -2229,13 +2235,8 @@ function onPinchUp(event) {
   if (!pinchPointers.delete(event.pointerId)) return;
   if (pinch && pinchPointers.size < 2) {
     pinch = null;
-    lastPinchEnd = Date.now();
     refreshInquiry();
   }
-}
-
-function pinchRecentlyEnded() {
-  return !!pinch || Date.now() - lastPinchEnd < 450;
 }
 
 function onShirtWheel(event) {
@@ -2283,7 +2284,6 @@ function setShirtSide(side, keepField) {
     button.setAttribute("aria-pressed", on ? "true" : "false");
   });
   paintShirt();
-  setDesignerZoom(document.getElementById("designerDialog").classList.contains("is-zoomed"));
   const note = document.getElementById("designerAreaNote");
   if (note) note.textContent = displayNoteText(activeProfile(), side);
   renderItems();
@@ -2557,9 +2557,9 @@ function renderShirtCanvas(side) {
       ctx.fillStyle = foil.hex;
       ctx.globalAlpha = 0.94;
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.textBaseline = "alphabetic";
       box.lines.forEach(function (lineText, index) {
-        const y = (index - (box.lines.length - 1) / 2) * box.fontSize * 1.12;
+        const y = (index - (box.lines.length - 1) / 2) * box.fontSize * 1.12 + textMiddle(font, box.fontSize);
         ctx.fillText(lineText || " ", 0, y);
       });
     }
@@ -2887,8 +2887,7 @@ function buildPhotoSvg() {
   const text = svgNode("text", {
     id: "designerPhotoText",
     class: "designer-live-text",
-    "text-anchor": "middle",
-    "dominant-baseline": "middle"
+    "text-anchor": "middle"
   });
   group.append(guide, text);
   svg.append(group);
@@ -2923,59 +2922,16 @@ function fitDesignerViewport() {
   const view = window.visualViewport;
   if (!dialog || !view) return;
   const panel = dialog.querySelector(".designer-panel");
-  const fit = dialog.classList.contains("is-open") && designerIsMobile();
+  // Nur beim Tippen anpassen: Safari meldet nach dem Schließen der Tastatur teils noch einen alten Versatz.
+  const fit = dialog.classList.contains("is-open") && dialog.classList.contains("is-typing") && designerIsMobile();
   panel.style.height = fit ? view.height + "px" : "";
+  // dvh schrumpft in Safari nicht mit der Tastatur, deshalb bekommt das CSS die echte sichtbare Höhe.
+  if (fit) dialog.style.setProperty("--designer-visible", view.height + "px");
+  else dialog.style.removeProperty("--designer-visible");
   panel.style.transform = fit ? "translateY(" + view.offsetTop + "px)" : "";
 }
 
-/* Lupe: zeigt den Druckbereich groß. Verschieben und Vergrößern funktionieren dabei weiter. */
-function setDesignerZoom(zoom) {
-  const dialog = document.getElementById("designerDialog");
-  const svg = document.getElementById("designerShirt");
-  const button = document.getElementById("designerZoom");
-  if (!dialog || !svg || !button) return;
-  dialog.classList.toggle("is-zoomed", zoom);
-  button.setAttribute("aria-pressed", zoom ? "true" : "false");
-  button.setAttribute("aria-label", zoom ? "Vorschau verkleinern" : "Vorschau vergrößern");
-  button.querySelector(".zoom-sign").setAttribute("d", zoom ? "M7.5 10.5h6" : "M7.5 10.5h6M10.5 7.5v6");
-  if (!zoom) {
-    svg.setAttribute("viewBox", "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h);
-    return;
-  }
-  const area = shirtArea(placement.side);
-  const ratio = SHIRT_VIEW.w / SHIRT_VIEW.h;
-  const width = Math.max(area.w * 1.15, area.h * 1.15 * ratio);
-  const height = width / ratio;
-  svg.setAttribute("viewBox", [area.x + area.w / 2 - width / 2, area.y + area.h / 2 - height / 2, width, height].join(" "));
-}
-
-function buildZoomButton() {
-  const button = element("button", "designer-zoom");
-  button.type = "button";
-  button.id = "designerZoom";
-  button.setAttribute("aria-label", "Vorschau vergrößern");
-  button.setAttribute("aria-pressed", "false");
-  const icon = svgNode("svg", { viewBox: "0 0 24 24", width: "22", height: "22", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "aria-hidden": "true" });
-  icon.append(
-    svgNode("circle", { cx: "10.5", cy: "10.5", r: "6.5" }),
-    svgNode("path", { d: "M15.5 15.5 20 20" }),
-    svgNode("path", { class: "zoom-sign", d: "" })
-  );
-  button.append(icon);
-  button.addEventListener("click", function () {
-    setDesignerZoom(button.getAttribute("aria-pressed") !== "true");
-  });
-  return button;
-}
-
 function setupMobileDesigner(dialog, panel, controls, actions) {
-  const shirtSvg = document.getElementById("designerShirt");
-  dialog.querySelector(".designer-stage").append(buildZoomButton());
-  // Antippen neben dem Text vergrößert oder verkleinert, der Text selbst bleibt zum Ziehen.
-  shirtSvg.addEventListener("click", function (event) {
-    if (!designerIsMobile() || event.target.closest(".place-item") || pinchRecentlyEnded()) return;
-    setDesignerZoom(!dialog.classList.contains("is-zoomed"));
-  });
   const tabs = element("div", "designer-tabs");
   DESIGNER_TABS.forEach(function (tab) {
     const button = element("button", "designer-tab", tab[1]);
@@ -3031,8 +2987,12 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
     setDesignerTab("text");
     // Mit offener Tastatur braucht die Vorschau den Platz von Reitern und Leiste.
     if (window.matchMedia("(pointer: coarse)").matches) dialog.classList.add("is-typing");
+    fitDesignerViewport();
   });
-  field.addEventListener("blur", function () { dialog.classList.remove("is-typing"); });
+  field.addEventListener("blur", function () {
+    dialog.classList.remove("is-typing");
+    fitDesignerViewport();
+  });
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", fitDesignerViewport);
@@ -3044,7 +3004,6 @@ function resetMobileDesigner(product, config) {
   const dialog = document.getElementById("designerDialog");
   dialog.classList.remove("is-sheet-open", "is-fine-open", "is-typing");
   dialog.classList.toggle("is-shirt", isShirtMockup(config));
-  setDesignerZoom(false);
   document.getElementById("designerFine").setAttribute("aria-expanded", "false");
   updateDesignerPrice();
   setDesignerTab("text");
@@ -3095,8 +3054,7 @@ function buildDialog() {
   const fallbackText = svgNode("text", {
     id: "designerFallbackText",
     class: "designer-live-text",
-    "text-anchor": "middle",
-    "dominant-baseline": "middle"
+    "text-anchor": "middle"
   });
   fallback.append(shape, guide, fallbackText);
   const live = element("p", "designer-live");
@@ -3481,9 +3439,9 @@ function drawCanvasText(ctx, payload, box, scale) {
   ctx.fillStyle = payload.color.hex;
   ctx.globalAlpha = 0.94;
   ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.textBaseline = "alphabetic";
   const lineHeight = designState.fitted * scale * 1.08;
-  const start = -((lines.length - 1) * lineHeight) / 2;
+  const start = -((lines.length - 1) * lineHeight) / 2 + textMiddle(payload.font, designState.fitted * scale);
   lines.forEach(function (line, index) {
     ctx.fillText(line, 0, start + index * lineHeight);
   });

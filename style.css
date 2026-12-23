@@ -4497,8 +4497,7 @@ body.designer-open {
 .designer-tabs,
 .designer-bar,
 .designer-back,
-.designer-fine-toggle,
-.designer-zoom {
+.designer-fine-toggle {
   display: none;
 }
 
@@ -4582,27 +4581,6 @@ body.designer-open {
     padding: 0 0.5rem;
     font-size: 0.8rem;
     pointer-events: auto;
-  }
-
-  .designer-dialog.is-shirt .designer-zoom {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    right: 0.35rem;
-    top: 3.4rem;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid rgba(61, 61, 61, 0.18);
-    border-radius: 50%;
-    background: var(--white);
-    color: var(--altrosa-ink);
-    cursor: pointer;
-  }
-
-  .designer-dialog.is-zoomed .place-item.is-selected .place-scale {
-    r: 7px;
-    stroke-width: 1.5;
   }
 
   .designer-tabs {
@@ -4810,22 +4788,10 @@ body.designer-open {
     display: none;
   }
 
-  .designer-dialog.is-typing .designer-bar {
-    grid-template-columns: 1fr;
-  }
-
-  .designer-dialog.is-typing .designer-next {
-    width: 100%;
-  }
-
   .designer-dialog.is-typing .designer-stage {
     margin-top: 3.4rem;
   }
 
-  .designer-dialog.is-typing .designer-stage .designer-svg,
-  .designer-dialog.is-typing .designer-stage .designer-shirt {
-    max-height: 24dvh;
-  }
 }
 
 /* Kleine Handys: Vorschau und Leiste knapper, damit unten Platz zum Bedienen bleibt. */
@@ -4859,7 +4825,6 @@ body.designer-open {
   }
 }
 
-.designer-zoom,
 .designer-shirt {
   -webkit-tap-highlight-color: transparent;
 }
@@ -5720,9 +5685,6 @@ a.back-link::before {
   .designer-dialog.is-shirt .designer-stage .designer-shirt {
     max-height: 52dvh;
   }
-  .designer-dialog.is-shirt.is-typing .designer-stage .designer-shirt {
-    max-height: 30dvh;
-  }
 
   /* Regler für Größe und Drehung direkt sichtbar statt hinter „fein einstellen“. */
   .designer-dialog.is-shirt .designer-controls > .designer-fine-toggle {
@@ -5861,3 +5823,34 @@ a.back-link::before {
   }
 }
 
+/* Handy mit offener Tastatur: Textfeld ganz zeigen, die Vorschau nimmt den Rest.
+   --designer-visible ist die sichtbare Höhe über der Tastatur (designer.js). */
+@media (max-width: 799.98px) {
+  .designer-dialog.is-typing .designer-stage .designer-svg,
+  .designer-dialog.is-typing .designer-stage .designer-shirt,
+  .designer-dialog.is-typing .designer-photo img {
+    max-height: max(6rem, calc(var(--designer-visible, 100dvh) - 10.6rem));
+  }
+
+  .designer-dialog.is-typing .designer-next,
+  .designer-dialog.is-typing .designer-photo-choices,
+  .designer-dialog.is-typing .designer-controls > [data-pane="text"]:not(.designer-text):not(.designer-text-label):not(.designer-count) {
+    display: none;
+  }
+
+  .designer-dialog.is-typing .designer-bar:has(.designer-bar-status:empty) {
+    display: none;
+  }
+
+  .designer-dialog.is-typing .designer-text {
+    flex: none;
+    height: 3.9rem;
+    min-height: 0;
+    padding-block: 0.4rem;
+  }
+
+  .designer-dialog.is-typing .designer-controls {
+    padding-bottom: 0.4rem;
+    gap: 0.1rem;
+  }
+}
