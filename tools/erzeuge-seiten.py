@@ -327,6 +327,7 @@ def main():
         page_head = re.sub(r'    <link rel="stylesheet" href="fonts/gestalter/fonts\.css" />\n    <link rel="stylesheet" href="start\.css(\?v=\d+)?" />\n', "", page_head)
         page_head = page_head.replace("      </header>\n    </div>", "      </header>\n" + SIDEBAR + "    </div>", 1)
         # Verweise auf Bereiche der Startseite zeigen auf die Startseite.
+        # #versand gibt es nur dort, deshalb wird der Footer-Link zu /#versand.
         local = {"inhalt", "anfrage", "bestellung", "kategorie"}
         page_head = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), page_head)
         label, lead = LABELS[area]
