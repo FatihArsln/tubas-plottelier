@@ -382,6 +382,10 @@
   font-weight: 800;
 }
 
+.start-pick .price-tax-note {
+  margin: -0.25rem 0 0.85rem;
+}
+
 .start-colors {
   margin: 0 0 1rem;
   padding: 0;
@@ -506,6 +510,13 @@
   max-width: 36ch;
   color: var(--text-leise);
   font-size: 1.1875rem;
+}
+
+.bag-text .price-tax-note {
+  margin: -0.85rem 0 1.25rem;
+  max-width: 36ch;
+  color: var(--anthrazit-soft);
+  font-size: 0.78rem;
 }
 
 @media (min-width: 760px) {

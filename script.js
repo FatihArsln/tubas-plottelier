@@ -236,9 +236,9 @@ function formatPrice(value) {
 }
 
 function shippingHref() {
-  const path = location.pathname;
-  if (path.endsWith("/") || path.endsWith("index.html")) return "#versand";
-  return "index.html#versand";
+  const path = location.pathname.replace(/\/index\.html$/, "/");
+  if (path === "/" || path === "/index.html") return "#versand";
+  return "/#versand";
 }
 
 function taxNoteElement() {

@@ -20,7 +20,7 @@ AREAS = {
     "baby-kind": ("Babybody und Kindershirt mit Namen aus Bielefeld", "Babybody, Baby-Shirts, Lätzchen, Anglerhut, Kinderkappe, Kinder-Shirts und Kinder-Polo mit Namen selbst gestalten. Vorschau in vielen Farben, Entwurf vorab."),
     "textilien": ("Vorlagen von Kunden: Bodys, Caps, Schürzen aus Bielefeld", "Echte Kundenaufträge als Vorlage: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
     "geschenke": ("Personalisierte Geschenke aus Bielefeld", "Tassen, Flaschen, Küchenschürzen und Kästchen, persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so. Von Hand geplottet in Bielefeld."),
-    "events": ("Hochzeit und Verlobung: Spiegel, Tablett, Tassen aus Bielefeld", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
+    "events": ("Hochzeitsdeko mit Namen: Spiegel und Tassen", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
     "aufkleber": ("Aufkleber nach Maß für Auto und Wand aus Bielefeld", "Aufkleber zum Selbstanbringen, nach Maß für Auto und Wand, dazu Motive für Waschmaschine und Trockner. Entwurf vorab, von Hand geplottet in Bielefeld."),
 }
 
@@ -127,7 +127,7 @@ CATEGORY_SECTION = """      <section id="kategorie" class="category-view">
         <p class="lede" id="categoryLead">{lead}</p>
         <div class="category-offer" id="categoryOffer" hidden></div>
         <p class="grid-tax-note">Alle Preise sind Endpreise, keine USt. gem. § 19 UStG, <a href="/#versand">zzgl. Versand</a>, ab 50 € versandkostenfrei.</p>
-        <h2 class="visually-hidden">Produkte</h2>
+{widerruf}        <h2 class="visually-hidden">Produkte</h2>
         <div class="products-grid" id="productsGrid">
 {cards}
         </div>
@@ -327,10 +327,18 @@ def main():
         page_head = re.sub(r'    <link rel="stylesheet" href="fonts/gestalter/fonts\.css" />\n    <link rel="stylesheet" href="start\.css(\?v=\d+)?" />\n', "", page_head)
         page_head = page_head.replace("      </header>\n    </div>", "      </header>\n" + SIDEBAR + "    </div>", 1)
         # Verweise auf Bereiche der Startseite zeigen auf die Startseite.
+        # #versand gibt es nur dort, deshalb wird der Footer-Link zu /#versand.
         local = {"inhalt", "anfrage", "bestellung", "kategorie"}
         page_head = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), page_head)
         label, lead = LABELS[area]
-        category = CATEGORY_SECTION.format(label=html.escape(label), lead=html.escape(lead), cards=static_cards(items), info=info_block(area))
+        # Aufkleber und Geschenke nennen den Widerruf schon an den Stücken, die immer mit Namen gefertigt werden.
+        widerruf = ""
+        if area not in ("aufkleber", "geschenke"):
+            widerruf = (
+                '        <p class="grid-widerruf-note">Bei Waren mit Namen, Texten, Daten, individuellen Motiven oder Maßen '
+                'besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB). <a href="widerruf.html">Zur Widerrufsbelehrung</a></p>\n'
+            )
+        category = CATEGORY_SECTION.format(label=html.escape(label), lead=html.escape(lead), cards=static_cards(items), info=info_block(area), widerruf=widerruf)
         body = '    <main id="inhalt">\n' + category + steps + "\n" + contact + "    </main>" + tail[len("    </main>"):]
         body = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), body)
         body = re.sub(r'    <script src="start\.js(\?v=\d+)?"></script>\n', "", body)
