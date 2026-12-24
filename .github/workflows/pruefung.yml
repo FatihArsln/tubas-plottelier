@@ -26,5 +26,5 @@ jobs:
       - name: Prüfen
         env:
           AXE_JS: ${{ runner.temp }}/axe/node_modules/axe-core/axe.min.js
-          LIVE: ${{ github.event_name != 'push' && '--url https://plottelier.de' || '' }}
+          LIVE: ${{ true && '--url https://plottelier.de' || '' }}
         run: '"$RUNNER_TEMP/venv/bin/python" tools/pruefe-seite.py --browser $LIVE'
