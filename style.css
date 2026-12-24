@@ -1204,6 +1204,15 @@ body.popup-open {
   margin: 0.4rem 0 0.8rem;
 }
 
+@media (min-width: 800px) {
+  .designer-actions .eu-guarantee-notice {
+    width: min(100%, 600px);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
 .cart-popup-content {
   overflow-y: auto;
 }
