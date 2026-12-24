@@ -5073,7 +5073,7 @@ body.designer-open {
   font-size: 0.82rem;
   line-height: 1.35;
   color: var(--anthrazit-soft);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .product-manufacturer p {

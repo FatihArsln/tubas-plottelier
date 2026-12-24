@@ -985,6 +985,18 @@ function productDetailsReady(product) {
   return Boolean(sizes && sizes.length);
 }
 
+function manufacturerMail(email) {
+  const mail = document.createElement("a");
+  mail.href = "mailto:" + email;
+  const at = String(email).indexOf("@");
+  if (at > 0) {
+    mail.append(String(email).slice(0, at + 1), document.createElement("wbr"), String(email).slice(at + 1));
+  } else {
+    mail.textContent = email;
+  }
+  return mail;
+}
+
 function manufacturerBlock(product) {
   const maker = product && product.hersteller;
   if (!maker || !maker.name || !maker.anschrift || !maker.email) return null;
@@ -992,19 +1004,13 @@ function manufacturerBlock(product) {
   box.append(element("p", "product-manufacturer-title", "Hersteller"));
   box.append(element("p", null, maker.name));
   box.append(element("p", null, maker.anschrift));
-  const mail = document.createElement("a");
-  mail.href = "mailto:" + maker.email;
-  mail.textContent = maker.email;
-  box.append(mail);
+  box.append(manufacturerMail(maker.email));
   if (maker.hinweis) box.append(element("p", "product-manufacturer-note", maker.hinweis));
   if (maker.euName && maker.euAnschrift && maker.euEmail) {
     box.append(element("p", "product-manufacturer-title", "Verantwortliche Person in der EU"));
     box.append(element("p", null, maker.euName));
     box.append(element("p", null, maker.euAnschrift));
-    const euMail = document.createElement("a");
-    euMail.href = "mailto:" + maker.euEmail;
-    euMail.textContent = maker.euEmail;
-    box.append(euMail);
+    box.append(manufacturerMail(maker.euEmail));
   }
   if (maker.warnhinweis) box.append(element("p", "product-manufacturer-warning", maker.warnhinweis));
   return box;
