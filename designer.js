@@ -3007,8 +3007,14 @@ function placeDesignerNotice() {
   const actions = dialog.querySelector(".designer-actions");
   const controls = dialog.querySelector(".designer-controls");
   if (!notice || !actions || !controls) return;
-  if (designerIsMobile()) controls.prepend(notice);
-  else actions.prepend(notice);
+  // Handy: Hinweis ans Ende des scrollbaren Bereichs, die Anfrage sitzt in der unteren Leiste.
+  // Desktop: Hinweis direkt vor dem ersten Anfrage-Knopf, nach Hinweistext und Angaben.
+  if (designerIsMobile()) controls.append(notice);
+  else {
+    const cart = document.getElementById("designerCart");
+    if (cart && cart.parentElement === actions) actions.insertBefore(notice, cart);
+    else actions.append(notice);
+  }
 }
 
 function resetMobileDesigner(product, config) {
@@ -3129,6 +3135,8 @@ function buildDialog() {
   fibreBox.id = "designerMaterial";
   fibreBox.hidden = true;
   controls.append(makerBox, fibreBox);
+  const notice = typeof euGuaranteeNotice === "function" ? euGuaranteeNotice() : null;
+  if (notice) controls.append(notice);
   const actions = element("div", "designer-actions");
   const hint = element("p", "designer-hint", DESIGN_HINT);
   hint.id = "designerHint";
@@ -3151,10 +3159,9 @@ function buildDialog() {
   const status = element("p", "designer-status");
   status.id = "designerStatus";
   status.setAttribute("aria-live", "polite");
-  const notice = typeof euGuaranteeNotice === "function" ? euGuaranteeNotice() : null;
-  if (notice) actions.append(notice);
   actions.append(hint, cart, whatsapp, mail, save, status);
   window.addEventListener("resize", placeDesignerNotice);
+  placeDesignerNotice();
   layout.append(stage, controls);
   panel.append(close, title, layout, actions);
   dialog.append(backdrop, panel);

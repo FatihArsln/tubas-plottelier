@@ -1198,11 +1198,8 @@ body.popup-open {
   margin: 0.2rem 0 0.4rem;
 }
 
+.designer-controls .eu-guarantee-notice,
 .designer-actions .eu-guarantee-notice {
-  order: -2;
-}
-
-.designer-controls .eu-guarantee-notice {
   width: 100%;
   margin: 0.4rem 0 0.8rem;
 }
@@ -4674,7 +4671,7 @@ body.designer-open {
     min-width: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0.6rem 1rem 0.75rem;
+    padding: 0.6rem 1rem 1.5rem;
     gap: 0.5rem;
   }
 
