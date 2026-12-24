@@ -19,8 +19,8 @@ AREAS = {
     "kleidung-gestalten": ("Kleidung selbst gestalten in Bielefeld", "T-Shirt, Langarm, Polo, Hoodie, Softshell, Fleece und Kappen mit deinem Text. Vorschau in vielen Farben, Entwurf vorab, von Hand geplottet in Bielefeld."),
     "baby-kind": ("Babybody und Kindershirt mit Namen aus Bielefeld", "Babybody, Baby-Shirts, Lätzchen, Anglerhut, Kinderkappe, Kinder-Shirts und Kinder-Polo mit Namen selbst gestalten. Vorschau in vielen Farben, Entwurf vorab."),
     "textilien": ("Vorlagen von Kunden: Bodys, Caps, Schürzen aus Bielefeld", "Echte Kundenaufträge als Vorlage: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
-    "geschenke": ("Personalisierte Geschenke aus Bielefeld", "Tassen, Flaschen, Küchenschürzen und Kästchen, persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so. Von Hand geplottet in Bielefeld."),
-    "events": ("Hochzeitsdeko mit Namen: Spiegel und Tassen", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
+    "geschenke": ("Personalisierte Geschenke aus Bielefeld", "Küchenschürzen und Reiseorganizer mit Namen oder Spruch, für Geburtstag, als Dankeschön oder einfach so. Von Hand geplottet in Bielefeld, Entwurf vorab."),
+    "events": ("Spiegel-Beschriftung für Hochzeit und Feier", "Spiegel-Beschriftung als Aufkleber für Verlobung, Hochzeit und Feier, mit euren Namen und eurem Datum. Von Hand geplottet in Bielefeld, Entwurf vorab."),
     "aufkleber": ("Aufkleber nach Maß für Auto und Wand aus Bielefeld", "Aufkleber zum Selbstanbringen, nach Maß für Auto und Wand, dazu Motive für Waschmaschine und Trockner. Entwurf vorab, von Hand geplottet in Bielefeld."),
 }
 
@@ -33,8 +33,8 @@ LABELS = {
     "kleidung-gestalten": ("Kleidung selbst gestalten", "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins."),
     "baby-kind": ("Baby & Kind", "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau."),
     "textilien": ("Vorlagen von Kunden", "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst."),
-    "geschenke": ("Geschenke", "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so."),
-    "events": ("Events", "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum."),
+    "geschenke": ("Geschenke", "Küchenschürzen und Reiseorganizer mit Namen oder Spruch, für Geburtstag, als Dankeschön oder einfach so. Dazu Beispiele aus früheren Arbeiten."),
+    "events": ("Events", "Spiegel-Beschriftung als Aufkleber für Verlobung, Hochzeit und Feier, mit euren Namen und eurem Datum. Dazu Beispiele aus früheren Arbeiten."),
     "aufkleber": ("Aufkleber", "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner."),
 }
 
@@ -57,11 +57,11 @@ INTROS = {
         "Gefällt dir eine Vorlage, passen wir Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst. Vor der Fertigung siehst du einen Entwurf.",
     ]),
     "geschenke": ("Personalisierte Geschenke aus Bielefeld", [
-        "Tassen, Flaschen, Küchenschürzen und Kästchen mit Namen, Datum oder Spruch – für Geburt, Geburtstag, als Dankeschön für Erzieherinnen und Lehrer oder einfach so.",
+        "Küchenschürzen und Reiseorganizer mit Namen oder Spruch – zum Geburtstag, als Dankeschön oder einfach so. Stücke mit dem Hinweis „Beispielarbeit“ zeigen frühere Arbeiten und sind zurzeit nicht bestellbar.",
         "Jedes Geschenk wird bei Plottelier in Bielefeld von Hand beschriftet. Du schickst uns deinen Wunsch, siehst einen Entwurf, und nach der Freigabe geht das Stück innerhalb von 3–10 Werktagen mit DHL raus.",
     ]),
-    "events": ("Deko für Verlobung und Hochzeit mit euren Namen", [
-        "Für Verlobung, Nikah, Hochzeit und Feier beschriften wir Spiegel, Tabletts, Bänder und Tassen mit euren Namen und eurem Datum – passend zu eurer Deko und euren Farben.",
+    "events": ("Spiegel-Beschriftung für Verlobung und Hochzeit", [
+        "Für Verlobung, Nikah, Hochzeit und Feier plotten wir die Beschriftung für euren Spiegel als Aufkleber, mit euren Namen und eurem Datum. Der Spiegel ist nicht enthalten. Stücke mit dem Hinweis „Beispielarbeit“ zeigen frühere Arbeiten und sind zurzeit nicht bestellbar.",
         "Alles wird in Bielefeld von Hand geplottet. Ihr seht vorher einen Entwurf, und nach Freigabe und Zahlung versenden wir innerhalb von 3–10 Werktagen deutschlandweit. Plant für euren Termin am besten etwas Puffer ein.",
     ]),
     "aufkleber": ("Aufkleber nach Maß für Auto, Wand und Haushalt", [
@@ -92,13 +92,13 @@ FAQS = {
         ("Was kostet eine Vorlage?", "Der Preis richtet sich nach dem Artikel, den du dafür wählst, zum Beispiel Body, Shirt oder Kappe. Du bekommst vor der Fertigung einen Entwurf und ein verbindliches Angebot."),
     ],
     "geschenke": [
-        ("Sind beschriftete Tassen spülmaschinenfest?", "Nein. Vinyl-Plot ist nicht spülmaschinenfest. Bitte spüle Tassen von Hand."),
+        ("Ist beschriftetes Geschirr spülmaschinenfest?", "Nein. Vinyl-Plot ist nicht spülmaschinenfest. Bitte spüle beschriftetes Geschirr von Hand."),
         ("Wie schnell ist mein Geschenk da?", "Nach Freigabe des Entwurfs und Zahlungseingang geht es innerhalb von 3–10 Werktagen mit DHL raus, deutschlandweit."),
         ("Kann ich einen eigenen Spruch wählen?", "Ja. Schick uns Namen, Datum oder Spruch per WhatsApp oder E-Mail. Du siehst vorher einen Entwurf."),
     ],
     "events": [
         ("Wie früh sollten wir für die Hochzeit bestellen?", "Nach Freigabe des Entwurfs und Zahlungseingang versenden wir innerhalb von 3–10 Werktagen. Plant für euren Termin am besten etwas Puffer ein und meldet euch frühzeitig."),
-        ("Könnt ihr Spiegel oder Schilder für unsere Feier beschriften?", "Ja. Wir beschriften Spiegel, Tabletts, Bänder und Tassen mit euren Namen und eurem Datum. Ihr seht vorher einen Entwurf."),
+        ("Könnt ihr einen Spiegel für unsere Feier beschriften?", "Ja. Wir plotten euch die Beschriftung als Aufkleber, mit euren Namen und eurem Datum. Der Spiegel ist nicht enthalten. Ihr seht vorher einen Entwurf."),
     ],
     "aufkleber": [
         ("Wie bringe ich einen Aufkleber an?", "Du bekommst den Aufkleber mit Übertragungsfolie und einer kurzen Anleitung. Die Fläche sollte sauber, trocken und möglichst glatt sein."),

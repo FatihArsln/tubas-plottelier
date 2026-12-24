@@ -10,8 +10,8 @@ const CATEGORIES = [
   { id: "kleidung-gestalten", label: "Kleidung selbst gestalten", exampleId: 19, blurb: "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
   { id: "baby-kind", label: "Baby & Kind", exampleId: 81, blurb: "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau." },
   { id: "textilien", label: "Vorlagen von Kunden", exampleId: 18, blurb: "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst." },
-  { id: "geschenke", label: "Geschenke", exampleId: 88, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
-  { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
+  { id: "geschenke", label: "Geschenke", exampleId: 88, blurb: "Küchenschürzen und Reiseorganizer mit Namen oder Spruch, für Geburtstag, als Dankeschön oder einfach so. Dazu Beispiele aus früheren Arbeiten." },
+  { id: "events", label: "Events", exampleId: 49, blurb: "Spiegel-Beschriftung als Aufkleber für Verlobung, Hochzeit und Feier, mit euren Namen und eurem Datum. Dazu Beispiele aus früheren Arbeiten." },
   { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
 ];
 const CART_KEY = "plottelier-auswahl";
