@@ -883,6 +883,11 @@ button.submit:hover {
   margin: 0.25rem 0 0.5rem;
 }
 
+.product-example {
+  font-weight: 600;
+  color: var(--anthrazit);
+}
+
 .price-tax-note {
   margin: 0.15rem 0 0.55rem;
   color: var(--anthrazit-soft);

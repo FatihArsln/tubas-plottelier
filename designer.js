@@ -3276,6 +3276,7 @@ function onDesignerKey(event) {
 }
 
 function createDesignerButton(product, className) {
+  if (typeof isBeispielarbeit === "function" && isBeispielarbeit(product)) return null;
   const button = element("button", className, "Selbst gestalten");
   button.type = "button";
   button.addEventListener("click", function () { openDesigner(product, button); });
@@ -3328,6 +3329,7 @@ function showCurrentPhoto() {
 }
 
 function openDesigner(product, opener) {
+  if (typeof isBeispielarbeit === "function" && isBeispielarbeit(product)) return;
   const config = designConfig(product);
   const dialog = document.getElementById("designerDialog");
   if (!config || !dialog) return;

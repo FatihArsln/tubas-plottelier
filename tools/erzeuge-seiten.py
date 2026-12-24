@@ -152,9 +152,21 @@ def products_in(products, area):
     return sorted(items, key=lambda p: (rank(p), p.get("shirtOrder") or 0, p["id"]))
 
 
+def is_beispielarbeit(p):
+    # Beispielarbeit gilt nur, solange kein Herstellername eingetragen ist.
+    # Mit hersteller.name kommen Preis, Auswahl, Gestalter und Offer ohne weitere Änderung zurück.
+    if not p.get("beispielarbeit"):
+        return False
+    maker = p.get("hersteller") or {}
+    name = maker.get("name")
+    return not (isinstance(name, str) and name.strip())
+
+
 def price_text(p):
     if p.get("isSizeGuide") or p.get("price") == 0:
         return ""
+    if is_beispielarbeit(p):
+        return "Beispielarbeit"
     if not isinstance(p.get("price"), (int, float)):
         return p.get("priceNote") or "Preis auf Anfrage"
     text = ("ab " if p.get("priceFrom") else "") + ("%.2f" % p["price"]).replace(".", ",") + " €"
@@ -190,7 +202,8 @@ def static_cards(items):
         if material:
             info += '<p class="product-material">Material: %s</p>' % e(material)
         if price:
-            info += '<p class="product-price">%s</p>' % e(price)
+            cls = "product-price product-example" if is_beispielarbeit(p) else "product-price"
+            info += '<p class="%s">%s</p>' % (cls, e(price))
         cls = "product-card size-guide-card" if p.get("isSizeGuide") else "product-card"
         rows.append('          <article class="%s">%s<div class="product-info">%s</div></article>' % (cls, frame, info))
     return "\n".join(rows)
@@ -271,7 +284,7 @@ def schema_image(p):
 def structured_data(area, url, items):
     offers = []
     for p in items:
-        if p.get("isSizeGuide") or p.get("template") or not isinstance(p.get("price"), (int, float)) or p["price"] <= 0:
+        if p.get("isSizeGuide") or p.get("template") or is_beispielarbeit(p) or not isinstance(p.get("price"), (int, float)) or p["price"] <= 0:
             continue
         price = "%.2f" % p["price"]
         product = {"@type": "Product", "name": p["name"], "description": p.get("description", ""),

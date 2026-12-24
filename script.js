@@ -10,7 +10,7 @@ const CATEGORIES = [
   { id: "kleidung-gestalten", label: "Kleidung selbst gestalten", exampleId: 19, blurb: "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
   { id: "baby-kind", label: "Baby & Kind", exampleId: 81, blurb: "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau." },
   { id: "textilien", label: "Vorlagen von Kunden", exampleId: 18, blurb: "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst." },
-  { id: "geschenke", label: "Geschenke", exampleId: 31, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
+  { id: "geschenke", label: "Geschenke", exampleId: 88, blurb: "Tassen, Flaschen, Kästchen und mehr – persönlich beschriftet für Geburt, Geburtstag, Lehrer oder einfach so." },
   { id: "events", label: "Events", exampleId: 49, blurb: "Für Verlobung, Hochzeit und Feier: Spiegel-Beschriftung, Tablett, Band und Verlobungstasse mit euren Namen und eurem Datum." },
   { id: "aufkleber", label: "Aufkleber", exampleId: 40, blurb: "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner." }
 ];
@@ -256,6 +256,18 @@ function formatPrice(value) {
   return product.priceNote ? text + " " + product.priceNote : text;
 }
 
+// Beispielarbeit gilt nur, solange kein Herstellername eingetragen ist.
+// Mit hersteller.name kommen Preis, Auswahl, Gestalter und Offer ohne weitere Änderung zurück.
+function isBeispielarbeit(product) {
+  if (!product || product.beispielarbeit !== true) return false;
+  const name = product.hersteller && product.hersteller.name;
+  return !(typeof name === "string" && name.trim());
+}
+
+function priceOrExample(product) {
+  return isBeispielarbeit(product) ? "Beispielarbeit" : formatPrice(product);
+}
+
 function shippingHref() {
   const path = location.pathname.replace(/\/index\.html$/, "/");
   if (path === "/" || path === "/index.html") return "#versand";
@@ -293,7 +305,7 @@ function productsIn(categoryId) {
 
 function categoryFromPrice(categoryId) {
   const prices = products
-    .filter(product => product.category === categoryId && !product.hidden && typeof product.price === "number" && product.price > 0)
+    .filter(product => product.category === categoryId && !product.hidden && !isBeispielarbeit(product) && typeof product.price === "number" && product.price > 0)
     .map(product => product.price);
   if (!prices.length) return "";
   return "ab " + Math.min.apply(null, prices).toFixed(2).replace(".", ",") + " €";
@@ -775,10 +787,10 @@ function renderOffer(category) {
 }
 
 function designTarget(product) {
-  if (!product) return null;
+  if (!product || isBeispielarbeit(product)) return null;
   if (product.template) {
     const target = products.find(item => item.id === product.templateFor);
-    return target && target.designer ? target : null;
+    return target && target.designer && !isBeispielarbeit(target) ? target : null;
   }
   return product.designOnly && product.designer ? product : null;
 }
@@ -847,62 +859,72 @@ function renderProducts(list) {
     const fibre = materialLine(product);
     if (fibre) info.append(fibre);
     if (!product.isSizeGuide) {
-      const priceText = formatPrice(product);
-      info.append(element("p", "product-price", priceText));
-      const actions = element("div", "card-actions");
-      const wa = document.createElement("a");
-      wa.className = "card-whatsapp";
-      wa.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(productInquiryText(product.name, priceText));
-      wa.target = "_blank";
-      wa.rel = "noopener";
-      wa.setAttribute("aria-label", "Per WhatsApp anfragen");
-      const waIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      waIcon.setAttribute("width", "18");
-      waIcon.setAttribute("height", "18");
-      waIcon.setAttribute("viewBox", "0 0 24 24");
-      waIcon.setAttribute("aria-hidden", "true");
-      const waUse = document.createElementNS("http://www.w3.org/2000/svg", "use");
-      waUse.setAttribute("href", "#icon-whatsapp");
-      waIcon.append(waUse);
-      wa.append(waIcon);
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "card-select-btn";
-      add.dataset.id = String(product.id);
-      add.setAttribute("aria-label", "In die Auswahl");
-      const icon = element("span", "select-icon", "+");
-      icon.setAttribute("aria-hidden", "true");
-      const label = element("span", "select-label", "In die Auswahl");
-      add.append(icon, label);
-      add.addEventListener("click", () => {
-        addToCart(product);
-        add.classList.add("added");
-        label.textContent = "Dabei";
-        icon.textContent = "✓";
-        add.setAttribute("aria-label", "Zur Auswahl hinzugefügt");
-        setTimeout(() => {
-          add.classList.remove("added");
-          label.textContent = "In die Auswahl";
-          icon.textContent = "+";
-          add.setAttribute("aria-label", "In die Auswahl");
-        }, 1200);
-      });
-      const directDesign = designTarget(product);
-      if (directDesign && typeof createDesignerButton === "function") {
-        actions.append(wa);
-        info.append(actions);
-        info.append(createDesignerButton(directDesign, "designer-launch designer-launch-card"));
-      } else
-      actions.append(wa, add);
-      if (directDesign) {
-        // Kundenfotos führen direkt in den Gestalter, nicht in die Auswahl.
-      } else if (product.designerLead && product.designer && typeof createDesignerButton === "function") {
-        info.append(createDesignerButton(product, "designer-launch designer-launch-card designer-launch-lead"));
-      }
-      if (!directDesign) {
-        info.append(actions);
-        if (!product.designerLead && product.designer && typeof createDesignerButton === "function") {
-          info.append(createDesignerButton(product, "designer-launch designer-launch-card"));
+      if (isBeispielarbeit(product)) {
+        info.append(element("p", "product-price product-example", "Beispielarbeit"));
+      } else {
+        const priceText = formatPrice(product);
+        info.append(element("p", "product-price", priceText));
+        const actions = element("div", "card-actions");
+        const wa = document.createElement("a");
+        wa.className = "card-whatsapp";
+        wa.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(productInquiryText(product.name, priceText));
+        wa.target = "_blank";
+        wa.rel = "noopener";
+        wa.setAttribute("aria-label", "Per WhatsApp anfragen");
+        const waIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        waIcon.setAttribute("width", "18");
+        waIcon.setAttribute("height", "18");
+        waIcon.setAttribute("viewBox", "0 0 24 24");
+        waIcon.setAttribute("aria-hidden", "true");
+        const waUse = document.createElementNS("http://www.w3.org/2000/svg", "use");
+        waUse.setAttribute("href", "#icon-whatsapp");
+        waIcon.append(waUse);
+        wa.append(waIcon);
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "card-select-btn";
+        add.dataset.id = String(product.id);
+        add.setAttribute("aria-label", "In die Auswahl");
+        const icon = element("span", "select-icon", "+");
+        icon.setAttribute("aria-hidden", "true");
+        const label = element("span", "select-label", "In die Auswahl");
+        add.append(icon, label);
+        add.addEventListener("click", () => {
+          addToCart(product);
+          add.classList.add("added");
+          label.textContent = "Dabei";
+          icon.textContent = "✓";
+          add.setAttribute("aria-label", "Zur Auswahl hinzugefügt");
+          setTimeout(() => {
+            add.classList.remove("added");
+            label.textContent = "In die Auswahl";
+            icon.textContent = "+";
+            add.setAttribute("aria-label", "In die Auswahl");
+          }, 1200);
+        });
+        const directDesign = designTarget(product);
+        const designButton = directDesign && typeof createDesignerButton === "function"
+          ? createDesignerButton(directDesign, "designer-launch designer-launch-card")
+          : null;
+        if (designButton) {
+          actions.append(wa);
+          info.append(actions);
+          info.append(designButton);
+        } else {
+          actions.append(wa, add);
+        }
+        if (directDesign) {
+          // Kundenfotos führen direkt in den Gestalter, nicht in die Auswahl.
+        } else if (product.designerLead && product.designer && typeof createDesignerButton === "function") {
+          const leadButton = createDesignerButton(product, "designer-launch designer-launch-card designer-launch-lead");
+          if (leadButton) info.append(leadButton);
+        }
+        if (!directDesign) {
+          info.append(actions);
+          if (!product.designerLead && product.designer && typeof createDesignerButton === "function") {
+            const cardButton = createDesignerButton(product, "designer-launch designer-launch-card");
+            if (cardButton) info.append(cardButton);
+          }
         }
       }
     }
@@ -917,8 +939,8 @@ function renderProducts(list) {
         images: photos.map(photo => photo.src),
         alts: photos.map(photo => photo.alt),
         name: product.name,
-        priceText: product.isSizeGuide ? "" : formatPrice(product),
-        inquiry: product.isSizeGuide ? "" : productInquiryText(product.name, formatPrice(product)),
+        priceText: product.isSizeGuide ? "" : priceOrExample(product),
+        inquiry: product.isSizeGuide || isBeispielarbeit(product) ? "" : productInquiryText(product.name, formatPrice(product)),
         product: product.isSizeGuide ? null : product,
         index: 0
       }, container);
@@ -1107,14 +1129,15 @@ function openLightbox(detail, opener) {
   const actions = document.getElementById("popupActions");
   if (actions) {
     actions.replaceChildren();
-    if (detail.priceText) actions.append(element("p", "product-price", detail.priceText));
+    const example = isBeispielarbeit(detail.product);
+    if (detail.priceText) actions.append(element("p", example ? "product-price product-example" : "product-price", detail.priceText));
     const maker = manufacturerBlock(detail.product);
     if (maker) actions.append(maker);
     const fibre = materialLine(detail.product);
     if (fibre) actions.append(fibre);
-    if (detail.priceText || detail.inquiry) actions.append(taxNoteElement());
+    if (!example && (detail.priceText || detail.inquiry)) actions.append(taxNoteElement());
     const lightboxDesign = designTarget(detail.product);
-    if (lightboxDesign && typeof createDesignerButton === "function") {
+    if (!example && lightboxDesign && typeof createDesignerButton === "function") {
       const go = element("button", "designer-launch designer-launch-popup", "Selbst gestalten");
       go.type = "button";
       go.addEventListener("click", () => {
@@ -1122,7 +1145,7 @@ function openLightbox(detail, opener) {
         openDesigner(lightboxDesign, go);
       });
       actions.append(go);
-    } else if (detail.product && !detail.product.isSizeGuide && detail.product.id != null) {
+    } else if (!example && detail.product && !detail.product.isSizeGuide && detail.product.id != null) {
       const add = document.createElement("button");
       add.type = "button";
       add.className = "add-to-cart-btn popup-select-btn";
@@ -1147,10 +1170,11 @@ function openLightbox(detail, opener) {
       });
       actions.append(add);
       if (detail.product.designer && typeof createDesignerButton === "function") {
-        actions.append(createDesignerButton(detail.product, "designer-launch designer-launch-popup"));
+        const popupDesign = createDesignerButton(detail.product, "designer-launch designer-launch-popup");
+        if (popupDesign) actions.append(popupDesign);
       }
     }
-    if (detail.inquiry) {
+    if (!example && detail.inquiry) {
       actions.append(
         whatsAppLink(detail.inquiry),
         element("p", "order-hint", ORDER_HINT)
@@ -1202,6 +1226,7 @@ function applySizePrice(entry) {
 }
 
 function addToCart(product, design) {
+  if (!product || product.hidden || product.isSizeGuide || isBeispielarbeit(product)) return;
   const entry = Object.assign({}, product, { quantity: 1 });
   if (design && (design.text || design.imageNote)) entry.design = design;
   applySizePrice(entry);
@@ -1218,7 +1243,7 @@ function loadCart() {
     const saved = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
     if (!Array.isArray(saved)) return;
     saved.forEach(entry => {
-      const product = products.find(item => item.id === entry.id && !item.hidden && !item.isSizeGuide);
+      const product = products.find(item => item.id === entry.id && !item.hidden && !item.isSizeGuide && !isBeispielarbeit(item));
       const quantity = Math.max(1, Number(entry.quantity) || 1);
       if (!product) return;
       const stored = Object.assign({}, product, { quantity: quantity });
@@ -1226,6 +1251,7 @@ function loadCart() {
       if (design) stored.design = design;
       cart.push(applySizePrice(stored));
     });
+    saveCart();
   } catch (error) {
     cart = [];
   }
