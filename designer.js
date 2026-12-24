@@ -63,8 +63,19 @@ function designConfig(product) {
     mockup: mockup,
     sizes: cleanSizes(raw.sizes),
     garmentSizes: Array.isArray(raw.garmentSizes) ? raw.garmentSizes.map(String).slice(0, 12) : [],
+    colorSizeMax: cleanColorSizeMax(raw.colorSizeMax),
     defaultSize: String(raw.defaultSize || "")
   };
+}
+
+function cleanColorSizeMax(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const limits = {};
+  Object.keys(raw).forEach(function (key) {
+    const max = String(raw[key] || "").slice(0, 6);
+    if (key && max) limits[String(key).slice(0, 40)] = max;
+  });
+  return Object.keys(limits).length ? limits : null;
 }
 
 function cleanSizes(list) {
@@ -116,7 +127,55 @@ function fillGarmentSizes(config) {
     row.append(label);
   });
   if (list.length && !row.querySelector("input:checked")) row.querySelector("input").checked = true;
+  let hint = field.querySelector("#designerGarmentSizeHint");
+  if (!hint) {
+    hint = element("p", "designer-size-hint");
+    hint.id = "designerGarmentSizeHint";
+    hint.setAttribute("aria-live", "polite");
+    field.append(hint);
+  }
+  hint.textContent = "";
+  hint.hidden = true;
   field.hidden = !list.length;
+  syncGarmentSizeLimit();
+}
+
+function garmentSizeAllowed(config, colorId, size) {
+  const limits = config && config.colorSizeMax;
+  const sizes = config && config.garmentSizes;
+  if (!limits || !colorId || !size || !limits[colorId] || !Array.isArray(sizes)) return true;
+  const maxIndex = sizes.indexOf(limits[colorId]);
+  const sizeIndex = sizes.indexOf(size);
+  return maxIndex < 0 || sizeIndex < 0 || sizeIndex <= maxIndex;
+}
+
+function syncGarmentSizeLimit() {
+  const config = designConfig(designState.product);
+  const field = document.getElementById("designerGarmentSizeChoice");
+  if (!field || !config || config.type !== "shirt") return;
+  const color = placement.active ? garmentColor() : null;
+  const colorId = color && color.id;
+  const limits = config.colorSizeMax || {};
+  const max = colorId && limits[colorId];
+  field.querySelectorAll('input[name="designerGarmentSize"]').forEach(function (input) {
+    const allowed = garmentSizeAllowed(config, colorId, input.value);
+    input.disabled = !allowed;
+    input.closest("label").classList.toggle("is-unavailable", !allowed);
+  });
+  const checked = field.querySelector('input[name="designerGarmentSize"]:checked');
+  if (checked && checked.disabled && max) {
+    const fallback = field.querySelector('input[name="designerGarmentSize"][value="' + max + '"]');
+    if (fallback) fallback.checked = true;
+  }
+  const hint = document.getElementById("designerGarmentSizeHint");
+  if (!hint) return;
+  if (max && color) {
+    hint.textContent = color.label + " gibt es bis " + max + ".";
+    hint.hidden = false;
+  } else {
+    hint.textContent = "";
+    hint.hidden = true;
+  }
 }
 
 function selectedGarmentSize() {
@@ -2355,6 +2414,7 @@ function startShirt() {
   });
   fillGarmentColors(profile);
   setRadio("designerShirt", profile.defaultColor);
+  syncGarmentSizeLimit();
   setRadio("designerColor", profile.defaultFoil);
   placement.foilManual = false;
   placement.shirtId = profile.defaultColor;
@@ -2388,6 +2448,7 @@ function shirtInquiryBody() {
     "Hallo, ich möchte etwas gestalten lassen.",
     "Produkt: " + (product ? product.name : "—") + (price ? " (" + price + ")" : ""),
     profile.colorLegend + ": " + shirt.label,
+    ...(selectedGarmentSize() ? ["Kleidergröße: " + selectedGarmentSize()] : []),
     ...(variant ? ["Größe: " + variant.label + (variant.dim ? " (" + variant.dim + ")" : "")] : []),
     "Seiten: " + (sides.length ? sides.map(sideLabel).join(" und ") : "—"),
     "Logo oder Motiv: auf Wunsch entwerfen oder einsenden."
@@ -2452,6 +2513,12 @@ function addShirtToCart() {
   if (!record.text) {
     setStatus("Schreib zuerst deinen Text.");
     document.getElementById("designerText").focus();
+    return;
+  }
+  const sizeConfig = designConfig(designState.product);
+  const garmentSize = selectedGarmentSize();
+  if (sizeConfig && sizeConfig.garmentSizes.length && (!garmentSize || !garmentSizeAllowed(sizeConfig, record.shirt && record.shirt.id, garmentSize))) {
+    setStatus("Bitte eine verfügbare Kleidergröße wählen.");
     return;
   }
   if (typeof addToCart !== "function" || !designState.product) return;
@@ -3229,6 +3296,7 @@ function buildDialog() {
     if (event.target && event.target.name) {
       if (event.target.name === "designerColor") placement.foilManual = true;
       if (event.target.name === "designerBagSize") updateDesignerFacts();
+      if (event.target.name === "designerShirt") syncGarmentSizeLimit();
       setStatus("");
       layoutPreview();
     }
@@ -3276,6 +3344,7 @@ function onDesignerKey(event) {
 }
 
 function createDesignerButton(product, className) {
+  if (typeof isBeispielarbeit === "function" && isBeispielarbeit(product)) return null;
   const button = element("button", className, "Selbst gestalten");
   button.type = "button";
   button.addEventListener("click", function () { openDesigner(product, button); });
@@ -3328,6 +3397,7 @@ function showCurrentPhoto() {
 }
 
 function openDesigner(product, opener) {
+  if (typeof isBeispielarbeit === "function" && isBeispielarbeit(product)) return;
   const config = designConfig(product);
   const dialog = document.getElementById("designerDialog");
   if (!config || !dialog) return;
