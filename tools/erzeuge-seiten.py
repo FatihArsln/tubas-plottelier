@@ -131,6 +131,10 @@ CATEGORY_SECTION = """      <section id="kategorie" class="category-view">
         <div class="products-grid" id="productsGrid">
 {cards}
         </div>
+        <figure class="eu-guarantee-notice">
+          <img src="img/eu-hinweis-gesetzliche-gewaehrleistung-de.svg" width="595" height="842" alt="Harmonisierte Mitteilung zur gesetzlichen Gewährleistung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. In einigen Ländern gilt ein längerer Zeitraum; für gebrauchte Waren kann ein kürzerer Zeitraum gelten, jedoch nicht weniger als ein Jahr. Verbraucherinnen und Verbraucher können ihre Rechte geltend machen, zum Beispiel wenn die Ware nicht der Beschreibung entspricht oder nicht bestimmungsgemäß funktioniert. Der Verkäufer haftet für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung bestand und innerhalb der Gewährleistungsfrist erkennbar wird, und muss kostenlose Nachbesserung oder kostenlose Ersatzlieferung, in bestimmten Fällen eine Preisminderung oder die vollständige Erstattung des Kaufpreises anbieten. Bei vertragswidriger Ware den Verkäufer so bald wie möglich informieren und einen Kaufnachweis vorlegen. Weitere Informationen über den QR-Code oder beim Verkäufer. Der Hinweis erklärt außerdem, dass Verkäufer und Hersteller zusätzlich gewerbliche Garantien gewähren können, die unabhängig von der gesetzlichen Gewährleistung gelten." loading="lazy" decoding="async" />
+          <figcaption><a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm">Weitere Informationen zur gesetzlichen Gewährleistung</a></figcaption>
+        </figure>
 {info}
       </section>
 

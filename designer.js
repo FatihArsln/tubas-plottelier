@@ -3133,6 +3133,8 @@ function buildDialog() {
   const status = element("p", "designer-status");
   status.id = "designerStatus";
   status.setAttribute("aria-live", "polite");
+  const notice = typeof euGuaranteeNotice === "function" ? euGuaranteeNotice() : null;
+  if (notice) actions.append(notice);
   actions.append(hint, cart, whatsapp, mail, save, status);
   layout.append(stage, controls);
   panel.append(close, title, layout, actions);

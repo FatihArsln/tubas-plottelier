@@ -16,6 +16,27 @@ const CATEGORIES = [
 ];
 const CART_KEY = "plottelier-auswahl";
 const INQUIRY_FIELDS = "Name/Text: \nFarbe/Schrift: \nAnlass & Wunschtermin: \nPLZ für den Versand: ";
+const EU_NOTICE_SRC = "img/eu-hinweis-gesetzliche-gewaehrleistung-de.svg";
+const EU_NOTICE_HREF = "https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm";
+const EU_NOTICE_ALT = "Harmonisierte Mitteilung zur gesetzlichen Gewährleistung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. In einigen Ländern gilt ein längerer Zeitraum; für gebrauchte Waren kann ein kürzerer Zeitraum gelten, jedoch nicht weniger als ein Jahr. Verbraucherinnen und Verbraucher können ihre Rechte geltend machen, zum Beispiel wenn die Ware nicht der Beschreibung entspricht oder nicht bestimmungsgemäß funktioniert. Der Verkäufer haftet für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung bestand und innerhalb der Gewährleistungsfrist erkennbar wird, und muss kostenlose Nachbesserung oder kostenlose Ersatzlieferung, in bestimmten Fällen eine Preisminderung oder die vollständige Erstattung des Kaufpreises anbieten. Bei vertragswidriger Ware den Verkäufer so bald wie möglich informieren und einen Kaufnachweis vorlegen. Weitere Informationen über den QR-Code oder beim Verkäufer. Der Hinweis erklärt außerdem, dass Verkäufer und Hersteller zusätzlich gewerbliche Garantien gewähren können, die unabhängig von der gesetzlichen Gewährleistung gelten.";
+
+function euGuaranteeNotice() {
+  const figure = document.createElement("figure");
+  figure.className = "eu-guarantee-notice";
+  const image = document.createElement("img");
+  image.src = EU_NOTICE_SRC;
+  image.width = 595;
+  image.height = 842;
+  image.alt = EU_NOTICE_ALT;
+  image.decoding = "async";
+  const caption = document.createElement("figcaption");
+  const link = document.createElement("a");
+  link.href = EU_NOTICE_HREF;
+  link.textContent = "Weitere Informationen zur gesetzlichen Gewährleistung";
+  caption.append(link);
+  figure.append(image, caption);
+  return figure;
+}
 
 const STICKER_TIERS = {
   auto: [
@@ -700,6 +721,7 @@ function buildStickerPanel() {
   detail.id = "stickerQuoteDetail";
   quote.append(element("p", "sticker-quote-kicker", "Unverbindlicher Richtpreis"), price, taxNoteElement(), detail);
 
+  const notice = euGuaranteeNotice();
   const actions = element("div", "category-cta sticker-actions");
   const whatsapp = document.createElement("a");
   whatsapp.id = "stickerWhatsapp";
@@ -712,7 +734,7 @@ function buildStickerPanel() {
   mail.className = "text-link";
   mail.textContent = "Per E-Mail anfragen";
   actions.append(whatsapp, element("p", "order-hint", ORDER_HINT), mail);
-  form.append(quote, actions);
+  form.append(quote, notice, actions);
   panel.append(form);
   return panel;
 }
@@ -1070,6 +1092,7 @@ function openLightbox(detail, opener) {
         actions.append(createDesignerButton(detail.product, "designer-launch designer-launch-popup"));
       }
     }
+    actions.append(euGuaranteeNotice());
     if (detail.inquiry) {
       actions.append(
         whatsAppLink(detail.inquiry),
