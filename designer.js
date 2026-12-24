@@ -72,7 +72,10 @@ function cleanSizes(list) {
   const sizes = list.filter(function (item) {
     return item && item.id && item.label && Number.isFinite(Number(item.price));
   }).map(function (item) {
-    return { id: String(item.id), label: String(item.label), dim: String(item.dim || ""), price: Number(item.price) };
+    const size = { id: String(item.id), label: String(item.label), dim: String(item.dim || ""), price: Number(item.price) };
+    if (Object.prototype.hasOwnProperty.call(item, "material")) size.material = String(item.material || "");
+    if (Object.prototype.hasOwnProperty.call(item, "hersteller")) size.hersteller = item.hersteller === true;
+    return size;
   });
   return sizes.length ? sizes : null;
 }
@@ -138,6 +141,30 @@ function fillBagSizes(config) {
     row.append(label);
   });
   if (config.sizes && !row.querySelector("input:checked")) row.querySelector("input").checked = true;
+}
+
+function updateDesignerFacts() {
+  const product = designState.product;
+  const config = designConfig(product);
+  const input = document.querySelector('#designerDialog input[name="designerBagSize"]:checked');
+  const size = config && config.sizes && input
+    ? config.sizes.find(function (item) { return item.id === input.value; })
+    : null;
+  const sized = Boolean(size && Object.prototype.hasOwnProperty.call(size, "material"));
+  const material = sized ? size.material : (product && product.details && product.details.material);
+  const showMaker = !sized || size.hersteller === true;
+  const makerBox = document.getElementById("designerManufacturer");
+  if (makerBox) {
+    makerBox.replaceChildren();
+    const maker = showMaker && typeof manufacturerBlock === "function" ? manufacturerBlock(product) : null;
+    makerBox.hidden = !maker;
+    if (maker) makerBox.append(maker);
+  }
+  const fibreBox = document.getElementById("designerMaterial");
+  if (fibreBox) {
+    fibreBox.hidden = !material;
+    fibreBox.textContent = material ? "Material: " + material : "";
+  }
 }
 
 function updateDesignerPrice() {
@@ -3201,6 +3228,7 @@ function buildDialog() {
   dialog.addEventListener("change", function (event) {
     if (event.target && event.target.name) {
       if (event.target.name === "designerColor") placement.foilManual = true;
+      if (event.target.name === "designerBagSize") updateDesignerFacts();
       setStatus("");
       layoutPreview();
     }
@@ -3308,25 +3336,13 @@ function openDesigner(product, opener) {
   designState.photos = isShirtMockup(config) ? [] : productPhotos(product);
   designState.photoIndex = 0;
   document.getElementById("designerTitle").textContent = designerHeading(product.name);
-  const makerBox = document.getElementById("designerManufacturer");
-  if (makerBox) {
-    makerBox.replaceChildren();
-    const maker = typeof manufacturerBlock === "function" ? manufacturerBlock(product) : null;
-    makerBox.hidden = !maker;
-    if (maker) makerBox.append(maker);
-  }
-  const fibreBox = document.getElementById("designerMaterial");
-  if (fibreBox) {
-    const material = product.details && product.details.material;
-    fibreBox.hidden = !material;
-    fibreBox.textContent = material ? "Material: " + material : "";
-  }
   const field = document.getElementById("designerText");
   field.value = "";
   field.rows = config.lines;
   field.maxLength = config.maxChars;
   fillBagSizes(config);
   fillGarmentSizes(config);
+  updateDesignerFacts();
   dialog.querySelectorAll('input[name="designerFont"]').forEach(function (input, index) { input.checked = index === 0; });
   dialog.querySelectorAll('input[name="designerColor"]').forEach(function (input) { input.checked = input.value === config.ink; });
   dialog.querySelectorAll('input[name="designerSize"]').forEach(function (input) { input.checked = input.value === "mittel"; });

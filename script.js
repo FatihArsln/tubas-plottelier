@@ -841,7 +841,7 @@ function renderProducts(list) {
       }
       info.append(hint);
     }
-    if (product.details) info.append(productDetails(product));
+    if (productDetailsReady(product)) info.append(productDetails(product));
     const maker = manufacturerBlock(product);
     if (maker) info.append(maker);
     const fibre = materialLine(product);
@@ -976,6 +976,15 @@ function materialLine(product) {
   return element("p", "product-material", "Material: " + material);
 }
 
+function productDetailsReady(product) {
+  const detail = product && product.details;
+  if (!detail) return false;
+  if (detail.gewicht || detail.passform || detail.pflege) return true;
+  if (Array.isArray(detail.merkmale) && detail.merkmale.length) return true;
+  const sizes = product.designer && product.designer.garmentSizes;
+  return Boolean(sizes && sizes.length);
+}
+
 function manufacturerBlock(product) {
   const maker = product && product.hersteller;
   if (!maker || !maker.name || !maker.anschrift || !maker.email) return null;
@@ -987,6 +996,7 @@ function manufacturerBlock(product) {
   mail.href = "mailto:" + maker.email;
   mail.textContent = maker.email;
   box.append(mail);
+  if (maker.hinweis) box.append(element("p", "product-manufacturer-note", maker.hinweis));
   if (maker.euName && maker.euAnschrift && maker.euEmail) {
     box.append(element("p", "product-manufacturer-title", "Verantwortliche Person in der EU"));
     box.append(element("p", null, maker.euName));

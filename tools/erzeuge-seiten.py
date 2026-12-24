@@ -183,8 +183,11 @@ def static_cards(items):
         maker = p.get("hersteller") or {}
         if maker.get("name") and maker.get("anschrift") and maker.get("email"):
             info += ('<div class="product-manufacturer"><p class="product-manufacturer-title">Hersteller</p>'
-                     '<p>%s</p><p>%s</p><a href="mailto:%s">%s</a></div>') % (
+                     '<p>%s</p><p>%s</p><a href="mailto:%s">%s</a>') % (
                          e(maker["name"]), e(maker["anschrift"]), e(maker["email"]), e(maker["email"]))
+            if maker.get("hinweis"):
+                info += '<p class="product-manufacturer-note">%s</p>' % e(maker["hinweis"])
+            info += '</div>'
         material = (p.get("details") or {}).get("material")
         if material:
             info += '<p class="product-material">Material: %s</p>' % e(material)
