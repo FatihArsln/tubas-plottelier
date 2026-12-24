@@ -5089,10 +5089,6 @@ body.designer-open {
   color: var(--altrosa-ink);
 }
 
-.product-manufacturer-note {
-  margin: 0.15rem 0 0;
-}
-
 .product-details {
   margin: 0.4rem 0 0.2rem;
   font-size: 0.85rem;

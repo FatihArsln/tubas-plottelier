@@ -979,7 +979,7 @@ function materialLine(product) {
 function productDetailsReady(product) {
   const detail = product && product.details;
   if (!detail) return false;
-  if (detail.gewicht || detail.passform || detail.pflege) return true;
+  if (detail.gewicht || detail.passform || detail.masse || detail.pflege) return true;
   if (Array.isArray(detail.merkmale) && detail.merkmale.length) return true;
   const sizes = product.designer && product.designer.garmentSizes;
   return Boolean(sizes && sizes.length);
@@ -1005,7 +1005,6 @@ function manufacturerBlock(product) {
   box.append(element("p", null, maker.name));
   box.append(element("p", null, maker.anschrift));
   box.append(manufacturerMail(maker.email));
-  if (maker.hinweis) box.append(element("p", "product-manufacturer-note", maker.hinweis));
   if (maker.euName && maker.euAnschrift && maker.euEmail) {
     box.append(element("p", "product-manufacturer-title", "Verantwortliche Person in der EU"));
     box.append(element("p", null, maker.euName));
@@ -1022,7 +1021,7 @@ function productDetails(product) {
   box.className = "product-details";
   box.append(element("summary", null, "Details und Größen"));
   const list = document.createElement("dl");
-  [["Material", detail.material], ["Gewicht", detail.gewicht], ["Passform", detail.passform], ["Pflege", detail.pflege]].forEach(row => {
+  [["Material", detail.material], ["Gewicht", detail.gewicht], ["Maße", detail.masse], ["Passform", detail.passform], ["Pflege", detail.pflege]].forEach(row => {
     if (!row[1]) return;
     list.append(element("dt", null, row[0]), element("dd", null, row[1]));
   });

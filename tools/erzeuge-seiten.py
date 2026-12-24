@@ -185,10 +185,7 @@ def static_cards(items):
             local, _, domain = maker["email"].partition("@")
             mail = ('<a href="mailto:%s">%s@<wbr>%s</a>' % (e(maker["email"]), e(local), e(domain))) if domain else ('<a href="mailto:%s">%s</a>' % (e(maker["email"]), e(maker["email"])))
             info += ('<div class="product-manufacturer"><p class="product-manufacturer-title">Hersteller</p>'
-                     '<p>%s</p><p>%s</p>%s') % (e(maker["name"]), e(maker["anschrift"]), mail)
-            if maker.get("hinweis"):
-                info += '<p class="product-manufacturer-note">%s</p>' % e(maker["hinweis"])
-            info += '</div>'
+                     '<p>%s</p><p>%s</p>%s</div>') % (e(maker["name"]), e(maker["anschrift"]), mail)
         material = (p.get("details") or {}).get("material")
         if material:
             info += '<p class="product-material">Material: %s</p>' % e(material)
