@@ -180,6 +180,11 @@ def static_cards(items):
                      '<img class="product-img" src="%s" alt="%s" loading="lazy" decoding="async" /></picture></div>') % (stem, stem, img, e(alt))
         price = price_text(p)
         info = '<h3 class="product-name">%s</h3><p class="product-description">%s</p>' % (e(p["name"]), e(p.get("description", "")))
+        maker = p.get("hersteller") or {}
+        if maker.get("name") and maker.get("anschrift") and maker.get("email"):
+            info += ('<div class="product-manufacturer"><p class="product-manufacturer-title">Hersteller</p>'
+                     '<p>%s</p><p>%s</p><a href="mailto:%s">%s</a></div>') % (
+                         e(maker["name"]), e(maker["anschrift"]), e(maker["email"]), e(maker["email"]))
         if price:
             info += '<p class="product-price">%s</p>' % e(price)
         cls = "product-card size-guide-card" if p.get("isSizeGuide") else "product-card"

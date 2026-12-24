@@ -3122,6 +3122,10 @@ function buildDialog() {
     shirtExtras.tools,
     shirtExtras.block
   );
+  const makerBox = element("div", "product-manufacturer");
+  makerBox.id = "designerManufacturer";
+  makerBox.hidden = true;
+  controls.append(makerBox);
   const actions = element("div", "designer-actions");
   const hint = element("p", "designer-hint", DESIGN_HINT);
   hint.id = "designerHint";
@@ -3290,6 +3294,13 @@ function openDesigner(product, opener) {
   designState.photos = isShirtMockup(config) ? [] : productPhotos(product);
   designState.photoIndex = 0;
   document.getElementById("designerTitle").textContent = designerHeading(product.name);
+  const makerBox = document.getElementById("designerManufacturer");
+  if (makerBox) {
+    makerBox.replaceChildren();
+    const maker = typeof manufacturerBlock === "function" ? manufacturerBlock(product) : null;
+    makerBox.hidden = !maker;
+    if (maker) makerBox.append(maker);
+  }
   const field = document.getElementById("designerText");
   field.value = "";
   field.rows = config.lines;

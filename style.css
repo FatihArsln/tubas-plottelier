@@ -5044,6 +5044,26 @@ body.designer-open {
   text-align: center;
 }
 
+.product-manufacturer {
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--anthrazit-soft);
+}
+
+.product-manufacturer p {
+  margin: 0;
+}
+
+.product-manufacturer-title {
+  font-weight: 600;
+  color: var(--anthrazit);
+}
+
+.product-manufacturer a {
+  color: var(--altrosa-ink);
+}
+
 .product-details {
   margin: 0.4rem 0 0.2rem;
   font-size: 0.85rem;

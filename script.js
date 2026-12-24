@@ -842,6 +842,8 @@ function renderProducts(list) {
       info.append(hint);
     }
     if (product.details) info.append(productDetails(product));
+    const maker = manufacturerBlock(product);
+    if (maker) info.append(maker);
     if (!product.isSizeGuide) {
       const priceText = formatPrice(product);
       info.append(element("p", "product-price", priceText));
@@ -966,6 +968,30 @@ function cartLineKey(item) {
   return String(item.id) + (mark ? "#" + mark : "");
 }
 
+function manufacturerBlock(product) {
+  const maker = product && product.hersteller;
+  if (!maker || !maker.name || !maker.anschrift || !maker.email) return null;
+  const box = element("div", "product-manufacturer");
+  box.append(element("p", "product-manufacturer-title", "Hersteller"));
+  box.append(element("p", null, maker.name));
+  box.append(element("p", null, maker.anschrift));
+  const mail = document.createElement("a");
+  mail.href = "mailto:" + maker.email;
+  mail.textContent = maker.email;
+  box.append(mail);
+  if (maker.euName && maker.euAnschrift && maker.euEmail) {
+    box.append(element("p", "product-manufacturer-title", "Verantwortliche Person in der EU"));
+    box.append(element("p", null, maker.euName));
+    box.append(element("p", null, maker.euAnschrift));
+    const euMail = document.createElement("a");
+    euMail.href = "mailto:" + maker.euEmail;
+    euMail.textContent = maker.euEmail;
+    box.append(euMail);
+  }
+  if (maker.warnhinweis) box.append(element("p", "product-manufacturer-warning", maker.warnhinweis));
+  return box;
+}
+
 function productDetails(product) {
   const detail = product.details;
   const box = document.createElement("details");
@@ -1054,6 +1080,8 @@ function openLightbox(detail, opener) {
   if (actions) {
     actions.replaceChildren();
     if (detail.priceText) actions.append(element("p", "product-price", detail.priceText));
+    const maker = manufacturerBlock(detail.product);
+    if (maker) actions.append(maker);
     if (detail.priceText || detail.inquiry) actions.append(taxNoteElement());
     const lightboxDesign = designTarget(detail.product);
     if (lightboxDesign && typeof createDesignerButton === "function") {
