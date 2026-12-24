@@ -202,15 +202,14 @@ def info_block(area):
     return "\n".join(parts)
 
 
-# Versand laut Seite: ab 50 € Warenwert kostenlos. Darunter keine feste Rate,
-# sondern die DHL-Staffel (Päckchen S 4,19 / Päckchen M 5,19 / Paket 7,69).
-# Schema.org kennt keinen Preisbereich in einem MonetaryAmount, deshalb je Stufe
-# ein eigenes OfferShippingDetails.
+# Versand laut Seite: ab 50 € Warenwert kostenlos. Darunter keine feste Rate.
+# OfferShippingDetails auf Produktebene hat bei Google keinen Gültigkeitszeitraum.
+# Deshalb nur der Online-Preis des Pakets bis 5 kg: 7,69 € gilt bis 31.12.2026
+# und ab 01.01.2027 und liegt nie unter den Päckchenpreisen. Päckchen S wird
+# ab 2027 flacher und leichter; Packmaße und Gewichte der Artikel sind nicht belegt.
 FREE_SHIPPING_FROM = 50.0
 SHIPPING_TIERS = (
-    ("DHL Päckchen S", "bis 2 kg, bis 35 × 25 × 10 cm", 4.19),
-    ("DHL Päckchen M", "bis 2 kg, bis 60 × 30 × 15 cm", 5.19),
-    ("DHL Paket", "bis 5 kg, bis 120 × 60 × 60 cm", 7.69),
+    ("DHL Paket bis 5 kg online", "bis 5 kg, bis 120 × 60 × 60 cm; Online-Preis 7,69 € bis 31.12.2026 und ab 01.01.2027", 7.69),
 )
 
 def shipping_option(name, description, rate):
