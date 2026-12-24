@@ -1081,7 +1081,12 @@ function showLightboxImage() {
     image.width = 1600;
     image.height = 900;
   }
-  popupImage.replaceChildren(image, element("span", "zoom-hint", "Zum Vergrößern antippen"));
+  popupImage.replaceChildren(
+    image,
+    element("span", "zoom-hint", "Zum Vergrößern antippen"),
+    document.getElementById("prevImageBtn"),
+    document.getElementById("nextImageBtn")
+  );
   setupImageZoom(popupImage, image);
   const multi = lightboxItems.length > 1;
   document.getElementById("prevImageBtn").hidden = !multi;
@@ -1145,7 +1150,6 @@ function openLightbox(detail, opener) {
         actions.append(createDesignerButton(detail.product, "designer-launch designer-launch-popup"));
       }
     }
-    actions.append(euGuaranteeNotice());
     if (detail.inquiry) {
       actions.append(
         whatsAppLink(detail.inquiry),
@@ -1163,7 +1167,13 @@ function closeLightbox() {
   const popup = document.getElementById("imagePopup");
   popup?.classList.remove("active");
   document.body.classList.remove("popup-open");
-  document.getElementById("popupImage")?.replaceChildren();
+  const popupImage = document.getElementById("popupImage");
+  if (popupImage) {
+    popupImage.replaceChildren(
+      document.getElementById("prevImageBtn"),
+      document.getElementById("nextImageBtn")
+    );
+  }
   document.getElementById("popupActions")?.replaceChildren();
   lightboxItems = [];
   if (lightboxOpener) lightboxOpener.focus();

@@ -1127,6 +1127,7 @@ body.popup-open {
 }
 
 .popup-image {
+  position: relative;
   max-width: 100%;
   max-height: 58vh;
   display: flex;
@@ -1158,10 +1159,6 @@ body.popup-open {
   width: min(100%, 440px);
 }
 
-.popup-actions:has(.eu-guarantee-notice) {
-  width: min(100%, 42rem);
-}
-
 .eu-guarantee-notice {
   margin: 1rem 0;
   width: min(100%, 42rem);
@@ -1190,7 +1187,6 @@ body.popup-open {
   margin-top: 0;
 }
 
-.popup-actions .eu-guarantee-notice,
 .designer-actions .eu-guarantee-notice,
 .cart-footer .eu-guarantee-notice,
 .sticker-form .eu-guarantee-notice {
