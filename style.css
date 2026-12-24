@@ -1202,6 +1202,27 @@ body.popup-open {
   order: -2;
 }
 
+@media (max-width: 799.98px) {
+  .designer-dialog.is-open:not(.is-sheet-open) .designer-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .designer-dialog.is-open:not(.is-sheet-open) .designer-actions {
+    display: contents;
+  }
+
+  .designer-dialog.is-open:not(.is-sheet-open) .designer-actions > :not(.eu-guarantee-notice) {
+    display: none;
+  }
+
+  .designer-dialog.is-open:not(.is-sheet-open) .eu-guarantee-notice {
+    order: 2;
+    width: 100%;
+    margin: 0.4rem 0 5rem;
+  }
+}
+
 .cart-popup-content {
   overflow-y: auto;
 }
