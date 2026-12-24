@@ -3527,6 +3527,13 @@ select:focus-visible {
     white-space: nowrap;
     border: 0;
   }
+
+  .product-card:not(.size-guide-card) .product-details,
+  .product-card:not(.size-guide-card) .product-manufacturer,
+  .product-card:not(.size-guide-card) .product-material {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
 }
 
 /* Über mich: Pusteblume */
@@ -5049,6 +5056,7 @@ body.designer-open {
   font-size: 0.82rem;
   line-height: 1.35;
   color: var(--anthrazit);
+  overflow-wrap: anywhere;
 }
 
 .product-manufacturer {
@@ -5056,6 +5064,7 @@ body.designer-open {
   font-size: 0.82rem;
   line-height: 1.35;
   color: var(--anthrazit-soft);
+  overflow-wrap: anywhere;
 }
 
 .product-manufacturer p {

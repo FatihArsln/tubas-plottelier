@@ -662,7 +662,7 @@ function buildStickerPanel() {
   panel.append(rules);
 
   const shipping = element("details", "sticker-shipping");
-  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, zum Beispiel als Großbrief für 1,80 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
+  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, bis 31.12.2026 zum Beispiel als Großbrief für 1,80 €, ab 01.01.2027 zum Beispiel als Großbrief für 2,35 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
   const letterLink = document.createElement("a");
   letterLink.href = shippingHref();
   letterLink.textContent = "Preise und Quelle stehen beim Versand";
