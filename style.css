@@ -1202,27 +1202,9 @@ body.popup-open {
   order: -2;
 }
 
-@media (max-width: 799.98px) {
-  .designer-dialog.is-open:not(.is-sheet-open) .designer-actions {
-    display: block;
-    position: static;
-    max-height: none;
-    overflow: visible;
-    margin: 0.75rem 0 5.5rem;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  .designer-dialog.is-open:not(.is-sheet-open) .designer-actions > :not(.eu-guarantee-notice) {
-    display: none;
-  }
-
-  .designer-dialog.is-open:not(.is-sheet-open) .eu-guarantee-notice {
-    width: 100%;
-    margin: 0;
-  }
+.designer-controls .eu-guarantee-notice {
+  width: 100%;
+  margin: 0.4rem 0 0.8rem;
 }
 
 .cart-popup-content {

@@ -3000,6 +3000,17 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   }
 }
 
+function placeDesignerNotice() {
+  const dialog = document.getElementById("designerDialog");
+  if (!dialog) return;
+  const notice = dialog.querySelector(".eu-guarantee-notice");
+  const actions = dialog.querySelector(".designer-actions");
+  const controls = dialog.querySelector(".designer-controls");
+  if (!notice || !actions || !controls) return;
+  if (designerIsMobile()) controls.prepend(notice);
+  else actions.prepend(notice);
+}
+
 function resetMobileDesigner(product, config) {
   const dialog = document.getElementById("designerDialog");
   dialog.classList.remove("is-sheet-open", "is-fine-open", "is-typing");
@@ -3136,6 +3147,7 @@ function buildDialog() {
   const notice = typeof euGuaranteeNotice === "function" ? euGuaranteeNotice() : null;
   if (notice) actions.append(notice);
   actions.append(hint, cart, whatsapp, mail, save, status);
+  window.addEventListener("resize", placeDesignerNotice);
   layout.append(stage, controls);
   panel.append(close, title, layout, actions);
   dialog.append(backdrop, panel);
@@ -3294,6 +3306,7 @@ function openDesigner(product, opener) {
   const addedBox = document.getElementById("designerAdded");
   if (addedBox) addedBox.hidden = true;
   resetMobileDesigner(product, config);
+  placeDesignerNotice();
   fitDesignerViewport();
   renderPhotoChoices();
   if (isShirtMockup(config)) startShirt();
