@@ -844,6 +844,8 @@ function renderProducts(list) {
     if (product.details) info.append(productDetails(product));
     const maker = manufacturerBlock(product);
     if (maker) info.append(maker);
+    const fibre = materialLine(product);
+    if (fibre) info.append(fibre);
     if (!product.isSizeGuide) {
       const priceText = formatPrice(product);
       info.append(element("p", "product-price", priceText));
@@ -968,6 +970,12 @@ function cartLineKey(item) {
   return String(item.id) + (mark ? "#" + mark : "");
 }
 
+function materialLine(product) {
+  const material = product && product.details && product.details.material;
+  if (!material) return null;
+  return element("p", "product-material", "Material: " + material);
+}
+
 function manufacturerBlock(product) {
   const maker = product && product.hersteller;
   if (!maker || !maker.name || !maker.anschrift || !maker.email) return null;
@@ -1082,6 +1090,8 @@ function openLightbox(detail, opener) {
     if (detail.priceText) actions.append(element("p", "product-price", detail.priceText));
     const maker = manufacturerBlock(detail.product);
     if (maker) actions.append(maker);
+    const fibre = materialLine(detail.product);
+    if (fibre) actions.append(fibre);
     if (detail.priceText || detail.inquiry) actions.append(taxNoteElement());
     const lightboxDesign = designTarget(detail.product);
     if (lightboxDesign && typeof createDesignerButton === "function") {

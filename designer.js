@@ -3125,7 +3125,10 @@ function buildDialog() {
   const makerBox = element("div", "product-manufacturer");
   makerBox.id = "designerManufacturer";
   makerBox.hidden = true;
-  controls.append(makerBox);
+  const fibreBox = element("p", "product-material");
+  fibreBox.id = "designerMaterial";
+  fibreBox.hidden = true;
+  controls.append(makerBox, fibreBox);
   const actions = element("div", "designer-actions");
   const hint = element("p", "designer-hint", DESIGN_HINT);
   hint.id = "designerHint";
@@ -3300,6 +3303,12 @@ function openDesigner(product, opener) {
     const maker = typeof manufacturerBlock === "function" ? manufacturerBlock(product) : null;
     makerBox.hidden = !maker;
     if (maker) makerBox.append(maker);
+  }
+  const fibreBox = document.getElementById("designerMaterial");
+  if (fibreBox) {
+    const material = product.details && product.details.material;
+    fibreBox.hidden = !material;
+    fibreBox.textContent = material ? "Material: " + material : "";
   }
   const field = document.getElementById("designerText");
   field.value = "";

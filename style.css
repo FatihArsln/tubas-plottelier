@@ -5044,6 +5044,13 @@ body.designer-open {
   text-align: center;
 }
 
+.product-material {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--anthrazit);
+}
+
 .product-manufacturer {
   margin: 0.35rem 0 0.15rem;
   font-size: 0.82rem;

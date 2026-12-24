@@ -185,6 +185,9 @@ def static_cards(items):
             info += ('<div class="product-manufacturer"><p class="product-manufacturer-title">Hersteller</p>'
                      '<p>%s</p><p>%s</p><a href="mailto:%s">%s</a></div>') % (
                          e(maker["name"]), e(maker["anschrift"]), e(maker["email"]), e(maker["email"]))
+        material = (p.get("details") or {}).get("material")
+        if material:
+            info += '<p class="product-material">Material: %s</p>' % e(material)
         if price:
             info += '<p class="product-price">%s</p>' % e(price)
         cls = "product-card size-guide-card" if p.get("isSizeGuide") else "product-card"
