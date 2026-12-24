@@ -254,7 +254,7 @@ def pruefe_browser(seiten, url):
         for breite in (1280, 375):
             for name in seiten:
                 ort = f"{name} ({breite}px)"
-                kontext = browser.new_context(viewport={"width": breite, "height": 850}, bypass_csp=True, reduced_motion="reduce")
+                kontext = browser.new_context(viewport={"width": breite, "height": 850}, reduced_motion="reduce")
                 seite = kontext.new_page()
                 fremd = set()
                 seite.on("request", lambda r: fremd.add(urlsplit(r.url).netloc) if r.url.startswith("http") and urlsplit(r.url).netloc != eigener else None)

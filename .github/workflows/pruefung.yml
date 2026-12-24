@@ -16,10 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
+      - uses: actions/checkout@v5
       - name: Werkzeuge holen
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
