@@ -1193,8 +1193,7 @@ body.popup-open {
 }
 
 .designer-actions .eu-guarantee-notice,
-.cart-footer .eu-guarantee-notice,
-.sticker-form .eu-guarantee-notice {
+.cart-footer .eu-guarantee-notice {
   width: 100%;
   margin: 0.2rem 0 0.4rem;
 }

@@ -733,7 +733,6 @@ function buildStickerPanel() {
   detail.id = "stickerQuoteDetail";
   quote.append(element("p", "sticker-quote-kicker", "Unverbindlicher Richtpreis"), price, taxNoteElement(), detail);
 
-  const notice = euGuaranteeNotice();
   const actions = element("div", "category-cta sticker-actions");
   const whatsapp = document.createElement("a");
   whatsapp.id = "stickerWhatsapp";
@@ -746,7 +745,7 @@ function buildStickerPanel() {
   mail.className = "text-link";
   mail.textContent = "Per E-Mail anfragen";
   actions.append(whatsapp, element("p", "order-hint", ORDER_HINT), mail);
-  form.append(quote, notice, actions);
+  form.append(quote, actions);
   panel.append(form);
   return panel;
 }
