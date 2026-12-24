@@ -16,6 +16,27 @@ const CATEGORIES = [
 ];
 const CART_KEY = "plottelier-auswahl";
 const INQUIRY_FIELDS = "Name/Text: \nFarbe/Schrift: \nAnlass & Wunschtermin: \nPLZ für den Versand: ";
+const EU_NOTICE_SRC = "img/eu-hinweis-gesetzliche-gewaehrleistung-de.svg";
+const EU_NOTICE_HREF = "https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm";
+const EU_NOTICE_ALT = "Harmonisierte Mitteilung zur gesetzlichen Gewährleistung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. In einigen Ländern gilt ein längerer Zeitraum; für gebrauchte Waren kann ein kürzerer Zeitraum gelten, jedoch nicht weniger als ein Jahr. Verbraucherinnen und Verbraucher können ihre Rechte geltend machen, zum Beispiel wenn die Ware nicht der Beschreibung entspricht oder nicht bestimmungsgemäß funktioniert. Der Verkäufer haftet für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung bestand und innerhalb der Gewährleistungsfrist erkennbar wird, und muss kostenlose Nachbesserung oder kostenlose Ersatzlieferung, in bestimmten Fällen eine Preisminderung oder die vollständige Erstattung des Kaufpreises anbieten. Bei vertragswidriger Ware den Verkäufer so bald wie möglich informieren und einen Kaufnachweis vorlegen. Weitere Informationen über den QR-Code oder beim Verkäufer. Der Hinweis erklärt außerdem, dass Verkäufer und Hersteller zusätzlich gewerbliche Garantien gewähren können, die unabhängig von der gesetzlichen Gewährleistung gelten.";
+
+function euGuaranteeNotice() {
+  const figure = document.createElement("figure");
+  figure.className = "eu-guarantee-notice";
+  const image = document.createElement("img");
+  image.src = EU_NOTICE_SRC;
+  image.width = 595;
+  image.height = 842;
+  image.alt = EU_NOTICE_ALT;
+  image.decoding = "async";
+  const caption = document.createElement("figcaption");
+  const link = document.createElement("a");
+  link.href = EU_NOTICE_HREF;
+  link.textContent = "Weitere Informationen zur gesetzlichen Gewährleistung";
+  caption.append(link);
+  figure.append(image, caption);
+  return figure;
+}
 
 const STICKER_TIERS = {
   auto: [
@@ -641,7 +662,7 @@ function buildStickerPanel() {
   panel.append(rules);
 
   const shipping = element("details", "sticker-shipping");
-  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, zum Beispiel als Großbrief für 1,80 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
+  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, bis 31.12.2026 zum Beispiel als Großbrief für 1,80 €, ab 01.01.2027 zum Beispiel als Großbrief für 2,35 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
   const letterLink = document.createElement("a");
   letterLink.href = shippingHref();
   letterLink.textContent = "Preise und Quelle stehen beim Versand";
@@ -700,6 +721,7 @@ function buildStickerPanel() {
   detail.id = "stickerQuoteDetail";
   quote.append(element("p", "sticker-quote-kicker", "Unverbindlicher Richtpreis"), price, taxNoteElement(), detail);
 
+  const notice = euGuaranteeNotice();
   const actions = element("div", "category-cta sticker-actions");
   const whatsapp = document.createElement("a");
   whatsapp.id = "stickerWhatsapp";
@@ -712,7 +734,7 @@ function buildStickerPanel() {
   mail.className = "text-link";
   mail.textContent = "Per E-Mail anfragen";
   actions.append(whatsapp, element("p", "order-hint", ORDER_HINT), mail);
-  form.append(quote, actions);
+  form.append(quote, notice, actions);
   panel.append(form);
   return panel;
 }
@@ -819,7 +841,11 @@ function renderProducts(list) {
       }
       info.append(hint);
     }
-    if (product.details) info.append(productDetails(product));
+    if (productDetailsReady(product)) info.append(productDetails(product));
+    const maker = manufacturerBlock(product);
+    if (maker) info.append(maker);
+    const fibre = materialLine(product);
+    if (fibre) info.append(fibre);
     if (!product.isSizeGuide) {
       const priceText = formatPrice(product);
       info.append(element("p", "product-price", priceText));
@@ -944,13 +970,58 @@ function cartLineKey(item) {
   return String(item.id) + (mark ? "#" + mark : "");
 }
 
+function materialLine(product) {
+  const material = product && product.details && product.details.material;
+  if (!material) return null;
+  return element("p", "product-material", "Material: " + material);
+}
+
+function productDetailsReady(product) {
+  const detail = product && product.details;
+  if (!detail) return false;
+  if (detail.gewicht || detail.passform || detail.masse || detail.pflege) return true;
+  if (Array.isArray(detail.merkmale) && detail.merkmale.length) return true;
+  const sizes = product.designer && product.designer.garmentSizes;
+  return Boolean(sizes && sizes.length);
+}
+
+function manufacturerMail(email) {
+  const mail = document.createElement("a");
+  mail.href = "mailto:" + email;
+  const at = String(email).indexOf("@");
+  if (at > 0) {
+    mail.append(String(email).slice(0, at + 1), document.createElement("wbr"), String(email).slice(at + 1));
+  } else {
+    mail.textContent = email;
+  }
+  return mail;
+}
+
+function manufacturerBlock(product) {
+  const maker = product && product.hersteller;
+  if (!maker || !maker.name || !maker.anschrift || !maker.email) return null;
+  const box = element("div", "product-manufacturer");
+  box.append(element("p", "product-manufacturer-title", "Hersteller"));
+  box.append(element("p", null, maker.name));
+  box.append(element("p", null, maker.anschrift));
+  box.append(manufacturerMail(maker.email));
+  if (maker.euName && maker.euAnschrift && maker.euEmail) {
+    box.append(element("p", "product-manufacturer-title", "Verantwortliche Person in der EU"));
+    box.append(element("p", null, maker.euName));
+    box.append(element("p", null, maker.euAnschrift));
+    box.append(manufacturerMail(maker.euEmail));
+  }
+  if (maker.warnhinweis) box.append(element("p", "product-manufacturer-warning", maker.warnhinweis));
+  return box;
+}
+
 function productDetails(product) {
   const detail = product.details;
   const box = document.createElement("details");
   box.className = "product-details";
   box.append(element("summary", null, "Details und Größen"));
   const list = document.createElement("dl");
-  [["Material", detail.material], ["Gewicht", detail.gewicht], ["Passform", detail.passform], ["Pflege", detail.pflege]].forEach(row => {
+  [["Material", detail.material], ["Gewicht", detail.gewicht], ["Maße", detail.masse], ["Passform", detail.passform], ["Pflege", detail.pflege]].forEach(row => {
     if (!row[1]) return;
     list.append(element("dt", null, row[0]), element("dd", null, row[1]));
   });
@@ -1010,7 +1081,12 @@ function showLightboxImage() {
     image.width = 1600;
     image.height = 900;
   }
-  popupImage.replaceChildren(image, element("span", "zoom-hint", "Zum Vergrößern antippen"));
+  popupImage.replaceChildren(
+    image,
+    element("span", "zoom-hint", "Zum Vergrößern antippen"),
+    document.getElementById("prevImageBtn"),
+    document.getElementById("nextImageBtn")
+  );
   setupImageZoom(popupImage, image);
   const multi = lightboxItems.length > 1;
   document.getElementById("prevImageBtn").hidden = !multi;
@@ -1032,6 +1108,10 @@ function openLightbox(detail, opener) {
   if (actions) {
     actions.replaceChildren();
     if (detail.priceText) actions.append(element("p", "product-price", detail.priceText));
+    const maker = manufacturerBlock(detail.product);
+    if (maker) actions.append(maker);
+    const fibre = materialLine(detail.product);
+    if (fibre) actions.append(fibre);
     if (detail.priceText || detail.inquiry) actions.append(taxNoteElement());
     const lightboxDesign = designTarget(detail.product);
     if (lightboxDesign && typeof createDesignerButton === "function") {
@@ -1087,7 +1167,13 @@ function closeLightbox() {
   const popup = document.getElementById("imagePopup");
   popup?.classList.remove("active");
   document.body.classList.remove("popup-open");
-  document.getElementById("popupImage")?.replaceChildren();
+  const popupImage = document.getElementById("popupImage");
+  if (popupImage) {
+    popupImage.replaceChildren(
+      document.getElementById("prevImageBtn"),
+      document.getElementById("nextImageBtn")
+    );
+  }
   document.getElementById("popupActions")?.replaceChildren();
   lightboxItems = [];
   if (lightboxOpener) lightboxOpener.focus();

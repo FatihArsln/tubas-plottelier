@@ -72,7 +72,10 @@ function cleanSizes(list) {
   const sizes = list.filter(function (item) {
     return item && item.id && item.label && Number.isFinite(Number(item.price));
   }).map(function (item) {
-    return { id: String(item.id), label: String(item.label), dim: String(item.dim || ""), price: Number(item.price) };
+    const size = { id: String(item.id), label: String(item.label), dim: String(item.dim || ""), price: Number(item.price) };
+    if (Object.prototype.hasOwnProperty.call(item, "material")) size.material = String(item.material || "");
+    if (Object.prototype.hasOwnProperty.call(item, "hersteller")) size.hersteller = item.hersteller === true;
+    return size;
   });
   return sizes.length ? sizes : null;
 }
@@ -138,6 +141,30 @@ function fillBagSizes(config) {
     row.append(label);
   });
   if (config.sizes && !row.querySelector("input:checked")) row.querySelector("input").checked = true;
+}
+
+function updateDesignerFacts() {
+  const product = designState.product;
+  const config = designConfig(product);
+  const input = document.querySelector('#designerDialog input[name="designerBagSize"]:checked');
+  const size = config && config.sizes && input
+    ? config.sizes.find(function (item) { return item.id === input.value; })
+    : null;
+  const sized = Boolean(size && Object.prototype.hasOwnProperty.call(size, "material"));
+  const material = sized ? size.material : (product && product.details && product.details.material);
+  const showMaker = !sized || size.hersteller === true;
+  const makerBox = document.getElementById("designerManufacturer");
+  if (makerBox) {
+    makerBox.replaceChildren();
+    const maker = showMaker && typeof manufacturerBlock === "function" ? manufacturerBlock(product) : null;
+    makerBox.hidden = !maker;
+    if (maker) makerBox.append(maker);
+  }
+  const fibreBox = document.getElementById("designerMaterial");
+  if (fibreBox) {
+    fibreBox.hidden = !material;
+    fibreBox.textContent = material ? "Material: " + material : "";
+  }
 }
 
 function updateDesignerPrice() {
@@ -2909,6 +2936,8 @@ function setDesignerTab(tab) {
     button.setAttribute("aria-pressed", button.getAttribute("data-tab") === tab ? "true" : "false");
   });
   dialog.querySelector(".designer-controls").scrollTop = 0;
+  const layout = dialog.querySelector(".designer-layout");
+  if (layout && designerIsMobile()) layout.scrollTop = 0;
 }
 
 function setDesignerSheet(open) {
@@ -2985,6 +3014,8 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   field.addEventListener("focus", function () {
     setDesignerSheet(false);
     setDesignerTab("text");
+    const layout = dialog.querySelector(".designer-layout");
+    if (layout && designerIsMobile()) layout.scrollTop = 0;
     // Mit offener Tastatur braucht die Vorschau den Platz von Reitern und Leiste.
     if (window.matchMedia("(pointer: coarse)").matches) dialog.classList.add("is-typing");
     fitDesignerViewport();
@@ -2997,6 +3028,23 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", fitDesignerViewport);
     window.visualViewport.addEventListener("scroll", fitDesignerViewport);
+  }
+}
+
+function placeDesignerNotice() {
+  const dialog = document.getElementById("designerDialog");
+  if (!dialog) return;
+  const notice = dialog.querySelector(".eu-guarantee-notice");
+  const actions = dialog.querySelector(".designer-actions");
+  const controls = dialog.querySelector(".designer-controls");
+  if (!notice || !actions || !controls) return;
+  // Handy: Hinweis ans Ende des scrollbaren Bereichs, die Anfrage sitzt in der unteren Leiste.
+  // Desktop: Hinweis direkt vor dem ersten Anfrage-Knopf, nach Hinweistext und Angaben.
+  if (designerIsMobile()) controls.append(notice);
+  else {
+    const cart = document.getElementById("designerCart");
+    if (cart && cart.parentElement === actions) actions.insertBefore(notice, cart);
+    else actions.append(notice);
   }
 }
 
@@ -3111,6 +3159,15 @@ function buildDialog() {
     shirtExtras.tools,
     shirtExtras.block
   );
+  const makerBox = element("div", "product-manufacturer");
+  makerBox.id = "designerManufacturer";
+  makerBox.hidden = true;
+  const fibreBox = element("p", "product-material");
+  fibreBox.id = "designerMaterial";
+  fibreBox.hidden = true;
+  controls.append(makerBox, fibreBox);
+  const notice = typeof euGuaranteeNotice === "function" ? euGuaranteeNotice() : null;
+  if (notice) controls.append(notice);
   const actions = element("div", "designer-actions");
   const hint = element("p", "designer-hint", DESIGN_HINT);
   hint.id = "designerHint";
@@ -3134,6 +3191,8 @@ function buildDialog() {
   status.id = "designerStatus";
   status.setAttribute("aria-live", "polite");
   actions.append(hint, cart, whatsapp, mail, save, status);
+  window.addEventListener("resize", placeDesignerNotice);
+  placeDesignerNotice();
   layout.append(stage, controls);
   panel.append(close, title, layout, actions);
   dialog.append(backdrop, panel);
@@ -3169,6 +3228,7 @@ function buildDialog() {
   dialog.addEventListener("change", function (event) {
     if (event.target && event.target.name) {
       if (event.target.name === "designerColor") placement.foilManual = true;
+      if (event.target.name === "designerBagSize") updateDesignerFacts();
       setStatus("");
       layoutPreview();
     }
@@ -3282,6 +3342,7 @@ function openDesigner(product, opener) {
   field.maxLength = config.maxChars;
   fillBagSizes(config);
   fillGarmentSizes(config);
+  updateDesignerFacts();
   dialog.querySelectorAll('input[name="designerFont"]').forEach(function (input, index) { input.checked = index === 0; });
   dialog.querySelectorAll('input[name="designerColor"]').forEach(function (input) { input.checked = input.value === config.ink; });
   dialog.querySelectorAll('input[name="designerSize"]').forEach(function (input) { input.checked = input.value === "mittel"; });
@@ -3292,6 +3353,7 @@ function openDesigner(product, opener) {
   const addedBox = document.getElementById("designerAdded");
   if (addedBox) addedBox.hidden = true;
   resetMobileDesigner(product, config);
+  placeDesignerNotice();
   fitDesignerViewport();
   renderPhotoChoices();
   if (isShirtMockup(config)) startShirt();
