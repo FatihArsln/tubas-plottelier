@@ -2909,6 +2909,8 @@ function setDesignerTab(tab) {
     button.setAttribute("aria-pressed", button.getAttribute("data-tab") === tab ? "true" : "false");
   });
   dialog.querySelector(".designer-controls").scrollTop = 0;
+  const layout = dialog.querySelector(".designer-layout");
+  if (layout && designerIsMobile()) layout.scrollTop = 0;
 }
 
 function setDesignerSheet(open) {
@@ -2985,6 +2987,8 @@ function setupMobileDesigner(dialog, panel, controls, actions) {
   field.addEventListener("focus", function () {
     setDesignerSheet(false);
     setDesignerTab("text");
+    const layout = dialog.querySelector(".designer-layout");
+    if (layout && designerIsMobile()) layout.scrollTop = 0;
     // Mit offener Tastatur braucht die Vorschau den Platz von Reitern und Leiste.
     if (window.matchMedia("(pointer: coarse)").matches) dialog.classList.add("is-typing");
     fitDesignerViewport();
