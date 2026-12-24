@@ -979,6 +979,7 @@ function designNoteText(design) {
   if (design.shirtLabel) parts.push((design.garmentLegend || "Shirt") + ": " + design.shirtLabel);
   if (design.sizeNote) parts.push("Größe: " + design.sizeNote);
   if (design.garmentSize) parts.push("Kleidergröße: " + design.garmentSize);
+  if (design.garmentSizeNote) parts.push(design.garmentSizeNote);
   if (design.place) parts.push("Position: " + design.place);
   if (design.imageNote) parts.push(design.imageNote);
   return parts.join(", ");
@@ -1048,7 +1049,11 @@ function productDetails(product) {
     list.append(element("dt", null, row[0]), element("dd", null, row[1]));
   });
   const sizes = product.designer && product.designer.garmentSizes;
-  if (sizes && sizes.length) list.append(element("dt", null, "Größen"), element("dd", null, sizes.join(", ")));
+  if (sizes && sizes.length) {
+    const sizeNote = product.designer.garmentSizesNote;
+    const sizeText = sizes.join(", ") + (sizeNote ? " (" + sizeNote + ")" : "");
+    list.append(element("dt", null, "Größen"), element("dd", null, sizeText));
+  }
   box.append(list);
   if (Array.isArray(detail.merkmale) && detail.merkmale.length) {
     const features = document.createElement("ul");
@@ -1227,6 +1232,10 @@ function applySizePrice(entry) {
 
 function addToCart(product, design) {
   if (!product || product.hidden || product.isSizeGuide || isBeispielarbeit(product)) return;
+  if (design && design.shirt && design.garmentSize) {
+    const checked = limitStoredGarmentSize(product, Object.assign({}, design));
+    if (!checked.garmentSize) return;
+  }
   const entry = Object.assign({}, product, { quantity: 1 });
   if (design && (design.text || design.imageNote)) entry.design = design;
   applySizePrice(entry);
@@ -1248,7 +1257,7 @@ function loadCart() {
       if (!product) return;
       const stored = Object.assign({}, product, { quantity: quantity });
       const design = readStoredDesign(entry.design);
-      if (design) stored.design = design;
+      if (design) stored.design = limitStoredGarmentSize(product, design);
       cart.push(applySizePrice(stored));
     });
     saveCart();
@@ -1420,6 +1429,23 @@ function downloadCartPreviews() {
   });
 }
 
+// Gespeicherte Größe leeren, wenn die Farbe diese Größe nicht hat. Nicht still auf die Obergrenze setzen.
+function limitStoredGarmentSize(product, design) {
+  const designer = product && product.designer;
+  const limits = designer && designer.colorSizeMax;
+  const sizes = designer && designer.garmentSizes;
+  if (!design || !limits || !Array.isArray(sizes) || !design.shirt || !design.garmentSize) return design;
+  const max = limits[design.shirt];
+  if (!max) return design;
+  const maxIndex = sizes.indexOf(max);
+  const sizeIndex = sizes.indexOf(design.garmentSize);
+  if (maxIndex < 0 || sizeIndex < 0 || sizeIndex <= maxIndex) return design;
+  const color = design.shirtLabel || design.shirt;
+  design.garmentSize = "";
+  design.garmentSizeNote = "Bitte Größe neu wählen: " + color + " gibt es bis " + max + ".";
+  return design;
+}
+
 function readStoredDesign(value) {
   if (!value || typeof value !== "object") return null;
   const text = typeof value.text === "string" ? value.text.slice(0, 80) : "";
@@ -1438,6 +1464,7 @@ function readStoredDesign(value) {
     garmentLegend: String(value.garmentLegend || "").slice(0, 40),
     sizeNote: String(value.sizeNote || "").slice(0, 40),
     garmentSize: String(value.garmentSize || "").slice(0, 6),
+    garmentSizeNote: String(value.garmentSizeNote || "").slice(0, 80),
     place: String(value.place || "").slice(0, 120),
     imageNote: imageNote,
     preview: readStoredPreview(value.preview)

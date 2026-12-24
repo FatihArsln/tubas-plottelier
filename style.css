@@ -5061,6 +5061,24 @@ body.designer-open {
   text-align: center;
 }
 
+.designer-option.is-unavailable {
+  cursor: not-allowed;
+}
+
+.designer-option.is-unavailable .designer-option-label {
+  color: #3d3d3d;
+  background: #ece7e4;
+  border-color: #8a817c;
+  border-style: dashed;
+}
+
+.designer-size-hint {
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--anthrazit);
+}
+
 .product-material {
   margin: 0.2rem 0 0;
   font-size: 0.82rem;
