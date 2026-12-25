@@ -454,7 +454,8 @@ function inquiryBody() {
     "Text: " + (value ? value.replace(/\n/g, " / ") : "(noch kein Text)"),
     "Schrift: " + font.label,
     "Farbe: " + color.label,
-    "Größe: " + size.label
+    "Größe: " + size.label,
+    ...designLinkLines()
   ].join("\n");
 }
 
@@ -2466,7 +2467,150 @@ function shirtInquiryBody() {
       if (item.rotate) lines.push("Gedreht: " + Math.round(item.rotate) + "°");
     });
   });
-  return lines.join("\n");
+  return lines.concat(designLinkLines()).join("\n");
+}
+
+/* Entwurf als Link: WhatsApp und E-Mail übertragen nur Text. Der Entwurf steckt deshalb komplett im Link
+   (hinter dem #, geht also nicht an den Server) und öffnet sich beim Antippen wieder im Gestalter. */
+const DESIGN_LINK = "https://plottelier.de/#entwurf=";
+const DESIGN_CODE_MAX = 2000;
+
+function designCode() {
+  const product = designState.product;
+  const config = designConfig(product);
+  if (!product || !config) return "";
+  const data = { v: 1, p: product.id };
+  if (placement.active) {
+    const variant = selectedVariant();
+    data.s = garmentColor().id;
+    if (selectedGarmentSize()) data.g = selectedGarmentSize();
+    if (variant) data.b = variant.id;
+    data.i = [];
+    ["vorne", "hinten"].forEach(function (side, index) {
+      const area = shirtArea(side);
+      placement.sides[side].items.forEach(function (item) {
+        // Feste Punkte auf der Zeichenfläche statt Anteile: bleibt gleich, auch wenn das Foto noch lädt.
+        const point = [area.x + item.nx * area.w, area.y + item.ny * area.h, item.nw * area.w];
+        data.i.push([index, item.text, item.fontId, item.colorId].concat(point.map(function (n) { return Math.round(n * 10) / 10; }), Math.round(item.rotate || 0)));
+      });
+    });
+    if (!data.i.length) return "";
+  } else {
+    const payload = designPayload();
+    if (!payload.text) return "";
+    data.t = payload.text;
+    data.f = payload.font.id;
+    data.c = payload.color.id;
+    data.z = payload.size.id;
+    data.n = designState.photoIndex;
+  }
+  const bytes = Array.from(new TextEncoder().encode(JSON.stringify(data)), function (b) { return String.fromCharCode(b); }).join("");
+  // Das „x“ am Ende verhindert, dass Messenger ein „-“ oder „_“ am Linkende abschneiden.
+  return btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") + "x";
+}
+
+function designLinkLines() {
+  const code = designCode();
+  return code ? ["", "Entwurf ansehen: " + DESIGN_LINK + code] : [];
+}
+
+/* Der Link kann von jedem stammen: nur bekannte Artikel, Farben, Schriften und Zahlen übernehmen. */
+function readDesignCode(code) {
+  if (!code || code.length > DESIGN_CODE_MAX || !/^[A-Za-z0-9_-]+x$/.test(code)) return null;
+  try {
+    const raw = atob(code.slice(0, -1).replace(/-/g, "+").replace(/_/g, "/"));
+    const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, function (c) { return c.charCodeAt(0); })));
+    if (!data || data.v !== 1) return null;
+    data.i = Array.isArray(data.i) ? data.i.slice(0, 4) : [];
+    const product = products.find(function (item) { return item.id === data.p && !item.hidden; });
+    if (!product || !designConfig(product) || (typeof isBeispielarbeit === "function" && isBeispielarbeit(product))) return null;
+    return { product: product, data: data };
+  } catch (error) {
+    return null;
+  }
+}
+
+/* Wartet auf die Fotos (höchstens 8 Sekunden), damit die Druckfläche beim Platzieren schon stimmt. */
+function waitForPhotos(profile) {
+  const entries = ["vorne", "hinten"].map(function (side) { return photoFor(profile, side); }).filter(Boolean)
+    .map(function (photo) { return loadPhoto(photo.src); });
+  return new Promise(function (resolve) {
+    let tries = 0;
+    (function check() {
+      tries += 1;
+      if (tries > 160 || entries.every(function (entry) { return entry.failed || (entry.ready && entry.bbox); })) resolve();
+      else setTimeout(check, 50);
+    })();
+  });
+}
+
+function restoreShirt(data) {
+  const config = designConfig(designState.product);
+  const profile = activeProfile();
+  if (profile.colors.some(function (color) { return color.id === data.s; })) setRadio("designerShirt", data.s);
+  placement.shirtId = garmentColor().id;
+  placement.foilManual = true;
+  if (config.garmentSizes.includes(data.g)) setRadio("designerGarmentSize", data.g);
+  if (config.sizes && config.sizes.some(function (size) { return size.id === data.b; })) setRadio("designerBagSize", data.b);
+  syncGarmentSizeLimit();
+  updateDesignerFacts();
+  data.i.forEach(function (row) {
+    if (!Array.isArray(row) || typeof row[1] !== "string" || !row.slice(4, 8).every(Number.isFinite)) return;
+    const side = row[0] === 1 && !profile.frontOnly ? "hinten" : "vorne";
+    const text = currentLines(config, row[1]);
+    if (!text.trim()) return;
+    placement.side = side;
+    const area = shirtArea(side);
+    const item = {
+      id: "p" + placement.seq,
+      kind: "text",
+      nx: (row[4] - area.x) / area.w,
+      ny: (row[5] - area.y) / area.h,
+      nw: row[6] / area.w,
+      rotate: row[7],
+      text: text,
+      fontId: fontById(row[2]).id,
+      colorId: colorById(row[3]).id
+    };
+    placement.seq += 1;
+    clampItem(item, area);
+    placement.sides[side].items.push(item);
+  });
+  setShirtSide(placement.sides.vorne.items.length || !placement.sides.hinten.items.length ? "vorne" : "hinten");
+}
+
+function restoreSimple(data) {
+  const config = designConfig(designState.product);
+  document.getElementById("designerText").value = currentLines(config, typeof data.t === "string" ? data.t : "");
+  setRadio("designerFont", fontById(data.f).id);
+  setRadio("designerColor", colorById(data.c).id);
+  if (DESIGN_SIZES.some(function (size) { return size.id === data.z; })) setRadio("designerSize", data.z);
+  if (Number.isInteger(data.n) && designState.photos[data.n]) {
+    designState.photoIndex = data.n;
+    renderPhotoChoices();
+  }
+  showCurrentPhoto();
+  layoutPreview();
+}
+
+function openDesignFromLink() {
+  const match = /^#entwurf=(.+)$/.exec(location.hash);
+  if (!match) return;
+  const found = readDesignCode(match[1]);
+  if (!found) return;
+  openDesigner(found.product, null);
+  const opened = designState.product;
+  const fonts = found.data.i.map(function (row) { return fontById(row && row[2]); }).concat(fontById(found.data.f));
+  ensureFontCss().then(function () {
+    return Promise.all(fonts.map(function (font) {
+      return document.fonts && document.fonts.load ? document.fonts.load(font.weight + ' 80px "' + font.family + '"').catch(function () { return null; }) : null;
+    }).concat(placement.active ? waitForPhotos(activeProfile()) : []));
+  }).then(function () {
+    if (designState.product !== opened || !document.getElementById("designerDialog").classList.contains("is-open")) return;
+    if (placement.active) restoreShirt(found.data);
+    else restoreSimple(found.data);
+    setStatus("Entwurf aus dem Link geöffnet.");
+  });
 }
 
 function shirtDesignRecord() {
@@ -2531,6 +2675,7 @@ function addShirtToCart() {
     if (backShot) preview.hinten = backShot;
   }
   addToCart(designState.product, {
+    code: designCode(),
     garmentSize: selectedGarmentSize(),
     preview: preview,
     text: record.text,
@@ -3447,6 +3592,7 @@ function closeDesigner() {
   fitDesignerViewport();
   if (designState.opener && designState.opener.isConnected) designState.opener.focus();
   designState.opener = null;
+  if (/^#entwurf=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   if (placement.active) {
     resetPlacement();
     placement.active = false;
@@ -3493,6 +3639,7 @@ function addDesignToCartRaw() {
   }
   if (typeof addToCart !== "function" || !designState.product) return;
   addToCart(designState.product, {
+    code: designCode(),
     text: payload.text,
     font: payload.font.id,
     fontLabel: payload.font.label,
@@ -3632,3 +3779,5 @@ function roundRect(ctx, x, y, w, h, r, fill, stroke, width) {
 }
 
 buildDialog();
+document.addEventListener("DOMContentLoaded", openDesignFromLink);
+window.addEventListener("hashchange", openDesignFromLink);

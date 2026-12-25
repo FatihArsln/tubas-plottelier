@@ -733,7 +733,6 @@ function buildStickerPanel() {
   detail.id = "stickerQuoteDetail";
   quote.append(element("p", "sticker-quote-kicker", "Unverbindlicher Richtpreis"), price, taxNoteElement(), detail);
 
-  const notice = euGuaranteeNotice();
   const actions = element("div", "category-cta sticker-actions");
   const whatsapp = document.createElement("a");
   whatsapp.id = "stickerWhatsapp";
@@ -746,7 +745,7 @@ function buildStickerPanel() {
   mail.className = "text-link";
   mail.textContent = "Per E-Mail anfragen";
   actions.append(whatsapp, element("p", "order-hint", ORDER_HINT), mail);
-  form.append(quote, notice, actions);
+  form.append(quote, actions);
   panel.append(form);
   return panel;
 }
@@ -988,7 +987,7 @@ function designNoteText(design) {
 function cartLineKey(item) {
   const design = item && item.design;
   const mark = design && (design.text || design.imageNote)
-    ? [design.text, design.font, design.color, design.size, design.shirt, design.garmentSize, design.place].join("|")
+    ? [design.text, design.font, design.color, design.size, design.shirt, design.garmentSize, design.place, design.code || ""].join("|")
     : "";
   return String(item.id) + (mark ? "#" + mark : "");
 }
@@ -1071,6 +1070,7 @@ function selectionInquiryText() {
     const note = designNoteText(item.design);
     const hasShot = item.design && item.design.preview && (item.design.preview.vorne || item.design.preview.hinten);
     const text = note ? qty + " — " + note : qty;
+    if (item.design && item.design.code && typeof DESIGN_LINK === "string") return text + "\nEntwurf ansehen: " + DESIGN_LINK + item.design.code + "\n";
     return hasShot ? text + " (Entwurfsbild hänge ich an)" : text;
   });
   if (lines.length <= 1) {
@@ -1452,6 +1452,7 @@ function readStoredDesign(value) {
   const imageNote = typeof value.imageNote === "string" ? value.imageNote.slice(0, 80) : "";
   if (!text.trim() && !imageNote) return null;
   return {
+    code: /^[A-Za-z0-9_-]{8,2000}$/.test(value.code || "") ? value.code : "",
     text: text,
     font: String(value.font || "").slice(0, 40),
     fontLabel: String(value.fontLabel || "").slice(0, 40),
