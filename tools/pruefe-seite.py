@@ -26,7 +26,7 @@ PFLICHTLINKS = {
     "impressum.html": "Impressum",
     "datenschutz.html": "Datenschutz",
     "agb.html": "AGB",
-    "widerruf.html": "Widerrufsrecht",
+    "widerruf.html": "Widerrufsbelehrung",
     "barrierefreiheit.html": "Barrierefreiheit",
     "vertrag-widerrufen.html": "Vertrag widerrufen",
 }
