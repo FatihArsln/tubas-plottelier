@@ -7,6 +7,7 @@ Nach Änderungen an index.html oder den Bereichstexten einmal ausführen und die
 import html
 import json
 import re
+import struct
 import subprocess
 from pathlib import Path
 
@@ -18,7 +19,7 @@ AREAS = {
     "taschen": ("Jutetaschen mit Namen aus Bielefeld", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Selbst gestalten, Entwurf vorab, Versand deutschlandweit."),
     "kleidung-gestalten": ("Kleidung selbst gestalten in Bielefeld", "T-Shirt, Langarm, Polo, Hoodie, Softshell, Fleece und Kappen mit deinem Text. Vorschau in vielen Farben, Entwurf vorab, von Hand geplottet in Bielefeld."),
     "baby-kind": ("Babybody und Kindershirt mit Namen aus Bielefeld", "Babybody, Baby-Shirts, Lätzchen, Anglerhut, Kinderkappe, Kinder-Shirts und Kinder-Polo mit Namen selbst gestalten. Vorschau in vielen Farben, Entwurf vorab."),
-    "textilien": ("Vorlagen von Kunden: Bodys, Caps, Schürzen aus Bielefeld", "Echte Kundenaufträge als Vorlage: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
+    "textilien": ("Vorlagen von Kunden aus Bielefeld", "Echte Kundenaufträge als Vorlage: Bodys, Babyshirts, Caps, Schürzen und Hüte mit Namen oder Motiv, von Hand geplottet in Bielefeld."),
     "geschenke": ("Personalisierte Geschenke aus Bielefeld", "Küchenschürzen und Reiseorganizer mit Namen oder Spruch, für Geburtstag, als Dankeschön oder einfach so. Von Hand geplottet in Bielefeld, Entwurf vorab."),
     "events": ("Spiegel-Beschriftung für Hochzeit und Feier", "Spiegel-Beschriftung als Aufkleber für Verlobung, Hochzeit und Feier, mit euren Namen und eurem Datum. Von Hand geplottet in Bielefeld, Entwurf vorab."),
     "aufkleber": ("Aufkleber nach Maß für Auto und Wand aus Bielefeld", "Aufkleber zum Selbstanbringen, nach Maß für Auto und Wand, dazu Motive für Waschmaschine und Trockner. Entwurf vorab, von Hand geplottet in Bielefeld."),
@@ -27,16 +28,20 @@ AREAS = {
 # Bereich-ID -> Adresse der Seite (nur wo sie von der ID abweicht)
 PATHS = {"textilien": "vorlagen"}
 
-# Überschrift und Einleitung wie in script.js (CATEGORIES), damit die Seite auch ohne JavaScript vollständig ist.
+# Überschrift und Einleitung wie in script.js (CATEGORIES: heading oder label, blurb), damit die Seite auch ohne JavaScript vollständig ist.
 LABELS = {
-    "taschen": ("Taschen", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht."),
+    "taschen": ("Jutetaschen mit Namen", "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht."),
     "kleidung-gestalten": ("Kleidung selbst gestalten", "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins."),
     "baby-kind": ("Baby & Kind", "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau."),
     "textilien": ("Vorlagen von Kunden", "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst."),
-    "geschenke": ("Geschenke", "Küchenschürzen und Reiseorganizer mit Namen oder Spruch, für Geburtstag, als Dankeschön oder einfach so. Dazu Beispiele aus früheren Arbeiten."),
-    "events": ("Events", "Spiegel-Beschriftung als Aufkleber für Verlobung, Hochzeit und Feier, mit euren Namen und eurem Datum. Dazu Beispiele aus früheren Arbeiten."),
-    "aufkleber": ("Aufkleber", "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner."),
+    "geschenke": ("Geschenke mit Namen", "Küchenschürzen und Reiseorganizer mit Namen oder Spruch, für Geburtstag, als Dankeschön oder einfach so. Dazu Beispiele aus früheren Arbeiten."),
+    "events": ("Spiegel-Beschriftung für Hochzeit & Verlobung", "Spiegel-Beschriftung als Aufkleber für Verlobung, Hochzeit und Feier, mit euren Namen und eurem Datum. Dazu Beispiele aus früheren Arbeiten."),
+    "aufkleber": ("Aufkleber nach Maß", "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner."),
 }
+
+# Eigene Preisangabe für die Einleitung, wo der Kleinstpreis allein irreführend wäre
+# (9,90 € gilt nur für den Beutel). Gleich wie priceText in script.js.
+PRICE_TEXTS = {"taschen": "Beutel ab 9,90 €, Jutetaschen ab 14,90 €"}
 
 # Eigener Text je Bereich (unter den Produkten): (Überschrift, Absätze)
 INTROS = {
@@ -175,6 +180,30 @@ def first_image(p):
     return first if isinstance(first, str) and first.startswith("img/") else None
 
 
+def jpeg_size(path):
+    """Breite und Höhe aus dem JPEG-Kopf lesen (ohne Zusatzpaket)."""
+    data = (ROOT / path).read_bytes()
+    pos = 2
+    while pos + 9 < len(data) and data[pos] == 0xFF:
+        marker, length = data[pos + 1], struct.unpack(">H", data[pos + 2:pos + 4])[0]
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height, width = struct.unpack(">HH", data[pos + 5:pos + 9])
+            return width, height
+        pos += 2 + length
+    raise ValueError("Bildgröße nicht lesbar: %s" % path)
+
+
+def lead_text(area, items):
+    """Einleitung plus Kleinstpreis und Lieferzeit, gleicher Wortlaut wie leadText() in script.js."""
+    prices = [p["price"] for p in items if not is_beispielarbeit(p) and isinstance(p.get("price"), (int, float)) and p["price"] > 0]
+    lead = LABELS[area][1]
+    if not prices:
+        return lead
+    price = PRICE_TEXTS.get(area) or "Ab %s €" % ("%.2f" % min(prices)).replace(".", ",")
+    # Geschütztes Leerzeichen, damit das €-Zeichen nicht allein in die nächste Zeile rutscht.
+    return lead + " " + price.replace(" €", "\u00a0€") + ", Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung."
+
+
 def static_cards(items):
     e = html.escape
     rows = []
@@ -185,7 +214,7 @@ def static_cards(items):
         if img:
             stem = re.sub(r"\.jpe?g$", "", img, flags=re.I)
             frame = ('<div class="product-image"><picture><source type="image/webp" srcset="%s-640.webp 640w, %s-1280.webp 1280w" sizes="(max-width: 720px) 46vw, 320px" />'
-                     '<img class="product-img" src="%s" alt="%s" loading="lazy" decoding="async" /></picture></div>') % (stem, stem, img, e(alt))
+                     '<img class="product-img" src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async" /></picture></div>') % ((stem, stem, img, e(alt)) + jpeg_size(img))
         price = price_text(p)
         info = '<h3 class="product-name">%s</h3><p class="product-description">%s</p>' % (e(p["name"]), e(p.get("description", "")))
         maker = p.get("hersteller") or {}
@@ -297,15 +326,15 @@ def structured_data(area, url, items):
                              "url": url,
                              "shippingDetails": shipping_details(p["price"])}
         offers.append(product)
-    graph = []
+    graph = [{"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Startseite", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": LABELS[area][0], "item": url}]}]
     if offers:
         graph.append({"@type": "ItemList", "name": LABELS[area][0], "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "item": prod} for i, prod in enumerate(offers)]})
     if FAQS.get(area):
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS[area]]})
-    if not graph:
-        return ""
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)
     return '    <script type="application/ld+json">\n%s\n    </script>\n' % data
 
@@ -351,7 +380,7 @@ def main():
         # #versand gibt es nur dort, deshalb wird der Footer-Link zu /#versand.
         local = {"inhalt", "anfrage", "bestellung", "kategorie"}
         page_head = re.sub(r'href="#([a-z-]+)"', lambda m: m.group(0) if m.group(1) in local else 'href="/#%s"' % m.group(1), page_head)
-        label, lead = LABELS[area]
+        label, lead = LABELS[area][0], lead_text(area, items)
         # Aufkleber und Geschenke nennen den Widerruf schon an den Stücken, die immer mit Namen gefertigt werden.
         widerruf = ""
         if area not in ("aufkleber", "geschenke"):
