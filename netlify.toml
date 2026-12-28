@@ -3,6 +3,32 @@
   command = "echo 'Statische Seite – kein Build noetig'"
   publish = "."
 
+# Doppelte Adressen dauerhaft auf plottelier.de leiten, damit Google nur eine Seite sieht.
+# „tubas-plottelier“ ist das alte Netlify-Projekt, das dieses Repo noch mitbaut. Vorschau-Adressen sind nicht betroffen.
+[[redirects]]
+  from = "https://plottelier.netlify.app/*"
+  to = "https://plottelier.de/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://plottelier.netlify.app/*"
+  to = "https://plottelier.de/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://tubas-plottelier.netlify.app/*"
+  to = "https://plottelier.de/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://tubas-plottelier.netlify.app/*"
+  to = "https://plottelier.de/:splat"
+  status = 301
+  force = true
+
 # Netlify führt kein Jekyll aus. Die interne Doku liegt in _doku und soll auch hier 404 liefern.
 [[redirects]]
   from = "/_doku/*"
