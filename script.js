@@ -6,7 +6,7 @@ const FREE_SHIPPING_FROM = 50;
 const ORDER_HINT = "Die Bestellung erfolgt individuell per WhatsApp oder E\u2011Mail. Vor der Fertigung erhältst du einen Entwurf und ein verbindliches Angebot.";
 
 const CATEGORIES = [
-  { id: "taschen", label: "Taschen", heading: "Jutetaschen mit Namen", priceText: "Beutel ab 9,90 €, Jutetaschen ab 14,90 €", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
+  { id: "taschen", label: "Taschen", heading: "Jutetaschen mit Namen", exampleId: 1, blurb: "Jutetaschen und Beutel mit Namen, Initiale oder Motiv – als Geschenk, für die Kita oder für dich. Maße findest du in der Größenübersicht." },
   { id: "kleidung-gestalten", label: "Kleidung selbst gestalten", exampleId: 19, blurb: "Shirts, Polos, Hoodies, Jacken und Kappen: Du wählst Text, Schrift und Folienfarbe, vorne und hinten. Ein Logo entwerfen wir dir auf Wunsch, oder du schickst uns deins." },
   { id: "baby-kind", label: "Baby & Kind", exampleId: 81, blurb: "Bodys, Babyshirts, Lätzchen, Hüte und Kindershirts mit Namen: Du wählst Text, Schrift und Farbe und siehst sofort die Vorschau." },
   { id: "textilien", label: "Vorlagen von Kunden", exampleId: 18, blurb: "Echte Aufträge unserer Kundinnen und Kunden zum Nachmachen. Such dir eine Vorlage aus, wir passen Namen, Farben und Motiv für dich an. Der Preis richtet sich nach dem Artikel, den du dafür wählst." },
@@ -678,7 +678,7 @@ function buildStickerPanel() {
   panel.append(rules);
 
   const shipping = element("details", "sticker-shipping");
-  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, bis 31.12.2026 zum Beispiel als Großbrief für 1,80 €, ab 01.01.2027 zum Beispiel als Großbrief für 2,35 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
+  const shippingText = element("p", null, "Versand mit DHL innerhalb von 3–10 Werktagen nach Freigabe und Zahlung. Nur Aufkleber, ohne andere Artikel? Dann verschicken wir auf Wunsch günstig per Brief mit der Deutschen Post, zum Beispiel als Großbrief für 2,35 €. Ein Brief hat keine Bestätigung, dass er angekommen ist. ");
   const letterLink = document.createElement("a");
   letterLink.href = shippingHref();
   letterLink.textContent = "Preise und Quelle stehen beim Versand";
@@ -1309,7 +1309,7 @@ function pageHasOwnUrl() {
 function leadText(category) {
   const from = categoryFromPrice(category.id);
   if (!from) return category.blurb;
-  const price = (category.priceText || from.replace(/^ab/, "Ab")).replace(/ €/g, "\u00a0€");
+  const price = from.replace(/^ab/, "Ab").replace(/ €/g, "\u00a0€");
   return category.blurb + " " + price + ", Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung.";
 }
 

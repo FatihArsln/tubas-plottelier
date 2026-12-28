@@ -39,10 +39,6 @@ LABELS = {
     "aufkleber": ("Aufkleber nach Maß", "Aufkleber zum Selbstanbringen. Nach Maß für Auto und Wand, ein einfacher Schriftzug samt Entwurf ist inklusive. Dazu Motive für Waschmaschine und Trockner."),
 }
 
-# Eigene Preisangabe für die Einleitung, wo der Kleinstpreis allein irreführend wäre
-# (9,90 € gilt nur für den Beutel). Gleich wie priceText in script.js.
-PRICE_TEXTS = {"taschen": "Beutel ab 9,90 €, Jutetaschen ab 14,90 €"}
-
 # Eigener Text je Bereich (unter den Produkten): (Überschrift, Absätze)
 INTROS = {
     "taschen": ("Jutetaschen mit Namen – von Hand geplottet in Bielefeld", [
@@ -199,7 +195,7 @@ def lead_text(area, items):
     lead = LABELS[area][1]
     if not prices:
         return lead
-    price = PRICE_TEXTS.get(area) or "Ab %s €" % ("%.2f" % min(prices)).replace(".", ",")
+    price = "Ab %s €" % ("%.2f" % min(prices)).replace(".", ",")
     # Geschütztes Leerzeichen, damit das €-Zeichen nicht allein in die nächste Zeile rutscht.
     return lead + " " + price.replace(" €", "\u00a0€") + ", Versand innerhalb von 3–10 Werktagen nach Freigabe und Zahlung."
 
@@ -251,12 +247,11 @@ def info_block(area):
 
 # Versand laut Seite: ab 50 € Warenwert kostenlos. Darunter keine feste Rate.
 # OfferShippingDetails auf Produktebene hat bei Google keinen Gültigkeitszeitraum.
-# Deshalb nur der Online-Preis des Pakets bis 5 kg: 7,69 € gilt bis 31.12.2026
-# und ab 01.01.2027 und liegt nie unter den Päckchenpreisen. Päckchen S wird
-# ab 2027 flacher und leichter; Packmaße und Gewichte der Artikel sind nicht belegt.
+# Deshalb nur der Online-Preis des Pakets bis 5 kg (7,69 €): Er liegt nie unter
+# den Päckchenpreisen. Packmaße und Gewichte der Artikel sind nicht belegt.
 FREE_SHIPPING_FROM = 50.0
 SHIPPING_TIERS = (
-    ("DHL Paket bis 5 kg online", "bis 5 kg, bis 120 × 60 × 60 cm; Online-Preis 7,69 € bis 31.12.2026 und ab 01.01.2027", 7.69),
+    ("DHL Paket bis 5 kg online", "bis 5 kg, bis 120 × 60 × 60 cm; Online-Preis", 7.69),
 )
 
 def shipping_option(name, description, rate):
