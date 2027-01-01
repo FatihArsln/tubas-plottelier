@@ -2355,6 +2355,22 @@ function nudgeSelected(dx, dy) {
   refreshInquiry();
 }
 
+/* Drehen per Tastatur: R nach rechts, L nach links, solange die Vorschau den Fokus hat. */
+function turnSelected(step) {
+  const item = placementItem(placement.selectedId);
+  if (!item) return;
+  let turn = (Math.round((item.rotate || 0) / 5) * 5) + step;
+  if (turn > 180) turn -= 360;
+  if (turn <= -180) turn += 360;
+  item.rotate = turn;
+  clampItem(item, shirtArea(placement.side));
+  paintItem(ensureGroup(item), item);
+  syncPlaceTools();
+  updateSizeCm();
+  refreshInquiry();
+  setStatus("Text gedreht: " + turn + "°");
+}
+
 function setShirtSide(side, keepField) {
   placement.side = side;
   const text = currentItems().find(function (item) { return item.kind === "text"; });
@@ -2866,6 +2882,7 @@ function buildShirtSvg() {
     viewBox: "0 0 " + SHIRT_VIEW.w + " " + SHIRT_VIEW.h,
     tabindex: "0",
     role: "group",
+    "aria-describedby": "designerPlaceHint",
     "aria-label": "T-Shirt Vorderseite"
   });
   svg.append(svgNode("rect", { class: "shirt-deco shirt-bg", width: "400", height: "480", fill: "#f4efe9" }));
@@ -3097,7 +3114,7 @@ function buildShirtExtras() {
     refreshInquiry();
     setStatus("");
   });
-  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Kreis unten rechts = Größe, Pfeil oben rechts = drehen. Am Handy geht die Größe auch mit zwei Fingern.");
+  const hint = element("p", "designer-place-hint", "Text ziehen zum Verschieben. Kreis unten rechts = Größe, Pfeil oben rechts = drehen. Am Handy geht die Größe auch mit zwei Fingern. Mit der Tastatur: Vorschau anwählen, dann Pfeiltasten = verschieben, R und L = drehen.");
   hint.id = "designerPlaceHint";
   const cm = element("p", "designer-size-cm");
   cm.id = "designerSizeCm";
@@ -3470,6 +3487,12 @@ function onDesignerKey(event) {
     if (event.key === "ArrowRight") nudgeSelected(step, 0);
     if (event.key === "ArrowUp") nudgeSelected(0, -step);
     if (event.key === "ArrowDown") nudgeSelected(0, step);
+    return;
+  }
+  if (placement.active && placement.selectedId && !event.ctrlKey && !event.metaKey && !event.altKey
+    && event.target && event.target.id === "designerShirt" && /^[rl]$/i.test(event.key)) {
+    event.preventDefault();
+    turnSelected(event.key.toLowerCase() === "r" ? 5 : -5);
     return;
   }
   if (event.key !== "Tab") return;

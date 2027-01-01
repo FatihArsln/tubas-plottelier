@@ -1,0 +1,10 @@
+{
+  "name": "plottelier",
+  "private": true,
+  "scripts": {
+    "test": "node --test tools/widerruf-mail.test.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^11.1.0"
+  }
+}
